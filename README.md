@@ -1,174 +1,86 @@
-# clipper
+# Clipper Native
 
-A TSX app extended with Rust. `App.tsx` is the app (split it into modules under `src/` as it grows), and its Rust lives
-in `ext/`: `ext/clipper-native` is an [nshm](https://nsh.dev/docs/nshm) of the app's own, listed in `nsh.json` `"dependencies"` by
-path, whose `#[native_module("clipper-native")]` exports a component (`Badge`), a module (`Format`) and a class
-(`Counter`) that `App.tsx` imports from `clipper-native`.
+A clipboard manager for Linux, built on [Native Shell](https://nsh.dev): clipboard
+history, notes, bookmarks and tags in one small native app, with a global shortcut
+that raises the widget from anywhere.
 
-```text
-App.tsx              the entry
-src/
-├── pages/           the windows: <window>/{page,row,dialog,icon}.tsx + components/
-├── components/      the shared pieces (rows, dialogs, FABs, toasts)
-├── state/           the app state: signals, actions/, init, events
-├── utils/           themes, formatting, text splitting
-└── fonts/           the icon font
-ext/                 the app's Rust: one nshm crate per directory
-└── clipper-native/
-    ├── Cargo.toml
-    └── src/         lib.rs + the split domains (clipboard/, bookmarks/, tags/)
-                     + the single-file ones (db, settings, filters, notes, files, …)
-nsh.json             "dependencies": { "clipper-native": { "path": "ext/clipper-native" } }
-```
+<p align="center"><img src="assets/icon.png" width="96" alt="Clipper Native icon"></p>
 
-Add another crate with `cargo new --lib ext/<name>` and `nsh add --path ext/<name>`.
+## Features
 
-```sh
-nsh run                      # this machine's backend; --target ios, android, web, macos, linux, windows or gpui
-nsh check                    # type checks App.tsx against the declarations generated from it
-nsh test                     # App.test.tsx, headless (cargo test in ext/<crate> for the Rust); --target to run it on a platform
-nsh package --target web     # or ios, android, macos, linux, windows
-```
+- **Clipboard history** with a configurable depth, search across entries, and
+  regex filters that keep chosen entries out of the history
+- **Notes and bookmarks** beside the clipboard, in the same manager window
+- **Tags** in six colours: the tagging dialog keeps the tags attached to an item
+  in one row and the ones you could attach in another, so there is never a doubt
+  which is which
+- **Global shortcut** to toggle the widget from anywhere (through the XDG desktop
+  portal)
+- **Run at login**, and a tray menu (Show/Hide, Manager, About, Quit)
+- **Four colour palettes** × light, dark or system lighting
+- **Manager window** for browsing, searching, editing tags and bulk deletion
+- A QR viewer for URL entries
 
-`nsh` describes the crate's exports with a small program of the crate and builds the app's hosts with it linked in.
-TSX edits are hot updates; Rust edits rebuild and restart the app. The first build writes the crate's TypeScript declarations into
-`.nsh/types/clipper-native.d.ts`, doc comments included.
+## Install
 
-A function or a member runs the way its Rust signature says: one that is not `async` runs inside the TSX call and
-returns its value (`Format.times(2)`, `counter.count`); an `async fn` returns a Promise and runs as a task with NSH's
-services; a module function taking `cx: &mut ModuleCx` reaches the platform in order with the UI and returns a Promise.
-Register more in `ext/clipper-native/src/lib.rs` with `registry.register::<…>()` (components), `registry.module::<…>()` and
-`registry.class::<…>()`.
+Releases carry a Debian package and an AppImage for Linux x86_64 (Ubuntu 24.04 or
+newer; the Linux runtime needs GTK 4.14+).
 
-The `nsh` commands build the app's hosts with the nshm linked in, from the NSH crates its `Cargo.toml` depends on: crates.io's at the version of the
-`nsh` you run (keep the `nsh-*` dependencies at that version when you upgrade `nsh`), or an NSH checkout's by path.
+### Debian and Ubuntu
 
-## A title bar of your own
-
-The window keeps the system's title bar. To draw your own in its place (the window's background up to its top edge,
-your controls beside the window's), hide the system's and lay out a `TitleBar` row at the top: it moves the window
-and keeps its content clear of the window controls where it meets them, so a bar over each pane of a split view only
-steps aside on the pane at the window's edge.
-
-```tsx
-import { mount, Text, View } from "nsh";
-import { TitleBar } from "nsh/base";
-import { Window } from "nsh/desktop";
-
-mount(() => (
-  <Window id="main" titleBar={{ style: "hidden" }}>
-    <View class="flex-1">
-      <TitleBar class="h-11 border-b border-border">
-        <Text class="px-3 font-semibold">clipper</Text>
-      </TitleBar>
-    </View>
-  </Window>
-));
-```
-
-Its own padding goes on a view inside it; see [TitleBar](https://nsh.dev/elements/title-bar).
-
-NSH-generated files stay in `.nsh/`: runner sources in `.nsh/rust/` and default packages in `.nsh/out/`.
-Cargo keeps its normal `target/` directory and respects your existing `CARGO_TARGET_DIR`.
-
-We recommend building with [huacnlee/cargo](https://github.com/huacnlee/cargo), the Cargo NSH is developed with: a
-drop-in fork that builds each dependency once for all your projects and Git worktrees and keeps its build directory
-under a size limit on its own, with nothing to configure. It builds under `~/.cargo/targets/` and still puts the
-binaries in `target/`; it replaces `~/.cargo/bin/cargo`, and its README says how to put rustup's back.
+Download `clipper_<version>_amd64.deb` from the
+[releases page](../../releases) and install it:
 
 ```sh
-curl -fsSL https://huacnlee.github.io/cargo/install.sh | sh     # Windows: irm https://huacnlee.github.io/cargo/install.ps1 | iex
+sudo apt install ./clipper_1.0.0_amd64.deb
 ```
 
-## Port notes and deviations (Tauri/Angular → NSH)
+### AppImage
 
-- **Runtime contract:** a sync native module fn runs with no reactive runtime
-  entered, so owner-scoped APIs (`spawn`, `set_interval`, the ambient
-  `data_dir`/`open_path`/`set_clipboard_text`/`fetch`) panic or no-op inside
-  them. The clipboard watcher's 500 ms poll is therefore driven from the TSX
-  side (`src/state/`'s `setInterval` → `Clipboard.pollOnce`, a graph-free sync
-  fn); the DB path uses the app_dirs `nsh_core::data_dir`; note copies go
-  through arboard; image entries' temp path is opened by the TSX side
-  (`openPath` of `nsh/desktop`); bookmark fetching lives in an async module
-  fn (`Bookmarks.extract`) whose body runs as a task.
-- **Live updates ride the engine's bindings, not body reads:** a signal write
-  made inside an event handler re-runs component bodies, but that scheduling
-  proved partial in practice — views mounted at startup kept stale inline
-  styles (the nav bar's left FABs stayed on the startup theme while later-
-  mounted ones followed), and a write from an `Events.on` listener callback
-  (Rust → JS delivery) stores the value and schedules nothing. The mechanisms
-  that update reliably are the ones the engine compiles into bindings —
-  `If when`, `Text` children, `Each of` — plus the theme layer's token
-  classes (`bg-primary` and friends), which `setTheme` restyles live on every
-  switch. An inline style does not follow a switch: it is written when the
-  view is created and never restyled after, whether its value is a literal, a
-  `var()` reference (the theme layer resolves `var()` eagerly and exposes no
-  CSS custom properties) or a `token()` read from a component body. Hence:
-  theme-following surfaces wear token classes, never inline styles. Hence: FAB
-  surfaces
-  are token classes; the tag dialog's visibility is an
-  `<If when={ui.tagDialog() !== null}>` binding (as a body-read `open` prop it
-  never flipped, so the dialog never opened); the settings page still patches
-  its mirror synchronously in its handlers so the listener's silent write
-  keeps the mirror consistent.
-- **Popup-layer quirks (nsh, not the app):** the row menu's popup anchors at
-  its trigger and clips at the window's right edge on the right-most rows (the
-  old app's mat-menu repositioned inside the viewport); the tag dialog's
-  "Create tag" input is not a Tab stop — a real mouse click focuses it (the
-  keyboard Tab chain walks the window behind the dialog). Dialog open/close and
-  the row tag swatches are live via the `If` binding / `Each` bindings.
-- **Icon font:** `src/fonts/material-icons.woff2` is the *outlined* variant of
-  Material Icons (from the Tauri app's own build). The filled variant leaves
-  the `search`/`settings` ligatures blank under nsh's shaping while the
-  outlined one renders every glyph the app uses; swapping fonts is a one-file
-  change if the filled style is ever wanted.
-- **Stubs (logged only):** none left of the Tauri plugins — see below. The
-  manager window and QR viewer are real now (nsh `Window.open`). System-theme
-  watching is deferred (user decision): the `system` lighting resolves to
-  light.
-- **Autolaunch + global shortcut (real):** the Tauri app's autostart and
-  global-shortcut plugins are wired through nsh's `Application.setLaunchAtLogin`
-  / `launchAtLogin` and `GlobalShortcut.register`. The autolaunch state lives
-  in the system; the settings row carries a placeholder and the TSX mirror is
-  the patched value (read at startup, patched on toggle). Key spellings differ
-  between the two stacks — the old app stored tao's `"Ctrl+Alt+KeyC"`, nsh's
-  `register` wants its menu-item spelling (`"ctrl+alt+c"`) — so the settings
-  are normalized (tao key names → nsh menu spelling) where they enter state;
-  a migrated row registers as-is. On Linux the global
-  shortcut goes through the XDG portal (`org.freedesktop.portal.GlobalShortcuts`):
-  the desktop may ask the user to confirm it or let them pick another
-  keystroke, and Hyprland binds it in its own configuration.
-- **Tray (real):** nsh's `Tray.set` — a StatusNotifierItem on Linux (Plasma,
-  Waybar and most panels; GNOME needs the AppIndicator extension, so the icon
-  may not show there without it). The menu is the old one: Show/Hide, Manager,
-  About, Quit.
-- **Look deviations:** the FABs wear the theme's `primary` token class (the
-  Material mini-fab wore the primary palette too); toasts without the progress
-  bar; expanded views close via the
-  button only (no backdrop/Escape); the files page scrolls instead of
-  clipping; `ShortcutInput` stores nsh keymap spellings; `Menu.popup` items
-  are label-only (MenuItem icons are ImageAsset-only).
-- **nsh `TextStyle` has no `whiteSpace`/`wordBreak`** (only `overflow:
-  "visible" | "hidden"`), so multi-line truncation uses `numberOfLines` +
-  `textOverflow: "ellipsis"` instead of the web app's CSS wrapping; the
-  `break-all` utility class is unknown to nsh and was dropped.
-- **Test-harness note (not an app bug):** synthetic pen clicks from
-  computer-use do not reach nsh popup/overlay layers (Dialog buttons,
-  `Menu.popup`) on Wayland — real input works; keyboard (Escape, typing) does.
-  This is a synthetic-input limitation of the test tool, not a defect.
-- **Improvements over the Angular original:** the files page grid scrolls;
-  the tag badge is legible in dark mode; the QR viewer's URL is reactive
-  (the old app showed a stale URL until reopened).
+Download `clipper-x86_64.AppImage`, make it executable and run it:
 
-## Shared components contract (Phase 10)
+```sh
+chmod +x clipper-x86_64.AppImage
+./clipper-x86_64.AppImage
+```
 
-The old Angular app duplicated the clipboard/note row components between
-`pages/widget/` and `pages/manager/` (byte-identical templates). The nsh app
-keeps one copy of each: `src/components/` is the shared folder; window-specific
-wrappers (pages, dialogs tied to one window) stay in `src/pages/<window>/`.
+The AppImage carries the app and its runtime, but not GTK 4 — the system's own
+provides it.
 
-- Components inside a `List` take props as **thunks** (`entry: () => ClipperEntry`);
-  every dynamic read goes through the thunk inside a binding, because List cells
-  are recycled across entries.
-- Dialogs are controlled (`open`/`close` props or a signal in `ui`); they never
-  own their visibility state.
+### From source
+
+See [Building from source](#building-from-source) below.
+
+## Building from source
+
+Requirements: the [nsh toolchain](https://nsh.dev/docs/installation) (0.11 or
+newer), a Rust toolchain (the app's own crate lives in `ext/`), and on Linux
+`libgtk-4-dev` and `clang`. Building the AppImage also needs
+[appimagetool](https://github.com/AppImage/appimagetool) on your `PATH`.
+
+```sh
+git clone <this repository> && cd clipper-nsh
+nsh package --target linux --format deb       # .nsh/out/clipper_<version>_amd64.deb
+nsh package --target linux --format appimage  # .nsh/out/clipper-x86_64.AppImage
+```
+
+`nsh package --target linux` without a `--format` writes the same app as a
+directory and a `.tar.gz`.
+
+## Development
+
+```sh
+nsh run        # run on this machine, with hot updates on every save
+nsh check      # type-check the app
+nsh test       # the headless tests
+```
+
+The port notes, the engine quirks this app works around, and the component
+contracts are in [DEVELOPMENT.md](DEVELOPMENT.md); the migration checklist is in
+[TODO.md](TODO.md).
+
+## License
+
+Clipper Native is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License. See [LICENSE](LICENSE).
