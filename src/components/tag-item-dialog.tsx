@@ -3,13 +3,18 @@
 // `ui.tagDialog`; opening it loads the item's current tags and resets the
 // draft.
 import { computed, linkedSignal, Text, View, Scroll } from "nsh";
-import { Checkbox, Input } from "nsh/base";
+import { Input } from "nsh/base";
+import { MaterialIcon } from "./material-icon";
 import { ui, live, actions, state, TAG_COLORS } from "../state";
 import { FabButton } from "./fab";
 import { TextButton } from "./text-button";
 import { CenteredOverlay } from "./centered-overlay";
 import { TAG_SWATCH_RGB } from "./tag-swatches";
 import { Hint } from "./hint";
+
+// The tag chips wear the app's row hover recipe, rounder and tighter.
+const CHIP_CLASS =
+  "cursor-pointer rounded-full border border-solid px-3 py-1 hover:bg-black/5 focus:bg-black/5 active:bg-black/10 dark:hover:bg-white/10 dark:focus:bg-white/10 dark:active:bg-white/15";
 
 export function TagItemDialog() {
   // Opening the dialog for an item loads its tags and resets the draft.
@@ -35,6 +40,16 @@ export function TagItemDialog() {
   const sortedTags = computed(() =>
     [...live.tags()].sort((a, b) => a.tag.localeCompare(b.tag)),
   );
+
+  // The two rows: what this item carries, and what it could carry.
+  const attachedTags = computed(() => {
+    const ids = selectedTagIds();
+    return sortedTags().filter((tag) => ids.includes(tag.id));
+  });
+  const availableTags = computed(() => {
+    const ids = selectedTagIds();
+    return sortedTags().filter((tag) => !ids.includes(tag.id));
+  });
 
   const createTag = async () => {
     const tag = newTag().trim();
@@ -155,7 +170,7 @@ export function TagItemDialog() {
         >
           <Scroll
             style={{
-              maxHeight: 320,
+              maxHeight: 260,
               borderRadius: 8,
               borderWidth: 1,
               borderStyle: "solid",
@@ -164,28 +179,95 @@ export function TagItemDialog() {
               padding: 8,
             }}
           >
-            <View style={{ flexDirection: "column", gap: 4 }}>
-              <Each of={sortedTags()}>
-                {(tag) => (
-                  <Checkbox
-                    checked={selectedTagIds().includes(tag().id)}
-                    onChange={() => toggleTag(tag().id)}
-                    style={{ borderRadius: 6, paddingHorizontal: 4 }}
-                  >
-                    <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                      <View
-                        style={{
-                          width: 10,
-                          height: 10,
-                          borderRadius: 999,
-                          backgroundColor: TAG_SWATCH_RGB[tag().kind] ?? TAG_SWATCH_RGB.slate,
-                        }}
-                      />
-                      <Text style={{ fontSize: 14 }}>{tag().tag}</Text>
-                    </View>
-                  </Checkbox>
-                )}
-              </Each>
+            <View style={{ flexDirection: "column", gap: 10 }}>
+              {/* the tags this item carries: click one to detach it */}
+              <View style={{ flexDirection: "column", gap: 6 }}>
+                <Text class="text-xs text-slate-700 dark:text-slate-300">
+                  Attached
+                </Text>
+                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+                  <If when={attachedTags().length > 0}>
+                    <Each of={attachedTags()}>
+                      {(tag) => (
+                        <View
+                          class={CHIP_CLASS}
+                          style={{
+                            borderColor: "rgb(203 213 225 / 0.7)",
+                            backgroundColor: "rgb(255 255 255 / 0.35)",
+                            flexDirection: "row",
+                            alignItems: "center",
+                            gap: 6,
+                          }}
+                          onPress={() => toggleTag(tag().id)}
+                        >
+                          <View
+                            style={{
+                              width: 10,
+                              height: 10,
+                              borderRadius: 999,
+                              backgroundColor: TAG_SWATCH_RGB[tag().kind] ?? TAG_SWATCH_RGB.slate,
+                            }}
+                          />
+                          <Text style={{ fontSize: 14 }}>{tag().tag}</Text>
+                          <MaterialIcon name="close" style={{ fontSize: 14 }} />
+                        </View>
+                      )}
+                    </Each>
+                  </If>
+                  <If when={attachedTags().length === 0}>
+                    <Text
+                      class="text-xs text-slate-700 dark:text-slate-300"
+                      style={{ paddingVertical: 4 }}
+                    >
+                      Nothing attached yet — click a tag below to attach it.
+                    </Text>
+                  </If>
+                </View>
+              </View>
+
+              {/* the tags it could carry: click one to attach it */}
+              <View style={{ flexDirection: "column", gap: 6 }}>
+                <Text class="text-xs text-slate-700 dark:text-slate-300">
+                  Available
+                </Text>
+                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+                  <If when={availableTags().length > 0}>
+                    <Each of={availableTags()}>
+                      {(tag) => (
+                        <View
+                          class={CHIP_CLASS}
+                          style={{
+                            borderColor: "rgb(203 213 225 / 0.7)",
+                            backgroundColor: "rgb(255 255 255 / 0.35)",
+                            flexDirection: "row",
+                            alignItems: "center",
+                            gap: 6,
+                          }}
+                          onPress={() => toggleTag(tag().id)}
+                        >
+                          <View
+                            style={{
+                              width: 10,
+                              height: 10,
+                              borderRadius: 999,
+                              backgroundColor: TAG_SWATCH_RGB[tag().kind] ?? TAG_SWATCH_RGB.slate,
+                            }}
+                          />
+                          <Text style={{ fontSize: 14 }}>{tag().tag}</Text>
+                        </View>
+                      )}
+                    </Each>
+                  </If>
+                  <If when={availableTags().length === 0}>
+                    <Text
+                      class="text-xs text-slate-700 dark:text-slate-300"
+                      style={{ paddingVertical: 4 }}
+                    >
+                      Every tag is attached.
+                    </Text>
+                  </If>
+                </View>
+              </View>
             </View>
           </Scroll>
         </If>
