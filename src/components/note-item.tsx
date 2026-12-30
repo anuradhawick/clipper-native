@@ -58,16 +58,19 @@ export function NoteItem(props: NoteItemProps) {
   const parts = computed(() => processText(note().entry));
 
   const startEditing = (): void => {
+    draft.set(note().entry);
     editable.set(true);
   };
 
   const saveNote = (): void => {
+    editable.set(false);
     void actions.updateNote(note().id, draft());
   };
 
   // The expanded view renders in this window only: stamp which window asked
   // for it, then the note.
   const openExpandedView = (): void => {
+    app.widget.expandedNoteSource = win.id;
     app.widget.expandedNote = note();
   };
 

@@ -36,6 +36,7 @@ export function NotesPage() {
   });
 
   const createNote = (): void => {
+    app.widget.newNoteEntry = "";
     app.manager.managerPage = "notes-new";
   };
 

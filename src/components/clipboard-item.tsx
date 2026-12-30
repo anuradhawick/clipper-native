@@ -55,6 +55,7 @@ export function ClipboardItem(props: ClipboardItemProps) {
   // The expanded view renders in this window only: stamp which window asked
   // for it, then the entry.
   const openExpandedView = (): void => {
+    app.widget.expandedEntrySource = win.id;
     app.widget.expandedEntry = entry();
   };
 
@@ -65,6 +66,7 @@ export function ClipboardItem(props: ClipboardItemProps) {
   };
 
   const saveAsNote = (): void => {
+    app.widget.newNoteEntry = asPlainText(entry().entry as number[]);
     if (win.id === "main") {
       app.widget.page = "notes-new";
     } else {

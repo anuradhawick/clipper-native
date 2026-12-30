@@ -85,6 +85,7 @@ let widgetVisible = true;
 export const autolaunchEnabled = (): boolean => autolaunchKnown;
 
 const patchAutolaunch = (value: boolean): void => {
+  autolaunchKnown = value;
   app.shared.settings = { ...app.shared.settings, autolaunch: value };
 };
 
