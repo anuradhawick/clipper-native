@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "packages": [
+    {
+      "name": "clipper-native",
+      "version": "0.1.0",
+      "path": "ext/clipper-native",
+      "module": "clipper-native"
+    }
+  ]
+}

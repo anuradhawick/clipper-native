@@ -1,0 +1,586 @@
+// The theme swatches, the lighting
+// cards, the clipboard regex filters, the advanced settings (the history
+// sizes, the autolaunch checkbox, the global shortcut recorder) and the
+// danger zone.
+//
+// The shortcut recorder is nsh's native ShortcutInput (it owns the recording
+// behavior: Escape stops it, Backspace clears), so the recorded shortcut is
+// stored in the nsh/keymap spelling ("ctrl+alt+c"); the TSX side registers it
+// through `GlobalShortcut.register` on every settings change, so the spelling
+// is normalized where it enters state.
+import { signal, Text, View, Scroll } from "nsh";
+import { Select, Checkbox, Input, ShortcutInput } from "nsh/base";
+import {
+  state,
+  live,
+  actions,
+  type ClipboardFilter,
+  type Settings,
+} from "../../../state";
+import {
+  colors,
+  inkOn,
+  swatchStyle,
+  clipperBgStyle,
+  type ColorPreference,
+  type LightingPreference,
+} from "../../../utils/themes";
+import { titleCase } from "../../../utils/format";
+import { FabButton } from "../../../components/fab";
+import { TextButton } from "../../../components/text-button";
+import { MaterialIcon } from "../../../components/material-icon";
+import { Hint } from "../../../components/hint";
+import { POPUP_CLASS, ITEM_CLASS } from "../components/nav-bar";
+
+const HISTORY_SIZES = [100, 1000, 5000];
+
+// The settings sections are the app's .wrapper cards.
+const CARD_CLASS =
+  "rounded-lg border border-solid m-1 mt-0 flex bg-slate-50/30 shadow-lg relative p-2";
+
+export function SettingsPage() {
+  const settings = state.settings;
+  const filterDraft = signal("");
+  const filterError = signal("");
+  const promptedFiltersDelete = signal(false);
+  const promptedDBDelete = signal(false);
+  const promptedFilesDelete = signal(false);
+  // The paths are sync module calls, so they are read once per mount.
+  const database = signal(actions.getDBPath());
+
+  // nsh schedules re-renders for signal writes made inside an event handler;
+  // a write from the settings_changed listener (a non-handler context) stores
+  // the value but schedules nothing, so the theme mirrors are patched here —
+  // while the handler runs — and the listener's own write lands silently.
+  const changeColor = (color: ColorPreference): void => {
+    state.settings.update((s) => ({ ...s, color }));
+    actions.updateSettings({ ...settings(), color });
+  };
+
+  const changeLighting = (lighting: LightingPreference): void => {
+    state.settings.update((s) => ({ ...s, lighting }));
+    actions.updateSettings({ ...settings(), lighting });
+  };
+
+  // The mirror is patched while the handler runs, as the color and lighting
+  // handlers do: the listener's own write lands silently, and a controlled
+  // control (the selects' value, the checkbox, the shortcut field) reads the
+  // mirror.
+  const changeHistorySize = (size: number): void => {
+    state.settings.update((s) => ({ ...s, clipboardHistorySize: size }));
+    actions.updateSettings({ ...settings(), clipboardHistorySize: size });
+  };
+
+  const changeBookmarkHistorySize = (size: number): void => {
+    state.settings.update((s) => ({ ...s, bookmarkHistorySize: size }));
+    actions.updateSettings({ ...settings(), bookmarkHistorySize: size });
+  };
+
+  const changeAutoLaunch = (checked: boolean): void => {
+    state.settings.update((s) => ({ ...s, autolaunch: checked }));
+    actions.updateSettings({ ...settings(), autolaunch: checked });
+  };
+
+  const setShortcut = (value: string): void => {
+    state.settings.update((s) => ({ ...s, globalShortcut: value || null }));
+    actions.updateSettings({ ...settings(), globalShortcut: value || null });
+  };
+
+  const setClipboardFilterDraft = (value: string): void => {
+    filterDraft.set(value);
+    if (filterError()) {
+      filterError.set("");
+    }
+  };
+
+  const addClipboardFilter = (): void => {
+    try {
+      actions.createClipboardFilter(filterDraft());
+      filterDraft.set("");
+      filterError.set("");
+    } catch (error) {
+      filterError.set(getErrorMessage(error));
+    }
+  };
+
+  const clearClipboardFilters = (): void => {
+    promptedFiltersDelete.set(false);
+    actions.clearClipboardFilters();
+  };
+
+  const deleteDB = (): void => {
+    database.set("deleting...");
+    promptedDBDelete.set(false);
+    // Deletes the database file and quits the app.
+    actions.deleteDB();
+  };
+
+  const deleteFiles = (): void => {
+    promptedFilesDelete.set(false);
+    actions.deleteAllFiles();
+  };
+
+  return (
+    <Scroll
+      style={{
+        flex: 1,
+        minWidth: 0,
+        minHeight: 0,
+        paddingTop: 4,
+        paddingBottom: 8,
+      }}
+    >
+      <View style={{ flexDirection: "column" }}>
+        {/* the theme selector */}
+        <View class={CARD_CLASS} style={{ flexDirection: "column" }}>
+          <Text style={{ marginBottom: 4 }}>Select Theme</Text>
+          <View
+            style={{
+              flexDirection: "row",
+              justifyContent: "space-between",
+              width: "100%",
+              cursor: "pointer",
+            }}
+          >
+            <Each of={colors}>
+              {(color) => (
+                <View
+                  class={`w-[180px] h-[100px] rounded-lg flex flex-row overflow-hidden cursor-pointer ${
+                    state.selectedColor() === color().name
+                      ? "border-white border-2 border-solid"
+                      : ""
+                  }`}
+                  tooltip={
+                    <Hint
+                      text={`${titleCase(color().name)} theme`}
+                      delay={1000}
+                    />
+                  }
+                  onPress={() => changeColor(color().name)}
+                >
+                  <View
+                    class="w-1/2 h-full flex items-center"
+                    style={swatchStyle(color().name, "light")}
+                  >
+                    <MaterialIcon
+                      name="light_mode"
+                      class="block mx-auto scale-150"
+                      style={{ color: inkOn(color().name, "light") }}
+                    />
+                  </View>
+                  <View
+                    class="w-1/2 h-full flex items-center"
+                    style={swatchStyle(color().name, "dark")}
+                  >
+                    <MaterialIcon
+                      name="dark_mode"
+                      class="block mx-auto scale-150"
+                      style={{ color: inkOn(color().name, "dark") }}
+                    />
+                  </View>
+                </View>
+              )}
+            </Each>
+          </View>
+        </View>
+
+        {/* the lighting selector */}
+        <View class={CARD_CLASS} style={{ flexDirection: "column" }}>
+          <Text style={{ marginBottom: 4 }}>Select Lighting</Text>
+          <View
+            style={{
+              flexDirection: "row",
+              justifyContent: "space-between",
+              width: "100%",
+              gap: 4,
+            }}
+          >
+            {(
+              [
+                { value: "light", tooltip: "Light theme", icon: "light_mode" },
+                {
+                  value: "system",
+                  tooltip: "System default",
+                  icon: "computer",
+                },
+                { value: "dark", tooltip: "Dark theme", icon: "dark_mode" },
+              ] as const
+            ).map((option) => (
+              <View
+                class={`h-[100px] rounded-lg flex flex-row overflow-hidden cursor-pointer ${
+                  settings().lighting === option.value
+                    ? "border-white border-2 border-solid"
+                    : ""
+                }`}
+                style={{
+                  width: "30%",
+                  ...clipperBgStyle(),
+                }}
+                tooltip={<Hint text={option.tooltip} delay={1000} />}
+                onPress={() => changeLighting(option.value)}
+              >
+                <View class="w-full h-full flex items-center">
+                  <MaterialIcon
+                    name={option.icon}
+                    class="block mx-auto scale-150"
+                  />
+                </View>
+              </View>
+            ))}
+          </View>
+        </View>
+
+        {/* the clipboard filters */}
+        <View class={CARD_CLASS} style={{ flexDirection: "column", gap: 12 }}>
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 8,
+            }}
+          >
+            <Text style={{ marginBottom: 4 }}>Clipboard Filters</Text>
+            <If when={live.filters().length > 0}>
+              <View
+                style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
+              >
+                <If
+                  when={promptedFiltersDelete()}
+                  else={
+                    <FabButton
+                      icon="delete_sweep"
+                      tooltip="Clear all filters"
+                      tooltipDelay={1000}
+                      accessibilityLabel="Clear all clipboard filters"
+                      onPress={() => promptedFiltersDelete.set(true)}
+                    />
+                  }
+                >
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: 4,
+                    }}
+                  >
+                    <Text>Are you sure?</Text>
+                    <TextButton
+                      style={{ width: 95 }}
+                      onPress={() => promptedFiltersDelete.set(false)}
+                    >
+                      <Text style={{ fontSize: 14 }}>Cancel</Text>
+                    </TextButton>
+                    <TextButton
+                      style={{ width: 95 }}
+                      onPress={clearClipboardFilters}
+                    >
+                      <Text style={{ fontSize: 14, color: "#f87171" }}>
+                        Proceed
+                      </Text>
+                    </TextButton>
+                  </View>
+                </If>
+              </View>
+            </If>
+          </View>
+          <Text style={{ fontSize: 14, opacity: 0.75 }}>
+            Matching clipboard entries will be ignored when they match one of
+            these regular expressions.
+          </Text>
+
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "flex-start",
+              gap: 8,
+            }}
+          >
+            <View
+              class="flex-1 rounded-lg border border-solid"
+              style={{
+                height: 40,
+                justifyContent: "center",
+                paddingHorizontal: 8,
+              }}
+            >
+              <Input
+                value={filterDraft()}
+                onChange={(event) => setClipboardFilterDraft(event.value)}
+                onSubmit={() => addClipboardFilter()}
+                placeholder="^https://internal\\."
+                style={{
+                  flex: 1,
+                  backgroundColor: "transparent",
+                  borderWidth: 0,
+                }}
+              />
+            </View>
+            <FabButton
+              icon="add"
+              tooltip="Add clipboard filter"
+              tooltipDelay={1000}
+              accessibilityLabel="Add clipboard filter"
+              onPress={addClipboardFilter}
+            />
+          </View>
+
+          <If when={filterError()}>
+            <Text style={{ fontSize: 14, color: "#f87171" }}>
+              {filterError()}
+            </Text>
+          </If>
+
+          <View style={{ flexDirection: "column", gap: 8 }}>
+            <If
+              when={live.filters().length === 0}
+              else={
+                <View style={{ flexDirection: "column", gap: 8 }}>
+                  <Each
+                    of={live.filters()}
+                    key={(filter: ClipboardFilter) => filter.id}
+                  >
+                    {(filter) => (
+                      <View
+                        style={{
+                          flexDirection: "row",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          gap: 8,
+                          borderRadius: 8,
+                          borderWidth: 1,
+                          borderStyle: "solid",
+                          borderColor: "rgb(255 255 255 / 0.1)",
+                          backgroundColor: "rgb(255 255 255 / 0.05)",
+                          paddingHorizontal: 12,
+                          paddingVertical: 8,
+                        }}
+                      >
+                        <Text
+                          class="flex-1 font-mono"
+                          style={{ fontSize: 14, minWidth: 0 }}
+                        >
+                          {filter().filter_regex}
+                        </Text>
+                        <View
+                          style={{ cursor: "pointer", padding: 4 }}
+                          tooltip={<Hint text="Remove filter" delay={1000} />}
+                          onPress={() =>
+                            actions.deleteClipboardFilter(filter().id)
+                          }
+                        >
+                          <MaterialIcon name="close" />
+                        </View>
+                      </View>
+                    )}
+                  </Each>
+                </View>
+              }
+            >
+              <View
+                style={{
+                  borderRadius: 8,
+                  borderWidth: 1,
+                  borderStyle: "dashed",
+                  borderColor: "rgb(255 255 255 / 0.1)",
+                  paddingHorizontal: 12,
+                  paddingVertical: 16,
+                  opacity: 0.7,
+                }}
+              >
+                <Text style={{ fontSize: 14 }}>
+                  No clipboard filters added yet.
+                </Text>
+              </View>
+            </If>
+          </View>
+        </View>
+
+        {/* the advanced settings */}
+        <View class={CARD_CLASS} style={{ flexDirection: "column", gap: 8 }}>
+          <Text style={{ marginBottom: 4 }}>Advanced Settings</Text>
+          <SettingRow label="Number of clipboard events">
+            <Select
+              items={HISTORY_SIZES.map((size) => ({
+                value: String(size),
+                title: String(size),
+              }))}
+              value={String(settings().clipboardHistorySize)}
+              onChange={(event) => {
+                if (event.value !== null) {
+                  changeHistorySize(Number(event.value));
+                }
+              }}
+              accessibilityLabel="Number of clipboard events"
+              popupClass={POPUP_CLASS}
+              itemClass={ITEM_CLASS}
+              trigger={
+                <View class="h-10 w-[220px] flex-row items-center justify-between rounded-lg border border-solid px-2 cursor-pointer">
+                  <Text>{String(settings().clipboardHistorySize)}</Text>
+                  <MaterialIcon name="expand_more" style={{ fontSize: 20 }} />
+                </View>
+              }
+            />
+          </SettingRow>
+          <SettingRow label="Number of bookmark events">
+            <Select
+              items={HISTORY_SIZES.map((size) => ({
+                value: String(size),
+                title: String(size),
+              }))}
+              value={String(settings().bookmarkHistorySize)}
+              onChange={(event) => {
+                if (event.value !== null) {
+                  changeBookmarkHistorySize(Number(event.value));
+                }
+              }}
+              accessibilityLabel="Number of bookmark events"
+              popupClass={POPUP_CLASS}
+              itemClass={ITEM_CLASS}
+              trigger={
+                <View class="h-10 w-[220px] flex-row items-center justify-between rounded-lg border border-solid px-2 cursor-pointer">
+                  <Text>{String(settings().bookmarkHistorySize)}</Text>
+                  <MaterialIcon name="expand_more" style={{ fontSize: 20 }} />
+                </View>
+              }
+            />
+          </SettingRow>
+          <SettingRow label="Run on startup">
+            <Checkbox
+              checked={settings().autolaunch}
+              onChange={(event) => changeAutoLaunch(event.checked)}
+              accessibilityLabel="Run on startup"
+              class="cursor-pointer"
+              indicatorClass="group h-5 w-5 flex-row items-center justify-center rounded border-2 border-solid checked:border-primary checked:bg-primary"
+              indicator={
+                <MaterialIcon
+                  name="check"
+                  class="hidden text-primary-foreground group-checked:flex"
+                  style={{ fontSize: 16 }}
+                />
+              }
+            />
+          </SettingRow>
+          <SettingRow label="Setup a global shortcut">
+            {/* The wrapper draws the box so the clear button sits inside the
+                field, the same as the nav bar's search field. */}
+            <View
+              class="h-10 w-[220px] flex-row items-center rounded-lg border border-solid focus-within:border-primary"
+              style={{ paddingLeft: 8, paddingRight: 4 }}
+            >
+              <ShortcutInput
+                class="flex-row items-center justify-center data-empty:opacity-60"
+                style={{
+                  flex: 1,
+                  backgroundColor: "transparent",
+                  borderWidth: 0,
+                }}
+                placeholder="Record shortcut"
+                accessibilityLabel="Global shortcut"
+                value={settings().globalShortcut ?? ""}
+                onChange={(event) => setShortcut(event.value)}
+              />
+              <If
+                when={
+                  settings().globalShortcut !== null &&
+                  settings().globalShortcut !== ""
+                }
+              >
+                <View
+                  class="cursor-pointer rounded-md p-1 hover:bg-black/5 focus:bg-black/5 active:bg-black/10 dark:hover:bg-white/10 dark:focus:bg-white/10 dark:active:bg-white/15"
+                  accessibilityLabel="Clear"
+                  onPress={() => setShortcut("")}
+                >
+                  <MaterialIcon name="close" />
+                </View>
+              </If>
+            </View>
+          </SettingRow>
+        </View>
+
+        {/* the danger zone */}
+        <View class={CARD_CLASS} style={{ flexDirection: "column", gap: 8 }}>
+          <Text style={{ marginBottom: 4 }}>Danger Zone</Text>
+          <SettingRow label={`Database path: ${database()}`}>
+            <InlineConfirm
+              prompted={promptedDBDelete}
+              onCancel={() => promptedDBDelete.set(false)}
+              onProceed={deleteDB}
+            />
+          </SettingRow>
+          <SettingRow
+            label={`Clipper files path: ${live.filesPath() ?? "loading..."}`}
+          >
+            <InlineConfirm
+              prompted={promptedFilesDelete}
+              onCancel={() => promptedFilesDelete.set(false)}
+              onProceed={deleteFiles}
+            />
+          </SettingRow>
+        </View>
+      </View>
+    </Scroll>
+  );
+}
+
+// The error message from a failure.
+function getErrorMessage(error: unknown): string {
+  if (error instanceof Error) {
+    return error.message;
+  }
+  if (typeof error === "string") {
+    return error;
+  }
+  return "Unable to save regex.";
+}
+
+// A settings row: the label on the leading edge, the control on the trailing
+// one.
+function SettingRow(props: {
+  label: string;
+  children?: import("nsh").JSX.Element;
+}) {
+  return (
+    <View
+      style={{
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+      }}
+    >
+      <Text>{props.label}</Text>
+      {props.children}
+    </View>
+  );
+}
+
+// The danger zone's inline "Are you sure?" confirmation.
+function InlineConfirm(props: {
+  prompted: { (): boolean; set: (value: boolean) => void };
+  onCancel: () => void;
+  onProceed: () => void;
+}) {
+  return (
+    <If
+      when={props.prompted()}
+      else={
+        <FabButton
+          icon="delete"
+          tooltip="Delete"
+          tooltipDelay={1000}
+          onPress={() => props.prompted.set(true)}
+        />
+      }
+    >
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+        <Text>Are you sure?</Text>
+        <TextButton style={{ width: 95 }} onPress={props.onCancel}>
+          <Text style={{ fontSize: 14 }}>Cancel</Text>
+        </TextButton>
+        <TextButton style={{ width: 95 }} onPress={props.onProceed}>
+          <Text style={{ fontSize: 14, color: "#f87171" }}>Proceed</Text>
+        </TextButton>
+      </View>
+    </If>
+  );
+}

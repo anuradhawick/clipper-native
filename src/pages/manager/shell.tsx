@@ -1,0 +1,92 @@
+// The manager window's shell — the
+// clipper-bg gradient, the nav pane (2/10) and the routed page (8/10).
+//
+// The pages switch on the shared `ui.managerPage` signal (the state is
+// engine-wide, so the manager window and the widget window read the same
+// groups — the widget hides while the manager is open, so the two never
+// draw at once).
+import { View } from "nsh";
+import { ui } from "../../state";
+import { clipperBgStyle } from "../../utils/themes";
+import { NavPane } from "./components/nav-pane";
+import { ClipboardPage } from "./clipboard/page";
+import { NotesPage } from "./notes/page";
+import { BookmarksPage } from "./bookmarks/page";
+import { TaggedItemsPage } from "./tagged-items/page";
+import { TagsPage } from "./tags/page";
+import { Toasts } from "../../components/toasts";
+import { ActionConfirmation } from "../../components/action-confirmation";
+import { TagItemDialog } from "../../components/tag-item-dialog";
+import { TagEditDialog } from "./tags/dialog";
+import { BookmarkItemDialog } from "./bookmarks/dialog";
+
+export function ManagerShell() {
+  return (
+    <View
+      class="text-foreground"
+      style={{
+        width: "100%",
+        height: "100%",
+        flexDirection: "row",
+        overflow: "hidden",
+        ...clipperBgStyle()
+      }}
+    >
+      {/* the nav pane: 2/10 of the window */}
+      <NavPane />
+
+      {/* the routed page: 8/10 */}
+      <View
+        style={{
+          flex: 1,
+          minWidth: 0,
+          minHeight: 0,
+          flexDirection: "column",
+          overflow: "hidden",
+        }}
+      >
+        <View
+          style={{
+            flex: 1,
+            minWidth: 0,
+            minHeight: 0,
+            borderRadius: 8, // rounded-lg
+            overflow: "hidden",
+            boxShadow: "inset 0 2px 4px 0 rgb(0 0 0 / 0.05)", // shadow-inner
+            paddingTop: 4, // pt-1
+          }}
+        >
+          <If when={ui.managerPage() === "clipboard"}>
+            <ClipboardPage />
+          </If>
+          <If
+            when={
+              ui.managerPage() === "notes" ||
+              ui.managerPage() === "notes-new"
+            }
+          >
+            <NotesPage />
+          </If>
+          <If when={ui.managerPage() === "bookmarks"}>
+            <BookmarksPage />
+          </If>
+          <If when={ui.managerPage() === "tagged-items"}>
+            <TaggedItemsPage />
+          </If>
+          <If when={ui.managerPage() === "tags"}>
+            <TagsPage />
+          </If>
+        </View>
+      </View>
+
+      {/* the app-wide overlays (the widget window mounts its own set; only
+          one window is visible at a time, so the dialog layers never
+          double) */}
+      <Toasts />
+      <ActionConfirmation />
+      <TagItemDialog />
+      <TagEditDialog />
+      <BookmarkItemDialog />
+    </View>
+  );
+}

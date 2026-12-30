@@ -1,0 +1,38 @@
+// The dropped files grid (6 columns,
+// wrapped in a Scroll, so files past the window's height stay reachable).
+import { Text, View, Scroll } from "nsh";
+import { live } from "../../../state";
+import { FileIcon } from "./icon";
+
+export function FilesPage() {
+  return (
+    <View
+      style={{
+        flex: 1,
+        minWidth: 0,
+        minHeight: 0,
+        flexDirection: "column",
+      }}
+    >
+      <Scroll style={{ flex: 1, minWidth: 0, minHeight: 0 }}>
+        <View
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(6, 1fr)",
+            gap: 4, // gap-1
+            paddingHorizontal: 4, // px-1
+          }}
+        >
+          <Each of={live.files()}>
+            {(file) => <FileIcon item={file} />}
+          </Each>
+        </View>
+      </Scroll>
+      <If when={live.files().length === 0}>
+        <View class="m-1">
+          <Text>Your files will appear here! 📁</Text>
+        </View>
+      </If>
+    </View>
+  );
+}

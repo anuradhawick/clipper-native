@@ -1,0 +1,27 @@
+{
+  "cssVars": {
+    "theme": {
+      "radius": "0.625rem"
+    },
+    "light": {
+      "primary": "#4f46e5",
+      "primary-foreground": "#ffffff",
+      "accent": "#eef2ff",
+      "accent-foreground": "#1e1b4b",
+      "foreground": "#0f172a",
+      "ring": "var(--primary)",
+      "clipper-from": "#9ca3af",
+      "clipper-to": "#6b7280"
+    },
+    "dark": {
+      "primary": "#818cf8",
+      "primary-foreground": "#1e1b4b",
+      "accent": "#312e81",
+      "accent-foreground": "#e0e7ff",
+      "foreground": "#ffffff",
+      "ring": "var(--primary)",
+      "clipper-from": "#374151",
+      "clipper-to": "#1f2937"
+    }
+  }
+}

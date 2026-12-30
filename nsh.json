@@ -1,0 +1,14 @@
+{
+  "name": "clipper",
+  "id": "com.anuradhawick.clipper-native",
+  "version": "1.0.0",
+  "build": 1,
+  "theme": "theme.json",
+  "appearance": "light",
+  "icon": "assets/icon.png",
+  "dependencies": {
+    "clipper-native": {
+      "path": "ext/clipper-native"
+    }
+  }
+}
