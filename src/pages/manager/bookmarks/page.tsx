@@ -34,6 +34,11 @@ export function BookmarksPage() {
   });
 
   const clearBookmarks = (): void => {
+    actions.confirm({
+      title: "Clear Bookmarks",
+      message: "Are you sure you want to clear all bookmarks?",
+      onConfirm: () => actions.clearBookmarks(),
+    });
   };
 
   return (

@@ -35,6 +35,11 @@ export function ClipboardPage() {
   });
 
   const clearClipboardHistory = (): void => {
+    actions.confirm({
+      title: "Clear Clipboard History",
+      message: "Are you sure you want to clear all clipboard entries?",
+      onConfirm: () => actions.clear(),
+    });
   };
 
   return (

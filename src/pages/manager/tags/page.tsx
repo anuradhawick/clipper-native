@@ -27,6 +27,11 @@ export function TagsPage() {
   };
 
   const deleteTag = (tag: TagEntry): void => {
+    actions.confirm({
+      title: "Delete Tag",
+      message: `Delete "${tag.tag}" and remove it from tagged items?`,
+      onConfirm: () => actions.deleteTag(tag.id),
+    });
   };
 
   return (

@@ -51,12 +51,27 @@ export function NavBar() {
   };
 
   const clearClipboard = (): void => {
+    actions.confirm({
+      title: "Clear Clipboard",
+      message: "Are you sure you want to clear all?",
+      onConfirm: () => actions.clear(),
+    });
   };
 
   const deleteAllNotes = (): void => {
+    actions.confirm({
+      title: "Delete All Notes",
+      message: "Are you sure you want to delete all notes?",
+      onConfirm: () => actions.deleteAllNotes(),
+    });
   };
 
   const deleteAllFiles = (): void => {
+    actions.confirm({
+      title: "Delete All Files",
+      message: "Are you sure you want to delete all files?",
+      onConfirm: () => actions.deleteAllFiles(),
+    });
   };
 
   return (

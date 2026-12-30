@@ -40,6 +40,11 @@ export function NotesPage() {
   };
 
   const deleteNotes = (): void => {
+    actions.confirm({
+      title: "Clear Notes",
+      message: "Are you sure you want to clear all notes?",
+      onConfirm: () => actions.deleteAllNotes(),
+    });
   };
 
   return (

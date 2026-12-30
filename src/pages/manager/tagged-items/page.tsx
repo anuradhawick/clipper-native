@@ -42,6 +42,11 @@ export function TaggedItemsPage() {
   };
 
   const toggleColor = (kind: string): void => {
+    selectedColorValues.update((selectedColors) =>
+      selectedColors.includes(kind)
+        ? selectedColors.filter((selectedColor) => selectedColor !== kind)
+        : [...selectedColors, kind],
+    );
   };
 
   const isColorSelected = (kind: string): boolean =>
