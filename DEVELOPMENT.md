@@ -98,18 +98,13 @@ curl -fsSL https://huacnlee.github.io/cargo/install.sh | sh     # Windows: irm h
 
 ## Port notes and deviations (Tauri/Angular → NSH)
 
-- **Window position belongs to the compositor (Linux/Wayland).** The engine's
-  window-drag handle (`desktop={{ windowDrag: true }}`) and an app-side
-  `WindowRef.setBounds` are both no-ops for a mapped window: the engine's
-  Linux backend carries no move-drag path (no `gtk_window_begin_move_drag`
-  reference at all), and Wayland's protocol gives no client-initiated move.
-  Moving a window happens compositor-side only — a decorated window's title
-  bar (the manager's moves; verified) or the desktop's move gesture (Super +
-  drag). The widget is frameless by design, so on Wayland its position follows
-  the compositor's gesture, not the app; an app-drawn drag handle would only
-  work on sessions where `setBounds` moves a mapped window (X11), and none is
-  implemented here. Same class of limit as `level`/`workspaces`, which the
-  backend silently ignores.
+- **Window position:** the nav bar wears the engine's window-drag handle
+  (`desktop={{ windowDrag: true }}`) and pressing it moves the widget — with a
+  real pointer. An app-side `WindowRef.setBounds` is not a move path on Wayland
+  (a probe: the press fires, the mapped window does not move), and synthetic
+  drags that never hold a button never begin a move-drag either, so automated
+  input alone will not move the window. `level`/`workspaces` remain silently
+  ignored by the backend.
 
 - **Runtime contract:** a sync native module fn runs with no reactive runtime
   entered, so owner-scoped APIs (`spawn`, `set_interval`, the ambient
