@@ -79,6 +79,7 @@ export function ClipboardItemDialog() {
           </View>
           <FabButton
             icon="close"
+            tooltip="Close"
             onPress={() => ui.expandedEntry.set(null)}
             accessibilityLabel="Close expanded clipboard item"
           />

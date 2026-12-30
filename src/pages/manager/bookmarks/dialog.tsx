@@ -60,6 +60,7 @@ export function BookmarkItemDialog() {
           </View>
           <FabButton
             icon="close"
+            tooltip="Close"
             onPress={() => ui.expandedBookmark.set(null)}
             accessibilityLabel="Close expanded bookmark"
           />

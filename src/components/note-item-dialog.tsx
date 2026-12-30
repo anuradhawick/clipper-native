@@ -79,6 +79,7 @@ export function NoteItemDialog() {
           </View>
           <FabButton
             icon="close"
+            tooltip="Close"
             onPress={() => ui.expandedNote.set(null)}
             accessibilityLabel="Close expanded note"
           />

@@ -63,7 +63,6 @@ export function ClipboardPage() {
           <FabButton
             icon="delete_sweep"
             tooltip="Clear all clipboard entries"
-            tooltipDelay={1000}
             onPress={clearClipboardHistory}
           />
         }

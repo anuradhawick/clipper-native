@@ -161,6 +161,7 @@ export function ClipboardItem(props: ClipboardItemProps) {
           <View class="flex w-[50px] flex-col items-center gap-2">
             <FabButton
               icon="zoom_out_map"
+              tooltip="Expand"
               onPress={openExpandedView}
               accessibilityLabel="Expand clipboard item"
             />
@@ -169,21 +170,27 @@ export function ClipboardItem(props: ClipboardItemProps) {
               else={
                 <FabButton
                   icon="open_in_new"
+                  tooltip="Open image"
                   onPress={() => actions.open(entry().id)}
                 />
               }
             >
-              <FabButton icon="save" onPress={saveAsNote} />
+              <FabButton icon="save" tooltip="Save as note" onPress={saveAsNote} />
             </If>
           </View>
           <View class="flex w-[50px] flex-col gap-2">
-            <FabButton icon="content_copy" onPress={() => actions.copy(entry().id)} />
+            <FabButton
+              icon="content_copy"
+              tooltip="Copy"
+              onPress={() => actions.copy(entry().id)}
+            />
             <Menu
               popupClass={POPUP_CLASS}
               popupStartingClass="opacity-0"
               trigger={
                 <FabButton
                   icon="more_vert"
+                  tooltip="More actions"
                   accessibilityLabel="More clipboard actions"
                 />
               }

@@ -180,21 +180,23 @@ export function NoteItem(props: NoteItemProps) {
           <View class="flex w-[50px] flex-col items-center gap-2">
             <FabButton
               icon="zoom_out_map"
+              tooltip="Expand"
               onPress={openExpandedView}
               accessibilityLabel="Expand note"
             />
             <If
               when={editable()}
               else={
-                <FabButton icon="edit" onPress={startEditing} />
+                <FabButton icon="edit" tooltip="Edit note" onPress={startEditing} />
               }
             >
-              <FabButton icon="save" onPress={saveNote} />
+              <FabButton icon="save" tooltip="Save note" onPress={saveNote} />
             </If>
           </View>
           <View class="flex w-[50px] flex-col gap-2">
             <FabButton
               icon="content_copy"
+              tooltip="Copy"
               disabled={editable()}
               onPress={() => actions.copyNote(note().id)}
             />
@@ -204,6 +206,7 @@ export function NoteItem(props: NoteItemProps) {
               trigger={
                 <FabButton
                   icon="more_vert"
+                  tooltip="More actions"
                   accessibilityLabel="More note actions"
                 />
               }

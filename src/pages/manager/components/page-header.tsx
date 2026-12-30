@@ -9,6 +9,7 @@ import type { JSX, InputRef } from "nsh";
 import { Text, View } from "nsh";
 import { Input } from "nsh/base";
 import { FabButton } from "../../../components/fab";
+import { Hint } from "../../../components/hint";
 import { MaterialIcon } from "../../../components/material-icon";
 
 export interface PageHeaderProps {
@@ -44,7 +45,6 @@ export function PageHeader(props: PageHeaderProps) {
       <FabButton
         icon={props.showSearch() ? "search_off" : "search"}
         tooltip="Toggle search bar"
-        tooltipDelay={1000}
         onPress={props.onToggleSearch}
       />
 
@@ -79,6 +79,7 @@ export function PageHeader(props: PageHeaderProps) {
             />
             <View
               class="cursor-pointer rounded-md p-1 hover:bg-black/5 focus:bg-black/5 active:bg-black/10 dark:hover:bg-white/10 dark:focus:bg-white/10 dark:active:bg-white/15"
+              tooltip={<Hint text="Clear search" />}
               onPress={() => props.onSearchQuery("")}
             >
               <MaterialIcon name="close" />

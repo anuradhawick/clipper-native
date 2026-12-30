@@ -81,13 +81,11 @@ export function NewNote(props: NewNoteProps) {
         <FabButton
           icon="close"
           tooltip="Cancel"
-          tooltipDelay={1000}
           onPress={props.onSaved}
         />
         <FabButton
           icon="save"
           tooltip="Save note"
-          tooltipDelay={1000}
           disabled={draft().trim().length === 0}
           onPress={() => void save()}
         />

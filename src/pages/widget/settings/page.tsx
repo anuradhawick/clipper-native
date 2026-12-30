@@ -153,7 +153,6 @@ export function SettingsPage() {
                   tooltip={
                     <Hint
                       text={`${titleCase(color().name)} theme`}
-                      delay={1000}
                     />
                   }
                   onPress={() => changeColor(color().name)}
@@ -216,7 +215,7 @@ export function SettingsPage() {
                   width: "30%",
                   ...clipperBgStyle(),
                 }}
-                tooltip={<Hint text={option.tooltip} delay={1000} />}
+                tooltip={<Hint text={option.tooltip} />}
                 onPress={() => changeLighting(option.value)}
               >
                 <View class="w-full h-full flex items-center">
@@ -251,7 +250,6 @@ export function SettingsPage() {
                     <FabButton
                       icon="delete_sweep"
                       tooltip="Clear all filters"
-                      tooltipDelay={1000}
                       accessibilityLabel="Clear all clipboard filters"
                       onPress={() => promptedFiltersDelete.set(true)}
                     />
@@ -319,7 +317,6 @@ export function SettingsPage() {
             <FabButton
               icon="add"
               tooltip="Add clipboard filter"
-              tooltipDelay={1000}
               accessibilityLabel="Add clipboard filter"
               onPress={addClipboardFilter}
             />
@@ -364,7 +361,7 @@ export function SettingsPage() {
                         </Text>
                         <View
                           style={{ cursor: "pointer", padding: 4 }}
-                          tooltip={<Hint text="Remove filter" delay={1000} />}
+                          tooltip={<Hint text="Remove filter" />}
                           onPress={() =>
                             actions.deleteClipboardFilter(filter().id)
                           }
@@ -488,6 +485,7 @@ export function SettingsPage() {
               >
                 <View
                   class="cursor-pointer rounded-md p-1 hover:bg-black/5 focus:bg-black/5 active:bg-black/10 dark:hover:bg-white/10 dark:focus:bg-white/10 dark:active:bg-white/15"
+                  tooltip={<Hint text="Clear shortcut" />}
                   accessibilityLabel="Clear"
                   onPress={() => setShortcut("")}
                 >
@@ -567,7 +565,6 @@ function InlineConfirm(props: {
         <FabButton
           icon="delete"
           tooltip="Delete"
-          tooltipDelay={1000}
           onPress={() => props.prompted.set(true)}
         />
       }

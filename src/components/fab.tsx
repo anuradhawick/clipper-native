@@ -42,7 +42,7 @@ export function FabButton(props: FabButtonProps) {
       onPress={props.disabled ? undefined : props.onPress}
       tooltip={
         props.tooltip !== undefined ? (
-          <Hint text={props.tooltip} delay={props.tooltipDelay ?? 0} />
+          <Hint text={props.tooltip} delay={props.tooltipDelay ?? 500} />
         ) : undefined
       }
       accessibilityLabel={props.accessibilityLabel}

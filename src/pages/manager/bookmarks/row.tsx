@@ -157,11 +157,13 @@ export function BookmarkItem(props: BookmarkItemProps) {
           <View class="flex w-[50px] flex-col items-center gap-2">
             <FabButton
               icon="refresh"
+              tooltip="Refresh metadata"
               onPress={() => void actions.updateBookmark(entry().id)}
               accessibilityLabel="Refresh bookmark metadata"
             />
             <FabButton
               icon="qr_code_2"
+              tooltip="Show QR code"
               onPress={() => actions.openQrViewer(entry().url)}
               accessibilityLabel="Show bookmark QR code"
             />
@@ -169,6 +171,7 @@ export function BookmarkItem(props: BookmarkItemProps) {
           <View class="flex w-[50px] flex-col gap-2">
             <FabButton
               icon="zoom_out_map"
+              tooltip="Expand"
               onPress={openExpandedView}
               accessibilityLabel="Expand bookmark preview"
             />
@@ -178,6 +181,7 @@ export function BookmarkItem(props: BookmarkItemProps) {
               trigger={
                 <FabButton
                   icon="more_vert"
+                  tooltip="More actions"
                   accessibilityLabel="More bookmark actions"
                 />
               }

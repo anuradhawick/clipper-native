@@ -62,7 +62,6 @@ export function BookmarksPage() {
           <FabButton
             icon="delete_sweep"
             tooltip="Clear all bookmarks"
-            tooltipDelay={1000}
             onPress={clearBookmarks}
           />
         }

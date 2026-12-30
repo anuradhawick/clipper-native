@@ -8,6 +8,7 @@ import type { PressEvent } from "nsh";
 import { ContextMenu, MenuItem } from "nsh/base";
 import { openPath } from "nsh/desktop";
 import { live, actions, type FileEntry } from "../../../state";
+import { Hint } from "../../../components/hint";
 import { MaterialIcon } from "../../../components/material-icon";
 
 const POPUP_CLASS =
@@ -85,6 +86,7 @@ export function FileIcon(props: FileIconProps) {
         <View
           class="rounded-lg border border-solid bg-slate-50/30 shadow-lg cursor-pointer flex flex-col items-center justify-center"
           style={{ aspectRatio: 1 }}
+          tooltip={<Hint text="Double-click to open" />}
           onPress={onPress}
         >
           <View class="flex h-[80px] items-center justify-center">

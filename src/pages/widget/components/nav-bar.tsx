@@ -9,6 +9,7 @@ import { ContextMenu, Input, MenuItem } from "nsh/base";
 import type { InputRef } from "nsh";
 import { ui, live, actions } from "../../../state";
 import { FabButton } from "../../../components/fab";
+import { Hint } from "../../../components/hint";
 import { MaterialIcon } from "../../../components/material-icon";
 import { titleCase } from "../../../utils/format";
 
@@ -83,7 +84,6 @@ export function NavBar() {
             <FabButton
               icon="attach_file"
               tooltip="Clipboard history"
-              tooltipDelay={1000}
               badge={live.running() ? undefined : "-"}
               onPress={() => ui.page.set("clipboard")}
             />
@@ -117,7 +117,6 @@ export function NavBar() {
             <FabButton
               icon="notes"
               tooltip="Notes"
-              tooltipDelay={1000}
               onPress={() => ui.page.set("notes")}
             />
           }
@@ -144,7 +143,6 @@ export function NavBar() {
             <FabButton
               icon="folder_copy"
               tooltip="Files"
-              tooltipDelay={1000}
               onPress={() => ui.page.set("files")}
             />
           }
@@ -158,7 +156,6 @@ export function NavBar() {
         <FabButton
           icon="settings"
           tooltip="Settings"
-          tooltipDelay={1000}
           onPress={() => ui.page.set("settings")}
         />
       </View>
@@ -194,6 +191,7 @@ export function NavBar() {
             />
             <View
               class="cursor-pointer rounded-md p-1 hover:bg-black/5 focus:bg-black/5 active:bg-black/10 dark:hover:bg-white/10 dark:focus:bg-white/10 dark:active:bg-white/15"
+              tooltip={<Hint text="Clear search" />}
               onPress={() => ui.search.set("")}
             >
               <MaterialIcon name="close" />
@@ -208,20 +206,17 @@ export function NavBar() {
           <FabButton
             icon={showSearch() ? "search_off" : "search"}
             tooltip="Toggle search bar"
-            tooltipDelay={1000}
             onPress={toggleSearch}
           />
         </If>
         <FabButton
           icon="more_vert"
           tooltip="Open manager"
-          tooltipDelay={1000}
           onPress={() => actions.openManagerWindow()}
         />
         <FabButton
           icon="visibility_off"
           tooltip="Hide widget"
-          tooltipDelay={1000}
           onPress={() => actions.hideWindow()}
         />
       </View>

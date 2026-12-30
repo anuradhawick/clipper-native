@@ -137,7 +137,6 @@ export function TagsPage() {
               onPress={() => void createTag()}
               disabled={newTag().trim().length === 0}
               tooltip="Create tag"
-              tooltipDelay={1000}
             />
           </View>
         </View>

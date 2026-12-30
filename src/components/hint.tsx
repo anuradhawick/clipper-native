@@ -13,7 +13,7 @@ export interface HintProps {
 export function Hint(props: HintProps) {
   return (
     <Tooltip
-      delay={props.delay ?? 1000}
+      delay={props.delay ?? 500}
       class="rounded-md bg-neutral-800 px-2 py-1"
     >
       <Text class="text-xs text-white">{props.text}</Text>

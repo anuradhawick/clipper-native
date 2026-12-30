@@ -70,13 +70,11 @@ export function NotesPage() {
             <FabButton
               icon="edit_note"
               tooltip="Create a new note"
-              tooltipDelay={1000}
               onPress={createNote}
             />
             <FabButton
               icon="delete_sweep"
               tooltip="Clear all notes"
-              tooltipDelay={1000}
               onPress={deleteNotes}
             />
           </>

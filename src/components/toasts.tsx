@@ -2,6 +2,7 @@
 // auto-dismissed (7s, the DB error forever) with its close button.
 import { Text, View } from "nsh";
 import { ui, actions } from "../state";
+import { Hint } from "./hint";
 import { MaterialIcon } from "./material-icon";
 
 export function Toasts() {
@@ -44,6 +45,7 @@ export function Toasts() {
             </View>
             <View
               style={{ cursor: "pointer", padding: 2 }}
+              tooltip={<Hint text="Dismiss" />}
               onPress={() => actions.dismissToast(toast().id)}
             >
               <MaterialIcon name="close" style={{ fontSize: 14, color: "#ffffff" }} />
