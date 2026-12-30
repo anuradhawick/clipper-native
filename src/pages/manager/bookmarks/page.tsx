@@ -2,6 +2,7 @@
 // search and the clear-all action. The rows are the manager's BookmarkItem
 // (the widget window has no bookmarks page).
 import { computed, signal } from "nsh";
+import { currentWindow } from "nsh/desktop";
 import { List, Text, View } from "nsh";
 import { app, actions, type BookmarkEntry } from "../../../state";
 import { BookmarkItem } from "./row";
@@ -11,6 +12,7 @@ import { PageHeader } from "../components/page-header";
 const ITEM_HEIGHT = 140; // the virtualized row height
 
 export function BookmarksPage() {
+  const win = currentWindow();
   const showSearch = signal(false);
   const searchQuery = signal("");
 
@@ -34,7 +36,7 @@ export function BookmarksPage() {
   });
 
   const clearBookmarks = (): void => {
-    actions.confirm({
+    actions.confirm(win.id, {
       title: "Clear Bookmarks",
       message: "Are you sure you want to clear all bookmarks?",
       onConfirm: () => actions.clearBookmarks(),

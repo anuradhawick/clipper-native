@@ -6,7 +6,7 @@
 import { Text, View } from "nsh";
 import type { PressEvent } from "nsh";
 import { ContextMenu, MenuItem } from "nsh/base";
-import { openPath } from "nsh/desktop";
+import { openPath, currentWindow } from "nsh/desktop";
 import { app, actions, type FileEntry } from "../../../state";
 import { Hint } from "../../../components/hint";
 import { MaterialIcon } from "../../../components/material-icon";
@@ -25,6 +25,7 @@ export interface FileIconProps {
 }
 
 export function FileIcon(props: FileIconProps) {
+  const win = currentWindow();
   const item = props.item;
 
   // The file format from the extension.
@@ -56,7 +57,7 @@ export function FileIcon(props: FileIconProps) {
   };
 
   const deleteFile = (): void => {
-    actions.confirm({
+    actions.confirm(win.id, {
       title: `Delete ${item().fileType === "File" ? "File" : "Folder"}`,
       message: `Are you sure you want to delete "${item().file}"?`,
       onConfirm: () => actions.deleteFile(item().file),

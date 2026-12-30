@@ -6,8 +6,9 @@
 // The row's props are thunks: a List cell is recycled for another entry, so
 // every read of the entry goes through the thunk inside a binding.
 import { Text, View, Scroll, Image, openUrl } from "nsh";
+import { currentWindow } from "nsh/desktop";
 import { ContextMenu, Menu, MenuItem } from "nsh/base";
-import { app, actions, type BookmarkEntry } from "../../../state";
+import { app, actions, windowStateOf, type BookmarkEntry } from "../../../state";
 import { TagSwatches } from "../../../components/tag-swatches";
 import { FabButton } from "../../../components/fab";
 import { MaterialIcon } from "../../../components/material-icon";
@@ -54,6 +55,7 @@ export interface BookmarkItemProps {
 }
 
 export function BookmarkItem(props: BookmarkItemProps) {
+  const win = currentWindow();
   const entry = props.entry;
 
   // The URL's right-click menu is a ContextMenu over the URL span at its
@@ -64,7 +66,7 @@ export function BookmarkItem(props: BookmarkItemProps) {
   };
 
   const openTagDialog = (): void => {
-    app.shared.tagDialog = { itemKind: "bookmark", itemId: entry().id };
+    windowStateOf(win.id).tagDialog = { itemKind: "bookmark", itemId: entry().id };
   };
 
   return (

@@ -2,6 +2,7 @@
 // list with its search and the clear-all action. The rows are the shared
 // ClipboardItem.
 import { computed, signal } from "nsh";
+import { currentWindow } from "nsh/desktop";
 import { List, Text, View } from "nsh";
 import { app, actions, type ClipperEntry } from "../../../state";
 import { asPlainText } from "../../../utils/text";
@@ -12,6 +13,7 @@ import { PageHeader } from "../components/page-header";
 const ITEM_HEIGHT = 120; // the virtualized row height
 
 export function ClipboardPage() {
+  const win = currentWindow();
   const showSearch = signal(false);
   const searchQuery = signal("");
 
@@ -35,7 +37,7 @@ export function ClipboardPage() {
   });
 
   const clearClipboardHistory = (): void => {
-    actions.confirm({
+    actions.confirm(win.id, {
       title: "Clear Clipboard History",
       message: "Are you sure you want to clear all clipboard entries?",
       onConfirm: () => actions.clear(),

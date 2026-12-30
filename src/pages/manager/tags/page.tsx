@@ -2,6 +2,7 @@
 // new-tag form (the name + the color + the add button) and the tag cards
 // grid.
 import { signal } from "nsh";
+import { currentWindow } from "nsh/desktop";
 import { Text, View, Scroll } from "nsh";
 import { Input } from "nsh/base";
 import { app, actions, TAG_COLORS, type TagEntry } from "../../../state";
@@ -11,6 +12,7 @@ import { Hint } from "../../../components/hint";
 import { TagItem } from "./row";
 
 export function TagsPage() {
+  const win = currentWindow();
   const newTag = signal("");
   const newKind = signal(TAG_COLORS[0].value);
 
@@ -25,7 +27,7 @@ export function TagsPage() {
   };
 
   const deleteTag = (tag: TagEntry): void => {
-    actions.confirm({
+    actions.confirm(win.id, {
       title: "Delete Tag",
       message: `Delete "${tag.tag}" and remove it from tagged items?`,
       onConfirm: () => actions.deleteTag(tag.id),

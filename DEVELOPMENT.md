@@ -122,7 +122,7 @@ curl -fsSL https://huacnlee.github.io/cargo/install.sh | sh     # Windows: irm h
   properties) or a `token()` read from a component body. Hence: theme-following
   surfaces wear token classes, never inline styles. Hence: FAB surfaces are
   token classes; the tag dialog's visibility is an
-  `<If when={app.shared.tagDialog !== null}>` binding (as a body-read `open` prop it
+  `<If when={windowStateOf(win.id).tagDialog !== null}>` binding (as a body-read `open` prop it
   never flipped, so the dialog never opened); the settings page still patches
   its mirror synchronously in its handlers so the listener's silent write keeps
   the mirror consistent.

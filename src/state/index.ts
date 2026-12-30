@@ -4,6 +4,6 @@
 // exists.
 
 export * from "./types";
-export { app } from "./signals";
+export { app, windowStateOf } from "./signals";
 export { actions } from "./actions";
 export { initApp } from "./init";

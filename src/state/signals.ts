@@ -39,6 +39,8 @@ export class WidgetState {
   #expandedEntrySource = signal<string | null>(null);
   #expandedNote = signal<NoteItem | null>(null);
   #expandedNoteSource = signal<string | null>(null);
+  #tagDialog = signal<TagDialogData | null>(null);
+  #confirm = signal<ConfirmData | null>(null);
 
   /** The routed page. */
   get page(): Page {
@@ -106,6 +108,23 @@ export class WidgetState {
   set expandedNoteSource(value: string | null) {
     this.#expandedNoteSource.set(value);
   }
+
+  /** The open tag dialog's item, or null — this window's own: the dialog
+   * shows in the window whose row asked for it. */
+  get tagDialog(): TagDialogData | null {
+    return this.#tagDialog();
+  }
+  set tagDialog(value: TagDialogData | null) {
+    this.#tagDialog.set(value);
+  }
+
+  /** The open action-confirmation dialog, or null — this window's own. */
+  get confirm(): ConfirmData | null {
+    return this.#confirm();
+  }
+  set confirm(value: ConfirmData | null) {
+    this.#confirm.set(value);
+  }
 }
 
 // The manager window's view state: its routing, its QR viewer window and
@@ -115,6 +134,8 @@ export class ManagerState {
   #qrUrl = signal("");
   #expandedBookmark = signal<BookmarkEntry | null>(null);
   #tagEdit = signal<TagEntry | null>(null);
+  #tagDialog = signal<TagDialogData | null>(null);
+  #confirm = signal<ConfirmData | null>(null);
 
   /** The manager window's page (the widget shows its own page from
    * `WidgetState.page`; the two windows route independently). */
@@ -150,11 +171,28 @@ export class ManagerState {
   set tagEdit(value: TagEntry | null) {
     this.#tagEdit.set(value);
   }
+
+  /** The open tag dialog's item, or null — this window's own: the dialog
+   * shows in the window whose row asked for it. */
+  get tagDialog(): TagDialogData | null {
+    return this.#tagDialog();
+  }
+  set tagDialog(value: TagDialogData | null) {
+    this.#tagDialog.set(value);
+  }
+
+  /** The open action-confirmation dialog, or null — this window's own. */
+  get confirm(): ConfirmData | null {
+    return this.#confirm();
+  }
+  set confirm(value: ConfirmData | null) {
+    this.#confirm.set(value);
+  }
 }
 
 // The app-wide state: the settings row and the theme mirrors derived from
 // it, the lists the database and watchers hold, and the overlays both
-// windows mount (the error toasts, the action confirmation, the tag dialog).
+// windows mount (the error toasts).
 export class SharedState {
   #settings = signal<Settings>(defaultSettings());
   // Computed, so the theme mirrors follow the row with no effect-to-signal
@@ -181,8 +219,6 @@ export class SharedState {
   #filters = signal<ClipboardFilter[]>([]);
   #bookmarks = signal<BookmarkEntry[]>([]);
   #toasts = signal<ToastData[]>([]);
-  #confirm = signal<ConfirmData | null>(null);
-  #tagDialog = signal<TagDialogData | null>(null);
 
   /** The settings row. */
   get settings(): Settings {
@@ -295,21 +331,6 @@ export class SharedState {
     this.#toasts.set(value);
   }
 
-  /** The open action-confirmation dialog, or null. */
-  get confirm(): ConfirmData | null {
-    return this.#confirm();
-  }
-  set confirm(value: ConfirmData | null) {
-    this.#confirm.set(value);
-  }
-
-  /** The open tag dialog's item, or null. */
-  get tagDialog(): TagDialogData | null {
-    return this.#tagDialog();
-  }
-  set tagDialog(value: TagDialogData | null) {
-    this.#tagDialog.set(value);
-  }
 }
 
 // The root: the two window view states and the app-wide state.
@@ -336,3 +357,9 @@ export class AppState {
 
 // The root: built eagerly at module evaluation.
 export const app: AppState = new AppState();
+
+// The window-state class of the window with this id: the widget's for the
+// main window, the manager's for every other (the QR viewer window opens no
+// dialog of its own).
+export const windowStateOf = (winId: string): WidgetState | ManagerState =>
+  winId === "main" ? app.widget : app.manager;

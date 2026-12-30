@@ -7,7 +7,7 @@
 import { computed, linkedSignal, Text, View, Scroll, openUrl } from "nsh";
 import { ContextMenu, Editor, Menu, MenuItem } from "nsh/base";
 import { currentWindow } from "nsh/desktop";
-import { app, actions, type NoteItem } from "../state";
+import { app, actions, windowStateOf, type NoteItem } from "../state";
 import { TagSwatches } from "./tag-swatches";
 import { FabButton } from "./fab";
 import { MaterialIcon } from "./material-icon";
@@ -75,7 +75,7 @@ export function NoteItem(props: NoteItemProps) {
   };
 
   const openTagDialog = (): void => {
-    app.shared.tagDialog = { itemKind: "note", itemId: note().id };
+    windowStateOf(win.id).tagDialog = { itemKind: "note", itemId: note().id };
   };
 
   return (

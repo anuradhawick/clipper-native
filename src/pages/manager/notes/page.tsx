@@ -3,6 +3,7 @@
 // new-note and the clear-all actions. The rows are the shared NoteItem and
 // the shared NewNote form.
 import { computed, signal } from "nsh";
+import { currentWindow } from "nsh/desktop";
 import { List, Text, View, Scroll } from "nsh";
 import { app, actions, type NoteItem } from "../../../state";
 import { NoteItem as NoteItemRow } from "../../../components/note-item";
@@ -13,6 +14,7 @@ import { PageHeader } from "../components/page-header";
 const ITEM_HEIGHT = 120; // the virtualized row height
 
 export function NotesPage() {
+  const win = currentWindow();
   const showSearch = signal(false);
   const searchQuery = signal("");
 
@@ -41,7 +43,7 @@ export function NotesPage() {
   };
 
   const deleteNotes = (): void => {
-    actions.confirm({
+    actions.confirm(win.id, {
       title: "Clear Notes",
       message: "Are you sure you want to clear all notes?",
       onConfirm: () => actions.deleteAllNotes(),

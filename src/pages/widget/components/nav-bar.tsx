@@ -5,6 +5,7 @@
 // The buttons carry their ContextMenu triggers, so the menus open at the
 // pointer.
 import { effect, signal, Text, View } from "nsh";
+import { currentWindow } from "nsh/desktop";
 import { ContextMenu, Input, MenuItem } from "nsh/base";
 import type { InputRef } from "nsh";
 import { app, actions } from "../../../state";
@@ -24,6 +25,7 @@ export const ITEM_CLASS =
   "flex flex-row items-center gap-2 rounded-md px-3 py-2 cursor-pointer text-accent-foreground hover:bg-black/5 focus:bg-black/5 active:bg-black/10 dark:hover:bg-white/10 dark:focus:bg-white/10 dark:active:bg-white/15";
 
 export function NavBar() {
+  const win = currentWindow();
   const showSearch = signal(false);
   let searchInput: InputRef | undefined;
 
@@ -51,7 +53,7 @@ export function NavBar() {
   };
 
   const clearClipboard = (): void => {
-    actions.confirm({
+    actions.confirm(win.id, {
       title: "Clear Clipboard",
       message: "Are you sure you want to clear all?",
       onConfirm: () => actions.clear(),
@@ -59,7 +61,7 @@ export function NavBar() {
   };
 
   const deleteAllNotes = (): void => {
-    actions.confirm({
+    actions.confirm(win.id, {
       title: "Delete All Notes",
       message: "Are you sure you want to delete all notes?",
       onConfirm: () => actions.deleteAllNotes(),
@@ -67,7 +69,7 @@ export function NavBar() {
   };
 
   const deleteAllFiles = (): void => {
-    actions.confirm({
+    actions.confirm(win.id, {
       title: "Delete All Files",
       message: "Are you sure you want to delete all files?",
       onConfirm: () => actions.deleteAllFiles(),
