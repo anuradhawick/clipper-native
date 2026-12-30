@@ -9,6 +9,7 @@
 // through `GlobalShortcut.register` on every settings change, so the spelling
 // is normalized where it enters state.
 import { signal, Text, View, Scroll } from "nsh";
+import type { PressEvent, ViewRef } from "nsh";
 import { Select, Checkbox, Input, ShortcutInput } from "nsh/base";
 import {
   state,
@@ -37,6 +38,43 @@ const HISTORY_SIZES = [100, 1000, 5000];
 // The settings sections are the app's .wrapper cards.
 const CARD_CLASS =
   "rounded-lg border border-solid m-1 mt-0 flex bg-slate-50/30 shadow-lg relative p-2";
+
+// The recorder's host node and the recording bookkeeping. The engine keeps
+// the focus on the field when a non-focusable view is pressed, so a press
+// is what ends the recording (Escape does too, and so does losing the
+// window's focus).
+let shortcutRecorder: ViewRef | null = null;
+// The field holds the focus and records, and the pressed view's origin in
+// the press's own coordinates identifies presses on the field: one event's
+// pagePosition minus its position is the pressed view's origin, the same
+// space for every press, whatever space that is.
+let recording = false;
+let fieldOrigin: { x: number; y: number } | null = null;
+
+const stopRecording = (): void => {
+  recording = false;
+  fieldOrigin = null;
+  shortcutRecorder?.blur();
+};
+
+// A press off the recorder ends its recording; a press on it does not.
+const pressOffRecorder = (e: PressEvent): void => {
+  if (!recording) return;
+  const origin = {
+    x: e.pagePosition.x - e.position.x,
+    y: e.pagePosition.y - e.position.y,
+  };
+  if (fieldOrigin === null) {
+    fieldOrigin = origin;
+    return;
+  }
+  if (
+    Math.abs(origin.x - fieldOrigin.x) > 0.5 ||
+    Math.abs(origin.y - fieldOrigin.y) > 0.5
+  ) {
+    stopRecording();
+  }
+};
 
 export function SettingsPage() {
   const settings = state.settings;
@@ -130,7 +168,8 @@ export function SettingsPage() {
         paddingBottom: 8,
       }}
     >
-      <View style={{ flexDirection: "column" }}>
+      {/* a press anywhere off the recorder ends its recording */}
+      <View style={{ flexDirection: "column" }} onPress={(e) => pressOffRecorder(e)}>
         {/* the theme selector */}
         <View class={CARD_CLASS} style={{ flexDirection: "column" }}>
           <Text style={{ marginBottom: 4 }}>Select Theme</Text>
@@ -476,6 +515,16 @@ export function SettingsPage() {
                 accessibilityLabel="Global shortcut"
                 value={settings().globalShortcut ?? ""}
                 onChange={(event) => setShortcut(event.value)}
+                onFocus={() => {
+                  recording = true;
+                }}
+                onBlur={() => {
+                  recording = false;
+                  fieldOrigin = null;
+                }}
+                ref={(node: ViewRef) => {
+                  shortcutRecorder = node;
+                }}
               />
               <If
                 when={
