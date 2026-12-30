@@ -14,6 +14,11 @@ export function FilesPage() {
         flexDirection: "column",
       }}
     >
+      <If when={live.files().length === 0}>
+        <View class="m-1">
+          <Text>Your files will appear here! 📁</Text>
+        </View>
+      </If>
       <Scroll style={{ flex: 1, minWidth: 0, minHeight: 0 }}>
         <View
           style={{
@@ -28,11 +33,6 @@ export function FilesPage() {
           </Each>
         </View>
       </Scroll>
-      <If when={live.files().length === 0}>
-        <View class="m-1">
-          <Text>Your files will appear here! 📁</Text>
-        </View>
-      </If>
     </View>
   );
 }
