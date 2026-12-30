@@ -2,11 +2,9 @@
 // window view states and the app-wide state. Each state keeps its signals
 // behind `#` private fields and exposes them as getters and setters: a read
 // inside a component body tracks the signal, a write through the setter
-// schedules the re-render. The root is built on first access, from a
-// component body: the reactive runtime only exists while components run, so
-// a signal() made at bundle evaluation panics. The proxy keeps the access
-// shape (app.widget.page, app.shared.settings = …) while the first property
-// read creates the real state.
+// schedules the re-render. The root is one module-scope singleton: signal
+// creation is not bound to a component or a runtime, so the state exists as
+// soon as the module is evaluated.
 //
 // Every window shares the one state — signals and modules are engine-wide,
 // so no window messaging exists.
@@ -334,12 +332,5 @@ export class AppState {
   }
 }
 
-// The lazy root: the first property read, from a component body, builds the
-// real state.
-let impl: AppState | undefined;
-export const app: AppState = new Proxy({} as AppState, {
-  get(_target, prop) {
-    impl ??= new AppState();
-    return Reflect.get(impl, prop, impl);
-  },
-});
+// The root: built eagerly at module evaluation.
+export const app: AppState = new AppState();
