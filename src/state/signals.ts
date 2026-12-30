@@ -330,7 +330,6 @@ export class SharedState {
   set toasts(value: ToastData[]) {
     this.#toasts.set(value);
   }
-
 }
 
 // The root: the two window view states and the app-wide state.

@@ -22,7 +22,9 @@ export function ActionConfirmation() {
           <Text style={{ fontSize: 20, fontWeight: "600" }}>
             {windowStateOf(win.id).confirm?.title}
           </Text>
-          <Text style={{ fontSize: 14 }}>{windowStateOf(win.id).confirm?.message}</Text>
+          <Text style={{ fontSize: 14 }}>
+            {windowStateOf(win.id).confirm?.message}
+          </Text>
           <View
             style={{ flexDirection: "row", justifyContent: "flex-end", gap: 8 }}
           >

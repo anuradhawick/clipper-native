@@ -60,7 +60,10 @@ export function ClipboardItem(props: ClipboardItemProps) {
   };
 
   const openTagDialog = (): void => {
-    windowStateOf(win.id).tagDialog = { itemKind: "clipboard", itemId: entry().id };
+    windowStateOf(win.id).tagDialog = {
+      itemKind: "clipboard",
+      itemId: entry().id,
+    };
   };
 
   const saveAsNote = (): void => {

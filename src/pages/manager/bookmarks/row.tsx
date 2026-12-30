@@ -8,7 +8,12 @@
 import { Text, View, Scroll, Image, openUrl } from "nsh";
 import { currentWindow } from "nsh/desktop";
 import { ContextMenu, Menu, MenuItem } from "nsh/base";
-import { app, actions, windowStateOf, type BookmarkEntry } from "../../../state";
+import {
+  app,
+  actions,
+  windowStateOf,
+  type BookmarkEntry,
+} from "../../../state";
 import { TagSwatches } from "../../../components/tag-swatches";
 import { FabButton } from "../../../components/fab";
 import { MaterialIcon } from "../../../components/material-icon";
@@ -66,7 +71,10 @@ export function BookmarkItem(props: BookmarkItemProps) {
   };
 
   const openTagDialog = (): void => {
-    windowStateOf(win.id).tagDialog = { itemKind: "bookmark", itemId: entry().id };
+    windowStateOf(win.id).tagDialog = {
+      itemKind: "bookmark",
+      itemId: entry().id,
+    };
   };
 
   return (
