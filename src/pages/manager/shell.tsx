@@ -5,7 +5,7 @@
 // engine-wide, so the manager window and the widget window read the same
 // groups; each window routes its own pages and mounts its own overlay set).
 import { View } from "nsh";
-import {app} from "../../state";
+import { app } from "../../state";
 import { clipperBgStyle } from "../../utils/themes";
 import { NavPane } from "./components/nav-pane";
 import { ClipboardPage } from "./clipboard/page";
@@ -30,7 +30,7 @@ export function ManagerShell() {
         height: "100%",
         flexDirection: "row",
         overflow: "hidden",
-        ...clipperBgStyle()
+        ...clipperBgStyle(),
       }}
     >
       {/* the nav pane: 2/10 of the window */}

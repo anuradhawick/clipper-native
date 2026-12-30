@@ -45,7 +45,11 @@ fn with_listeners<T>(f: impl FnOnce(&mut HashMap<String, Vec<(u64, Listener)>>) 
 /// the event carries none).
 pub fn subscribe(event: &str, listener: Listener) -> u64 {
     let id = NEXT_SUBSCRIPTION.fetch_add(1, Ordering::Relaxed);
-    with_listeners(|map| map.entry(event.to_string()).or_default().push((id, listener)));
+    with_listeners(|map| {
+        map.entry(event.to_string())
+            .or_default()
+            .push((id, listener))
+    });
     id
 }
 

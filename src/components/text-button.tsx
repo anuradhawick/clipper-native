@@ -18,7 +18,9 @@ export function TextButton(props: TextButtonProps) {
       class={`cursor-pointer rounded-md px-4 py-2 flex items-center justify-center hover:bg-black/5 active:bg-black/10 dark:hover:bg-white/10 dark:active:bg-white/15 ${
         props.disabled ? "opacity-50 cursor-default" : ""
       } ${props.class ?? ""}`}
-      style={props.disabled ? { ...props.style, cursor: "default" } : props.style}
+      style={
+        props.disabled ? { ...props.style, cursor: "default" } : props.style
+      }
       onPress={props.disabled ? undefined : props.onPress}
     >
       {props.children}

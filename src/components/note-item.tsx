@@ -7,7 +7,7 @@
 import { computed, linkedSignal, Text, View, Scroll, openUrl } from "nsh";
 import { ContextMenu, Editor, Menu, MenuItem } from "nsh/base";
 import { currentWindow } from "nsh/desktop";
-import {app, actions, type NoteItem} from "../state";
+import { app, actions, type NoteItem } from "../state";
 import { TagSwatches } from "./tag-swatches";
 import { FabButton } from "./fab";
 import { MaterialIcon } from "./material-icon";
@@ -75,9 +75,7 @@ export function NoteItem(props: NoteItemProps) {
   };
 
   const openTagDialog = (): void => {
-
     app.shared.tagDialog = { itemKind: "note", itemId: note().id };
-
   };
 
   return (
@@ -141,7 +139,9 @@ export function NoteItem(props: NoteItemProps) {
                           </MenuItem>
                           <MenuItem
                             class={ITEM_CLASS}
-                            onSelect={() => actions.openQrViewer(part().content)}
+                            onSelect={() =>
+                              actions.openQrViewer(part().content)
+                            }
                           >
                             <MaterialIcon name="qr_code" />
                             <Text>Show QR code</Text>
@@ -190,7 +190,11 @@ export function NoteItem(props: NoteItemProps) {
             <If
               when={editable()}
               else={
-                <FabButton icon="edit" tooltip="Edit note" onPress={startEditing} />
+                <FabButton
+                  icon="edit"
+                  tooltip="Edit note"
+                  onPress={startEditing}
+                />
               }
             >
               <FabButton icon="save" tooltip="Save note" onPress={saveNote} />

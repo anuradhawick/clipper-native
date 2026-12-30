@@ -6,7 +6,7 @@
 // The window is fixed at 800×400 (resizable false, min = max = 800×400),
 // so the panel keeps its fixed size too.
 import { View } from "nsh";
-import {app, actions} from "../../state";
+import { app, actions } from "../../state";
 import { clipperBgStyle } from "../../utils/themes";
 import { NavBar } from "./components/nav-bar";
 import { DragDropOverlay } from "./components/drag-drop-overlay";
@@ -33,12 +33,12 @@ export function Widget() {
         flexDirection: "column",
         overflow: "hidden",
         borderRadius: 12, // rounded-xl
-        ...clipperBgStyle()
+        ...clipperBgStyle(),
       }}
       // The OS file drag props:
       // the overlay shows while files are dragged over, the drop copies them.
-      onFileDragEnter={() => app.widget.dragOverlay = true}
-      onFileDragLeave={() => app.widget.dragOverlay = false}
+      onFileDragEnter={() => (app.widget.dragOverlay = true)}
+      onFileDragLeave={() => (app.widget.dragOverlay = false)}
       onFileDrop={(event) => {
         app.widget.dragOverlay = false;
         void actions.handleFileDrop(event.uris);
@@ -61,7 +61,9 @@ export function Widget() {
         <If when={app.widget.page === "clipboard"}>
           <ClipboardPage />
         </If>
-        <If when={app.widget.page === "notes" || app.widget.page === "notes-new"}>
+        <If
+          when={app.widget.page === "notes" || app.widget.page === "notes-new"}
+        >
           <NotesPage />
         </If>
         <If when={app.widget.page === "files"}>

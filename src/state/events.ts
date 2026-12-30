@@ -3,7 +3,7 @@
 // re-render; the views read through bindings that do.
 
 import { Clipper, Events } from "clipper-native";
-import {app} from "./signals";
+import { app } from "./signals";
 import { actions } from "./actions";
 import { showError } from "./toasts";
 import { applyColorPreference, applyLighting } from "../utils/themes";
@@ -77,9 +77,9 @@ export function wireEvents(): void {
   Events.on("files_added_paths", (payload: string) => {
     const newFiles = JSON.parse(payload) as FileEntry[];
     const existingFilesWithoutNewFiles = app.shared.files.filter(
-        (file) => !newFiles.some((newFile) => newFile.file === file.file),
-      );
-      app.shared.files = [...existingFilesWithoutNewFiles, ...newFiles];
+      (file) => !newFiles.some((newFile) => newFile.file === file.file),
+    );
+    app.shared.files = [...existingFilesWithoutNewFiles, ...newFiles];
   });
 
   // Every settings emission applies the theme and refetches the lists at the
@@ -109,15 +109,19 @@ export function wireEvents(): void {
 export function settleStartupErrors(): void {
   const startupError = Clipper.readStartupError();
   if (startupError) {
-    startupErrorKey = key(JSON.parse(startupError) as {
-      code?: string;
-      message?: string;
-    });
-    if (!receivedDuringStartup.has(startupErrorKey)) {
-      showError(JSON.parse(startupError) as {
+    startupErrorKey = key(
+      JSON.parse(startupError) as {
         code?: string;
         message?: string;
-      });
+      },
+    );
+    if (!receivedDuringStartup.has(startupErrorKey)) {
+      showError(
+        JSON.parse(startupError) as {
+          code?: string;
+          message?: string;
+        },
+      );
     }
   }
   readingStartup = false;

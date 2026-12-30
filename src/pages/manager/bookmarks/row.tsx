@@ -7,7 +7,7 @@
 // every read of the entry goes through the thunk inside a binding.
 import { Text, View, Scroll, Image, openUrl } from "nsh";
 import { ContextMenu, Menu, MenuItem } from "nsh/base";
-import {app, actions, type BookmarkEntry} from "../../../state";
+import { app, actions, type BookmarkEntry } from "../../../state";
 import { TagSwatches } from "../../../components/tag-swatches";
 import { FabButton } from "../../../components/fab";
 import { MaterialIcon } from "../../../components/material-icon";
@@ -60,15 +60,11 @@ export function BookmarkItem(props: BookmarkItemProps) {
   // site, so its surface wears the palette's accent tokens like every popup.
 
   const openExpandedView = (): void => {
-
     app.manager.expandedBookmark = entry();
-
   };
 
   const openTagDialog = (): void => {
-
     app.shared.tagDialog = { itemKind: "bookmark", itemId: entry().id };
-
   };
 
   return (

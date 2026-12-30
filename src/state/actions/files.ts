@@ -1,7 +1,7 @@
 // The dropped files in managed storage.
 
 import { Files } from "clipper-native";
-import {app} from "../signals";
+import { app } from "../signals";
 import type { FileEntry } from "../types";
 
 export const fileActions = {

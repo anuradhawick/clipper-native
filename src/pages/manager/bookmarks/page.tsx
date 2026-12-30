@@ -3,7 +3,7 @@
 // (the widget window has no bookmarks page).
 import { computed, signal } from "nsh";
 import { List, Text, View } from "nsh";
-import {app, actions, type BookmarkEntry} from "../../../state";
+import { app, actions, type BookmarkEntry } from "../../../state";
 import { BookmarkItem } from "./row";
 import { FabButton } from "../../../components/fab";
 import { PageHeader } from "../components/page-header";
@@ -74,9 +74,7 @@ export function BookmarksPage() {
         estimatedItemSize={ITEM_HEIGHT}
         empty={
           <View class="m-1">
-            <Text>
-              Your bookmark entries will appear here! 📖
-            </Text>
+            <Text>Your bookmark entries will appear here! 📖</Text>
           </View>
         }
       >

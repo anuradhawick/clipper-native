@@ -5,7 +5,7 @@
 import { computed, Image, openUrl } from "nsh";
 import { Text, View, Scroll } from "nsh";
 import { currentWindow } from "nsh/desktop";
-import {app, type ClipperEntry} from "../state";
+import { app, type ClipperEntry } from "../state";
 import { TagSwatches } from "./tag-swatches";
 import { FabButton } from "./fab";
 import { processBytes } from "../utils/text";
@@ -28,7 +28,12 @@ export function ClipboardItemDialog() {
   });
 
   return (
-    <If when={app.widget.expandedEntry !== null && app.widget.expandedEntrySource === win.id}>
+    <If
+      when={
+        app.widget.expandedEntry !== null &&
+        app.widget.expandedEntrySource === win.id
+      }
+    >
       <View
         class="text-slate-900 dark:text-slate-100 bg-slate-100 dark:bg-neutral-900"
         style={{
@@ -70,7 +75,9 @@ export function ClipboardItemDialog() {
               }}
               class="text-sm text-slate-600"
             >
-              <Text>Added: {formatDate(app.widget.expandedEntry?.timestamp)}</Text>
+              <Text>
+                Added: {formatDate(app.widget.expandedEntry?.timestamp)}
+              </Text>
               <TagSwatches
                 itemKind="clipboard"
                 itemId={() => app.widget.expandedEntry?.id ?? ""}
@@ -80,14 +87,19 @@ export function ClipboardItemDialog() {
           <FabButton
             icon="close"
             tooltip="Close"
-            onPress={() => app.widget.expandedEntry = null}
+            onPress={() => (app.widget.expandedEntry = null)}
             accessibilityLabel="Close expanded clipboard item"
           />
         </View>
 
         {/* the content */}
         <Scroll
-          style={{ flex: 1, minHeight: 0, paddingHorizontal: 16, paddingVertical: 16 }}
+          style={{
+            flex: 1,
+            minHeight: 0,
+            paddingHorizontal: 16,
+            paddingVertical: 16,
+          }}
         >
           <If when={app.widget.expandedEntry?.kind === "Text"}>
             <Text class="font-mono" style={{ fontSize: 14, lineHeight: 24 }}>

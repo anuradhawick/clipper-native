@@ -3,7 +3,7 @@
 // its visibility is an opacity: mounting and unmounting it per drag event
 // churns the window's layout (the flicker a drag showed).
 import { Text, View } from "nsh";
-import {app} from "../../../state";
+import { app } from "../../../state";
 
 export function DragDropOverlay() {
   return (

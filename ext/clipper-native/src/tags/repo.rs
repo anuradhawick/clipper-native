@@ -179,11 +179,7 @@ pub fn assign_item_tag(
     .map(|item| serde_json::to_string(&item).unwrap_or_default())
 }
 
-pub fn remove_item_tag(
-    tag_id: String,
-    item_kind: String,
-    item_id: String,
-) -> Result<(), AppError> {
+pub fn remove_item_tag(tag_id: String, item_kind: String, item_id: String) -> Result<(), AppError> {
     validate_tagged_item_kind(&item_kind)?;
     log::info!(
         "Removing tag from item: {} {} {}",

@@ -1,7 +1,7 @@
 // The notes: the CRUD over the notes table.
 
 import { Notes } from "clipper-native";
-import {app} from "../signals";
+import { app } from "../signals";
 import type { NoteItem } from "../types";
 
 export const noteActions = {
@@ -16,9 +16,7 @@ export const noteActions = {
       return;
     }
     const item: NoteItem = { id: crypto.randomUUID(), entry };
-    const savedItem = JSON.parse(
-      Notes.createEntry(item.id, entry),
-    ) as NoteItem;
+    const savedItem = JSON.parse(Notes.createEntry(item.id, entry)) as NoteItem;
     app.shared.notes = [savedItem, ...app.shared.notes];
   },
 
@@ -42,9 +40,9 @@ export const noteActions = {
       noteActions.deleteNote(id);
       return;
     }
-    const savedItem = JSON.parse(
-      Notes.updateEntry(id, entry),
-    ) as NoteItem;
-    app.shared.notes = app.shared.notes.map((note) => (note.id !== id ? note : savedItem));
+    const savedItem = JSON.parse(Notes.updateEntry(id, entry)) as NoteItem;
+    app.shared.notes = app.shared.notes.map((note) =>
+      note.id !== id ? note : savedItem,
+    );
   },
 };

@@ -49,12 +49,7 @@ export interface BookmarkEntry {
 
 /** The manager window's page. */
 export type ManagerPage =
-  | "clipboard"
-  | "notes"
-  | "notes-new"
-  | "bookmarks"
-  | "tagged-items"
-  | "tags";
+  "clipboard" | "notes" | "notes-new" | "bookmarks" | "tagged-items" | "tags";
 
 export interface TagColorOption {
   value: string;

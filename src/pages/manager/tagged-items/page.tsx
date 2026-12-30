@@ -6,7 +6,16 @@
 // src/components/, the manager's BookmarkItem.
 import { computed, signal } from "nsh";
 import { Text, View, Scroll } from "nsh";
-import {app, TAG_COLORS, type BookmarkEntry, type ClipperEntry, type NoteItem, type TagEntry, type TaggedItem, type TaggedItemKind} from "../../../state";
+import {
+  app,
+  TAG_COLORS,
+  type BookmarkEntry,
+  type ClipperEntry,
+  type NoteItem,
+  type TagEntry,
+  type TaggedItem,
+  type TaggedItemKind,
+} from "../../../state";
 import { asPlainText } from "../../../utils/text";
 import { ClipboardItem } from "../../../components/clipboard-item";
 import { NoteItem as NoteItemRow } from "../../../components/note-item";
@@ -76,9 +85,7 @@ export function TaggedItemsPage() {
     const bookmarksById = new Map(
       app.shared.bookmarks.map((item) => [item.id, item]),
     );
-    const notesById = new Map(
-      app.shared.notes.map((item) => [item.id, item]),
-    );
+    const notesById = new Map(app.shared.notes.map((item) => [item.id, item]));
     const items: TaggedManagerItem[] = [];
 
     for (const assignments of assignmentsByItem.values()) {
@@ -260,15 +267,11 @@ export function TaggedItemsPage() {
                 switch (item.kind) {
                   case "clipboard":
                     return (
-                      <ClipboardItem
-                        entry={() => item.item as ClipperEntry}
-                      />
+                      <ClipboardItem entry={() => item.item as ClipperEntry} />
                     );
                   case "bookmark":
                     return (
-                      <BookmarkItem
-                        entry={() => item.item as BookmarkEntry}
-                      />
+                      <BookmarkItem entry={() => item.item as BookmarkEntry} />
                     );
                   case "note":
                     return <NoteItemRow note={() => item.item as NoteItem} />;

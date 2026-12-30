@@ -7,9 +7,9 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use jiff::Timestamp;
 use regex::Regex;
 
+use super::repo::{self, BookmarkItem};
 use crate::error::AppError;
 use crate::events;
-use super::repo::{self, BookmarkItem};
 
 static BOOKMARK_URL_REGEX: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
 
@@ -136,7 +136,9 @@ async fn fetch_meta(url: &str) -> Result<(String, String, Vec<u8>), AppError> {
     let normalized = normalize_url(url);
     let response = nsh_core::element::fetch(normalized.as_str())
         .await
-        .map_err(|error| AppError::NetworkError(format!("Failed to fetch URL {}: {}", normalized, error)))?;
+        .map_err(|error| {
+            AppError::NetworkError(format!("Failed to fetch URL {}: {}", normalized, error))
+        })?;
     if !response.ok() {
         return Err(AppError::NetworkError(format!(
             "Non-success status: {}",

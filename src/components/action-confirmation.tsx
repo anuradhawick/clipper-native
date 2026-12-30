@@ -3,7 +3,7 @@
 // component reads the app state's `app.shared.confirm`; Proceed runs the queued
 // action, Cancel (or the backdrop) just closes.
 import { Text, View } from "nsh";
-import {app, actions} from "../state";
+import { app, actions } from "../state";
 import { TextButton } from "./text-button";
 import { CenteredOverlay } from "./centered-overlay";
 

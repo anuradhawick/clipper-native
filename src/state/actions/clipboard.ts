@@ -3,7 +3,7 @@
 
 import { Clipboard } from "clipper-native";
 import { openPath } from "nsh/desktop";
-import {app} from "../signals";
+import { app } from "../signals";
 import type { ClipperEntry } from "../types";
 import { bookmarkActions } from "./bookmarks";
 

@@ -6,8 +6,7 @@ mod repo;
 mod watcher;
 
 pub use watcher::{
-    set_filters, set_history_limit, set_last_text_from_notes, start_watcher,
-    write_clipboard_text,
+    set_filters, set_history_limit, set_last_text_from_notes, start_watcher, write_clipboard_text,
 };
 
 use nsh_core::prelude::*;

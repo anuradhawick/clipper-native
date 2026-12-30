@@ -4,7 +4,7 @@
 // the shared NewNote form.
 import { computed, signal } from "nsh";
 import { List, Text, View, Scroll } from "nsh";
-import {app, actions, type NoteItem} from "../../../state";
+import { app, actions, type NoteItem } from "../../../state";
 import { NoteItem as NoteItemRow } from "../../../components/note-item";
 import { NewNote } from "../../../components/new-note";
 import { FabButton } from "../../../components/fab";
@@ -86,7 +86,7 @@ export function NotesPage() {
         <Scroll style={{ flex: 1, minWidth: 0, minHeight: 0 }}>
           <NewNote
             active={() => app.manager.managerPage === "notes-new"}
-            onSaved={() => app.manager.managerPage = "notes"}
+            onSaved={() => (app.manager.managerPage = "notes")}
             subtitle="Write a note and keep it in your manager list."
           />
         </Scroll>

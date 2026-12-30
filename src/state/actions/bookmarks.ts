@@ -2,7 +2,7 @@
 // favicon-bearing entries.
 
 import { Bookmarks } from "clipper-native";
-import {app} from "../signals";
+import { app } from "../signals";
 import type { BookmarkEntry } from "../types";
 
 export const bookmarkActions = {
@@ -18,7 +18,9 @@ export const bookmarkActions = {
 
   deleteBookmark(id: string): void {
     Bookmarks.deleteOne(id);
-    app.shared.bookmarks = app.shared.bookmarks.filter((bookmark) => bookmark.id !== id);
+    app.shared.bookmarks = app.shared.bookmarks.filter(
+      (bookmark) => bookmark.id !== id,
+    );
   },
 
   clearBookmarks(): void {

@@ -1,7 +1,7 @@
 // The dropped files grid (6 columns,
 // wrapped in a Scroll, so files past the window's height stay reachable).
 import { Text, View, Scroll } from "nsh";
-import {app} from "../../../state";
+import { app } from "../../../state";
 import { FileIcon } from "./icon";
 
 export function FilesPage() {

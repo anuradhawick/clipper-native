@@ -7,7 +7,7 @@ import { Text, View } from "nsh";
 import type { PressEvent } from "nsh";
 import { ContextMenu, MenuItem } from "nsh/base";
 import { openPath } from "nsh/desktop";
-import {app, actions, type FileEntry} from "../../../state";
+import { app, actions, type FileEntry } from "../../../state";
 import { Hint } from "../../../components/hint";
 import { MaterialIcon } from "../../../components/material-icon";
 
@@ -16,7 +16,8 @@ const POPUP_CLASS =
 const ITEM_CLASS =
   "flex flex-row items-center gap-2 rounded-md px-3 py-2 cursor-pointer hover:bg-black/5 focus:bg-black/5 active:bg-black/10 dark:hover:bg-white/10 dark:focus:bg-white/10 dark:active:bg-white/15";
 
-type FileFormat = "Zip" | "Image" | "Video" | "Audio" | "Text" | "Pdf" | "Unknown";
+type FileFormat =
+  "Zip" | "Image" | "Video" | "Audio" | "Text" | "Pdf" | "Unknown";
 
 export interface FileIconProps {
   /** The file, as a thunk. */
@@ -106,9 +107,7 @@ export function FileIcon(props: FileIconProps) {
             )}
           </View>
           <View style={{ width: "90%" }}>
-            <Text class="text-center truncate select-none">
-              {item().file}
-            </Text>
+            <Text class="text-center truncate select-none">{item().file}</Text>
           </View>
         </View>
       }
@@ -117,7 +116,9 @@ export function FileIcon(props: FileIconProps) {
         class={ITEM_CLASS}
         onSelect={() => void openPath(item().clipperPath)}
       >
-        <MaterialIcon name={item().fileType === "File" ? "file_open" : "folder_open"} />
+        <MaterialIcon
+          name={item().fileType === "File" ? "file_open" : "folder_open"}
+        />
         <Text>{item().fileType === "File" ? "Open file" : "Open folder"}</Text>
       </MenuItem>
       <MenuItem class={ITEM_CLASS} onSelect={openContainingFolder}>

@@ -3,7 +3,7 @@
 // the list virtualizes at 120px rows.
 import { computed } from "nsh";
 import { List, Text, View, Scroll } from "nsh";
-import {app, type NoteItem} from "../../../state";
+import { app, type NoteItem } from "../../../state";
 import { NoteItem as NoteItemRow } from "../../../components/note-item";
 import { NewNote } from "../../../components/new-note";
 
@@ -35,7 +35,7 @@ export function NotesPage() {
         <Scroll style={{ flex: 1, minWidth: 0, minHeight: 0 }}>
           <NewNote
             active={() => app.widget.page === "notes-new"}
-            onSaved={() => app.widget.page = "notes"}
+            onSaved={() => (app.widget.page = "notes")}
             subtitle="Write a note and keep it in your notes list."
           />
         </Scroll>

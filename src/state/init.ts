@@ -4,7 +4,7 @@
 // graph is only entered while components run.
 
 import { Clipper } from "clipper-native";
-import {app} from "./signals";
+import { app } from "./signals";
 import { actions } from "./actions";
 import { applySettings, settleStartupErrors, wireEvents } from "./events";
 import {

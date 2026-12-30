@@ -4,7 +4,7 @@
 import { signal } from "nsh";
 import { Text, View, Scroll } from "nsh";
 import { Input } from "nsh/base";
-import {app, actions, TAG_COLORS, type TagEntry} from "../../../state";
+import { app, actions, TAG_COLORS, type TagEntry } from "../../../state";
 import { TAG_SWATCH_RGB } from "../../../components/tag-swatches";
 import { FabButton } from "../../../components/fab";
 import { Hint } from "../../../components/hint";
@@ -21,9 +21,7 @@ export function TagsPage() {
   };
 
   const editTag = (tag: TagEntry): void => {
-
     app.manager.tagEdit = tag;
-
   };
 
   const deleteTag = (tag: TagEntry): void => {
@@ -47,7 +45,11 @@ export function TagsPage() {
       {/* the title card */}
       <View
         class="m-1 mt-0 rounded-lg border border-solid bg-slate-50/30 shadow-lg"
-        style={{ flexDirection: "row", alignItems: "center", justifyContent: "center" }}
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
       >
         <Text style={{ fontSize: 18, fontWeight: "700" }}>Tags</Text>
       </View>
@@ -150,9 +152,7 @@ export function TagsPage() {
           when={app.shared.tags.length > 0}
           else={
             <View class="m-1">
-              <Text>
-                Create tags to organize your items.
-              </Text>
+              <Text>Create tags to organize your items.</Text>
             </View>
           }
         >
@@ -169,11 +169,7 @@ export function TagsPage() {
               >
                 <Each of={app.shared.tags}>
                   {(tag) => (
-                    <TagItem
-                      tag={tag}
-                      onEdit={editTag}
-                      onDelete={deleteTag}
-                    />
+                    <TagItem tag={tag} onEdit={editTag} onDelete={deleteTag} />
                   )}
                 </Each>
               </View>

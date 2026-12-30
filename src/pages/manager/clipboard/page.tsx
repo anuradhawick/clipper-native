@@ -3,7 +3,7 @@
 // ClipboardItem.
 import { computed, signal } from "nsh";
 import { List, Text, View } from "nsh";
-import {app, actions, type ClipperEntry} from "../../../state";
+import { app, actions, type ClipperEntry } from "../../../state";
 import { asPlainText } from "../../../utils/text";
 import { ClipboardItem } from "../../../components/clipboard-item";
 import { FabButton } from "../../../components/fab";
@@ -75,9 +75,7 @@ export function ClipboardPage() {
         estimatedItemSize={ITEM_HEIGHT}
         empty={
           <View class="px-2 py-1">
-            <Text>
-              Your clipboard entries will appear here! 📖
-            </Text>
+            <Text>Your clipboard entries will appear here! 📖</Text>
           </View>
         }
       >

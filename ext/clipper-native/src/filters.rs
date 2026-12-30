@@ -2,14 +2,14 @@
 //! watcher matches is dropped (never persisted). Every mutation recompiles
 //! the watcher's filter list.
 
-use nsh_core::prelude::*;
 use jiff::Timestamp;
+use nsh_core::prelude::*;
 use regex::Regex;
 use rusqlite::params;
 use serde::{Deserialize, Serialize};
 
-use crate::error::{AppError, guard};
 use crate::db;
+use crate::error::{AppError, guard};
 
 /// One filter row.
 #[derive(Serialize, Deserialize)]
@@ -68,8 +68,7 @@ fn delete_all_filters() -> Result<(), AppError> {
 fn read() -> Result<String, AppError> {
     log::info!("Reading filters");
     let json = db::with_db(|conn| {
-        let mut statement =
-            conn.prepare("SELECT * FROM filters ORDER BY created_date DESC")?;
+        let mut statement = conn.prepare("SELECT * FROM filters ORDER BY created_date DESC")?;
         let rows = statement.query_map([], |row| {
             Ok(FilterItem {
                 id: row.get("id")?,
@@ -90,17 +89,13 @@ fn read() -> Result<String, AppError> {
 fn get(id: &str) -> Result<FilterItem, AppError> {
     log::info!("Getting filter: {}", id);
     db::with_db(|conn| {
-        conn.query_row(
-            "SELECT * FROM filters WHERE id = ?",
-            params![id],
-            |row| {
-                Ok(FilterItem {
-                    id: row.get("id")?,
-                    filter_regex: row.get("filter_regex")?,
-                    created_date: row.get("created_date")?,
-                })
-            },
-        )
+        conn.query_row("SELECT * FROM filters WHERE id = ?", params![id], |row| {
+            Ok(FilterItem {
+                id: row.get("id")?,
+                filter_regex: row.get("filter_regex")?,
+                created_date: row.get("created_date")?,
+            })
+        })
         .map_err(Into::into)
     })
 }
@@ -145,7 +140,10 @@ fn notify_filters_updated() -> Result<(), AppError> {
         Err(error) => {
             // The watcher keeps its previous filters; the list still refetches
             // through whatever announced the mutation.
-            log::error!("Unable to read filter regexes for watcher update: {}", error);
+            log::error!(
+                "Unable to read filter regexes for watcher update: {}",
+                error
+            );
             Ok(())
         }
     }

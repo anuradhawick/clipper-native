@@ -6,7 +6,7 @@ import { openUrl } from "nsh";
 import { Window, Application, GlobalShortcut, Tray } from "nsh/desktop";
 import trayIcon from "../../assets/icon.png";
 import { showError } from "./toasts";
-import {app} from "./signals";
+import { app } from "./signals";
 
 /** Maps alternative key spellings (KeyC, arrow names, digit prefixes) onto
  * nsh's shortcut spelling ("ctrl+alt+c"). Unknown parts pass through — the

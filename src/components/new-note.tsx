@@ -8,7 +8,7 @@
 // The whole form is one card.
 import { linkedSignal, Text, View } from "nsh";
 import { Editor } from "nsh/base";
-import {app, actions} from "../state";
+import { app, actions } from "../state";
 import { FabButton } from "./fab";
 
 export interface NewNoteProps {
@@ -77,12 +77,10 @@ export function NewNote(props: NewNoteProps) {
         />
       </View>
 
-      <View style={{ flexDirection: "row", justifyContent: "flex-end", gap: 8 }}>
-        <FabButton
-          icon="close"
-          tooltip="Cancel"
-          onPress={props.onSaved}
-        />
+      <View
+        style={{ flexDirection: "row", justifyContent: "flex-end", gap: 8 }}
+      >
+        <FabButton icon="close" tooltip="Cancel" onPress={props.onSaved} />
         <FabButton
           icon="save"
           tooltip="Save note"

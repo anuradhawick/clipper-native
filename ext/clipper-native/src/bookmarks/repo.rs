@@ -14,10 +14,7 @@ static BOOKMARK_HISTORY_LIMIT: AtomicU32 = AtomicU32::new(100);
 
 pub fn set_history_limit(history_limit: u32) {
     BOOKMARK_HISTORY_LIMIT.store(history_limit, Ordering::Relaxed);
-    log::info!(
-        "Bookmarks manager updated history limit: {}",
-        history_limit
-    );
+    log::info!("Bookmarks manager updated history limit: {}", history_limit);
 }
 
 /// One bookmark row; `image` is the favicon's bytes.
@@ -77,19 +74,15 @@ pub fn create(bookmark: &BookmarkItem) -> Result<(), AppError> {
 pub fn get(id: &str) -> Result<BookmarkItem, AppError> {
     log::info!("Getting bookmark: {}", id);
     db::with_db(|conn| {
-        conn.query_row(
-            "SELECT * FROM bookmarks WHERE id = ?",
-            params![id],
-            |row| {
-                Ok(BookmarkItem {
-                    id: row.get("id")?,
-                    url: row.get("url")?,
-                    text: row.get("text")?,
-                    image: row.get("image")?,
-                    timestamp: row.get("timestamp")?,
-                })
-            },
-        )
+        conn.query_row("SELECT * FROM bookmarks WHERE id = ?", params![id], |row| {
+            Ok(BookmarkItem {
+                id: row.get("id")?,
+                url: row.get("url")?,
+                text: row.get("text")?,
+                image: row.get("image")?,
+                timestamp: row.get("timestamp")?,
+            })
+        })
         .map_err(Into::into)
     })
 }

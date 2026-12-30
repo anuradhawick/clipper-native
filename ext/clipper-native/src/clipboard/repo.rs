@@ -6,9 +6,9 @@ use std::io::Write;
 
 use rusqlite::params;
 
+use super::{ClipboardEvent, ClipboardEventKind};
 use crate::error::AppError;
 use crate::{db, events};
-use super::{ClipboardEvent, ClipboardEventKind};
 
 /// One entry's bytes and kind, by id.
 pub fn fetch_entry(id: &str) -> Result<(Vec<u8>, ClipboardEventKind), AppError> {
@@ -34,12 +34,7 @@ pub fn save(entry: ClipboardEvent, history_limit: u32) -> Result<(), AppError> {
         let transaction = conn.transaction()?;
         transaction.execute(
             "INSERT INTO clipboard (id, entry, kind, timestamp) VALUES (?, ?, ?, ?)",
-            params![
-                entry.id,
-                entry.entry,
-                entry.kind.as_str(),
-                entry.timestamp
-            ],
+            params![entry.id, entry.entry, entry.kind.as_str(), entry.timestamp],
         )?;
 
         // Enforce history limit by deleting oldest entries exceeding the limit.
@@ -69,7 +64,8 @@ fn notify_clipboard_updated() {
 /// `{id, entry, kind, timestamp}`.
 pub fn read_entries(count: u32) -> Result<String, AppError> {
     let json = db::with_db(|conn| {
-        let mut statement = conn.prepare("SELECT * FROM clipboard ORDER BY timestamp DESC LIMIT ?")?;
+        let mut statement =
+            conn.prepare("SELECT * FROM clipboard ORDER BY timestamp DESC LIMIT ?")?;
         let rows = statement.query_map(params![count], |row| {
             let id: String = row.get("id")?;
             let entry: Vec<u8> = row.get("entry")?;
@@ -82,7 +78,15 @@ pub fn read_entries(count: u32) -> Result<String, AppError> {
         for row in rows {
             let (id, entry, kind, timestamp) = row?;
             let kind = ClipboardEventKind::from_str(&kind)?;
-            events.push(ClipboardEvent { id, entry, kind, timestamp }.json());
+            events.push(
+                ClipboardEvent {
+                    id,
+                    entry,
+                    kind,
+                    timestamp,
+                }
+                .json(),
+            );
         }
         log::info!("Read clipboard entries: {}", events.len());
         Ok(serde_json::to_string(&events)?)

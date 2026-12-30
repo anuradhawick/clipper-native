@@ -122,7 +122,9 @@ fn copy_dropped(files_path: PathBuf, uris: &[String]) -> Result<Vec<FileEntry>, 
     for uri in uris {
         let source = file_url_to_path(uri)?;
         let file_name = source.file_name().ok_or_else(|| {
-            AppError::IoError(format!("Unable to read dropped file name for path: {uri:?}"))
+            AppError::IoError(format!(
+                "Unable to read dropped file name for path: {uri:?}"
+            ))
         })?;
         let file_name = file_name.to_str().ok_or_else(|| {
             AppError::ValidationError(format!("Dropped file path is not valid UTF-8: {uri:?}"))
@@ -162,7 +164,10 @@ async fn handle_drop(uris: Vec<String>) -> Result<(), AppError> {
         .map_err(|error| AppError::RuntimeError(format!("file drop failed: {error}")))??;
 
     // Tell the TSX side which dropped paths were copied into managed storage.
-    events::emit(events::names::FILES_ADDED_PATHS, &serde_json::to_string(&added_paths)?);
+    events::emit(
+        events::names::FILES_ADDED_PATHS,
+        &serde_json::to_string(&added_paths)?,
+    );
     log::info!("Dropped {} file(s)", dropped);
     Ok(())
 }

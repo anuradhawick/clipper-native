@@ -75,7 +75,11 @@ export function PageHeader(props: PageHeaderProps) {
               ref={(node: InputRef) => {
                 searchInput = node;
               }}
-              style={{ flex: 1, backgroundColor: "transparent", borderWidth: 0 }}
+              style={{
+                flex: 1,
+                backgroundColor: "transparent",
+                borderWidth: 0,
+              }}
             />
             <View
               class="cursor-pointer rounded-md p-1 hover:bg-black/5 focus:bg-black/5 active:bg-black/10 dark:hover:bg-white/10 dark:focus:bg-white/10 dark:active:bg-white/15"

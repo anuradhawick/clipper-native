@@ -3,7 +3,7 @@
 import { Window } from "nsh/desktop";
 import { ManagerShell } from "../../pages/manager/shell";
 import { QrView } from "../../pages/qrview/page";
-import {app} from "../signals";
+import { app } from "../signals";
 
 export const windowActions = {
   /** Opens the manager window; the widget stays visible alongside it. */

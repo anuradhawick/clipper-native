@@ -138,8 +138,7 @@ export const inkOn = (
 ): string => {
   const entry = colors.find((c) => c.name === color) ?? colors[0];
   const duoColors = lighting === "dark" ? entry.dark : entry.light;
-  const avg =
-    (luminanceOf(duoColors.from) + luminanceOf(duoColors.to)) / 2;
+  const avg = (luminanceOf(duoColors.from) + luminanceOf(duoColors.to)) / 2;
   return avg > 0.3 ? "#0f172a" : "#ffffff";
 };
 
@@ -158,7 +157,10 @@ export const swatchStyle = (
 /** The `setTheme` cssVars of each color preference (theme.json's shape). */
 const PALETTES: Record<
   ColorPreference,
-  { primary: { light: string; dark: string }; accent: { light: string; dark: string } }
+  {
+    primary: { light: string; dark: string };
+    accent: { light: string; dark: string };
+  }
 > = {
   default: {
     primary: { light: "#4f46e5", dark: "#818cf8" },

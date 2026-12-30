@@ -19,6 +19,7 @@ export const formatDate = (value: string | undefined | null): string => {
 
 /** The first letter of every word upper-cased. */
 export const titleCase = (value: string): string =>
-  value.replace(/\w\S*/g, (word) =>
-    word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(),
+  value.replace(
+    /\w\S*/g,
+    (word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(),
   );

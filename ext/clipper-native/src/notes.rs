@@ -1,8 +1,8 @@
 //! The notes: plain text rows; every mutation announces `notes_updated` so
 //! the list refetches.
 
-use nsh_core::prelude::*;
 use jiff::Timestamp;
+use nsh_core::prelude::*;
 use rusqlite::params;
 use serde::Serialize;
 
@@ -103,18 +103,14 @@ fn read() -> Result<String, AppError> {
 fn get(id: &str) -> Result<NoteItem, AppError> {
     log::info!("Getting note: {}", id);
     db::with_db(|conn| {
-        conn.query_row(
-            "SELECT * FROM notes WHERE id = ?",
-            params![id],
-            |row| {
-                Ok(NoteItem {
-                    id: row.get("id")?,
-                    entry: row.get("entry")?,
-                    created_time: row.get("created_time")?,
-                    updated_time: row.get("updated_time")?,
-                })
-            },
-        )
+        conn.query_row("SELECT * FROM notes WHERE id = ?", params![id], |row| {
+            Ok(NoteItem {
+                id: row.get("id")?,
+                entry: row.get("entry")?,
+                created_time: row.get("created_time")?,
+                updated_time: row.get("updated_time")?,
+            })
+        })
         .map_err(Into::into)
     })
 }

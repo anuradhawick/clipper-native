@@ -1,7 +1,7 @@
 // The tags and their item assignments.
 
 import { Tags } from "clipper-native";
-import {app} from "../signals";
+import { app } from "../signals";
 import type { TagEntry, TaggedItem, TaggedItemKind } from "../types";
 
 export const tagActions = {
@@ -42,7 +42,9 @@ export const tagActions = {
     const savedTag = JSON.parse(
       Tags.updateEntry(id, trimmedTag, kind),
     ) as TagEntry;
-    app.shared.tags = app.shared.tags.map((item) => (item.id === id ? savedTag : item));
+    app.shared.tags = app.shared.tags.map((item) =>
+      item.id === id ? savedTag : item,
+    );
   },
 
   deleteTag(id: string): void {

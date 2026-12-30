@@ -26,8 +26,8 @@ static DB: OnceLock<Mutex<Connection>> = OnceLock::new();
 
 /// Where the database file lives (the app's data directory, per the app id).
 pub fn db_file_path() -> AppResult<PathBuf> {
-    let dir = data_dir()
-        .ok_or_else(|| AppError::IoError("the app has no data directory".to_string()))?;
+    let dir =
+        data_dir().ok_or_else(|| AppError::IoError("the app has no data directory".to_string()))?;
     Ok(dir.join("clipper.db"))
 }
 
@@ -67,16 +67,14 @@ pub fn connection() -> AppResult<&'static Mutex<Connection>> {
 /// held across an await point: query functions take no futures.
 pub fn with_db<T>(query: impl FnOnce(&mut Connection) -> AppResult<T>) -> AppResult<T> {
     let db = connection()?;
-    let mut conn = db
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    let mut conn = db.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
     query(&mut conn)
 }
 
 /// The directory dropped files are copied into (`data_dir/files/`).
 pub fn files_dir() -> AppResult<PathBuf> {
-    let dir = data_dir()
-        .ok_or_else(|| AppError::IoError("the app has no data directory".to_string()))?;
+    let dir =
+        data_dir().ok_or_else(|| AppError::IoError("the app has no data directory".to_string()))?;
     let path = dir.join("files");
     std::fs::create_dir_all(&path)?;
     Ok(path)

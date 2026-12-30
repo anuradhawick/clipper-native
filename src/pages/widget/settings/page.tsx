@@ -11,7 +11,12 @@
 import { signal, Text, View, Scroll } from "nsh";
 import type { MouseEvent, PressEvent, ViewRef } from "nsh";
 import { Select, Checkbox, Input, ShortcutInput } from "nsh/base";
-import {app, actions, type ClipboardFilter, type Settings} from "../../../state";
+import {
+  app,
+  actions,
+  type ClipboardFilter,
+  type Settings,
+} from "../../../state";
 import {
   colors,
   inkOn,
@@ -70,7 +75,6 @@ const pressOffRecorder = (e: PressEvent): void => {
 };
 
 export function SettingsPage() {
-  
   const filterDraft = signal("");
   const filterError = signal("");
   const promptedFiltersDelete = signal(false);
@@ -84,12 +88,12 @@ export function SettingsPage() {
   // the value but schedules nothing, so the theme mirrors are patched here —
   // while the handler runs — and the listener's own write lands silently.
   const changeColor = (color: ColorPreference): void => {
-    app.shared.settings = { ...app.shared.settings, color  };
+    app.shared.settings = { ...app.shared.settings, color };
     actions.updateSettings({ ...app.shared.settings, color });
   };
 
   const changeLighting = (lighting: LightingPreference): void => {
-    app.shared.settings = { ...app.shared.settings, lighting  };
+    app.shared.settings = { ...app.shared.settings, lighting };
     actions.updateSettings({ ...app.shared.settings, lighting });
   };
 
@@ -98,23 +102,38 @@ export function SettingsPage() {
   // control (the selects' value, the checkbox, the shortcut field) reads the
   // mirror.
   const changeHistorySize = (size: number): void => {
-    app.shared.settings = { ...app.shared.settings, clipboardHistorySize: size  };
-    actions.updateSettings({ ...app.shared.settings, clipboardHistorySize: size });
+    app.shared.settings = {
+      ...app.shared.settings,
+      clipboardHistorySize: size,
+    };
+    actions.updateSettings({
+      ...app.shared.settings,
+      clipboardHistorySize: size,
+    });
   };
 
   const changeBookmarkHistorySize = (size: number): void => {
-    app.shared.settings = { ...app.shared.settings, bookmarkHistorySize: size  };
-    actions.updateSettings({ ...app.shared.settings, bookmarkHistorySize: size });
+    app.shared.settings = { ...app.shared.settings, bookmarkHistorySize: size };
+    actions.updateSettings({
+      ...app.shared.settings,
+      bookmarkHistorySize: size,
+    });
   };
 
   const changeAutoLaunch = (checked: boolean): void => {
-    app.shared.settings = { ...app.shared.settings, autolaunch: checked  };
+    app.shared.settings = { ...app.shared.settings, autolaunch: checked };
     actions.updateSettings({ ...app.shared.settings, autolaunch: checked });
   };
 
   const setShortcut = (value: string): void => {
-    app.shared.settings = { ...app.shared.settings, globalShortcut: value || null  };
-    actions.updateSettings({ ...app.shared.settings, globalShortcut: value || null });
+    app.shared.settings = {
+      ...app.shared.settings,
+      globalShortcut: value || null,
+    };
+    actions.updateSettings({
+      ...app.shared.settings,
+      globalShortcut: value || null,
+    });
   };
 
   const setClipboardFilterDraft = (value: string): void => {
@@ -162,7 +181,10 @@ export function SettingsPage() {
       }}
     >
       {/* a press anywhere off the recorder ends its recording */}
-      <View style={{ flexDirection: "column" }} onPress={(e) => pressOffRecorder(e)}>
+      <View
+        style={{ flexDirection: "column" }}
+        onPress={(e) => pressOffRecorder(e)}
+      >
         {/* the theme selector */}
         <View class={CARD_CLASS} style={{ flexDirection: "column" }}>
           <Text style={{ marginBottom: 4 }}>Select Theme</Text>
@@ -182,11 +204,7 @@ export function SettingsPage() {
                       ? "border-white border-2 border-solid"
                       : ""
                   }`}
-                  tooltip={
-                    <Hint
-                      text={`${titleCase(color().name)} theme`}
-                    />
-                  }
+                  tooltip={<Hint text={`${titleCase(color().name)} theme`} />}
                   onPress={() => changeColor(color().name)}
                 >
                   <View
@@ -445,7 +463,9 @@ export function SettingsPage() {
               itemClass={ITEM_CLASS}
               trigger={
                 <View class="h-10 w-[220px] flex-row items-center justify-between rounded-lg border border-solid px-2 cursor-pointer">
-                  <Text>{String(app.shared.settings.clipboardHistorySize)}</Text>
+                  <Text>
+                    {String(app.shared.settings.clipboardHistorySize)}
+                  </Text>
                   <MaterialIcon name="expand_more" style={{ fontSize: 20 }} />
                 </View>
               }

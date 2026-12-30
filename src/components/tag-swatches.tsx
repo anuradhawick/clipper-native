@@ -3,7 +3,7 @@
 // whenever the assignment version or the tag metadata changes.
 import { computed, Text } from "nsh";
 import { View } from "nsh";
-import {app, actions, type TaggedItemKind} from "../state";
+import { app, actions, type TaggedItemKind } from "../state";
 import { Hint } from "./hint";
 
 // The swatch colors (the 500-level Tailwind hues).
@@ -56,7 +56,8 @@ export function TagSwatches(props: TagSwatchesProps) {
               borderStyle: "solid",
               borderColor: "rgb(15 23 42 / 0.32)",
               boxShadow: "0 1px 2px rgb(15 23 42 / 0.14)",
-              backgroundColor: TAG_SWATCH_RGB[tag().kind] ?? TAG_SWATCH_RGB.slate,
+              backgroundColor:
+                TAG_SWATCH_RGB[tag().kind] ?? TAG_SWATCH_RGB.slate,
             }}
           />
         )}

@@ -38,7 +38,9 @@ export function FabButton(props: FabButtonProps) {
       class={`w-10 h-10 rounded-full cursor-pointer flex items-center justify-center shadow-lg bg-primary ${
         props.disabled ? "opacity-50 cursor-default" : ""
       } ${props.class ?? ""}`}
-      style={props.disabled ? { ...props.style, cursor: "default" } : props.style}
+      style={
+        props.disabled ? { ...props.style, cursor: "default" } : props.style
+      }
       onPress={props.disabled ? undefined : props.onPress}
       tooltip={
         props.tooltip !== undefined ? (
@@ -48,7 +50,10 @@ export function FabButton(props: FabButtonProps) {
       accessibilityLabel={props.accessibilityLabel}
     >
       {props.icon !== undefined ? (
-        <MaterialIcon name={props.icon} style={{ fontSize: props.iconSize ?? 24 }} />
+        <MaterialIcon
+          name={props.icon}
+          style={{ fontSize: props.iconSize ?? 24 }}
+        />
       ) : (
         props.children
       )}

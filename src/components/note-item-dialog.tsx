@@ -6,7 +6,7 @@
 import { computed, openUrl } from "nsh";
 import { Text, View, Scroll } from "nsh";
 import { currentWindow } from "nsh/desktop";
-import {app} from "../state";
+import { app } from "../state";
 import { TagSwatches } from "./tag-swatches";
 import { FabButton } from "./fab";
 import { processText } from "../utils/text";
@@ -25,7 +25,12 @@ export function NoteItemDialog() {
   });
 
   return (
-    <If when={app.widget.expandedNote !== null && app.widget.expandedNoteSource === win.id}>
+    <If
+      when={
+        app.widget.expandedNote !== null &&
+        app.widget.expandedNoteSource === win.id
+      }
+    >
       <View
         class="text-slate-900 dark:text-slate-100 bg-slate-100 dark:bg-neutral-900"
         style={{
@@ -70,7 +75,9 @@ export function NoteItemDialog() {
                   Updated: {formatDate(app.widget.expandedNote?.updated_time)}
                 </Text>
               </If>
-              <Text>Created: {formatDate(app.widget.expandedNote?.created_time)}</Text>
+              <Text>
+                Created: {formatDate(app.widget.expandedNote?.created_time)}
+              </Text>
               <TagSwatches
                 itemKind="note"
                 itemId={() => app.widget.expandedNote?.id ?? ""}
@@ -80,14 +87,19 @@ export function NoteItemDialog() {
           <FabButton
             icon="close"
             tooltip="Close"
-            onPress={() => app.widget.expandedNote = null}
+            onPress={() => (app.widget.expandedNote = null)}
             accessibilityLabel="Close expanded note"
           />
         </View>
 
         {/* the content: the note's parts, monospaced */}
         <Scroll
-          style={{ flex: 1, minHeight: 0, paddingHorizontal: 16, paddingVertical: 16 }}
+          style={{
+            flex: 1,
+            minHeight: 0,
+            paddingHorizontal: 16,
+            paddingVertical: 16,
+          }}
         >
           <Text class="font-mono" style={{ fontSize: 14, lineHeight: 24 }}>
             <Each of={parts()} key="index">

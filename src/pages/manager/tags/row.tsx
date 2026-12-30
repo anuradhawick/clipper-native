@@ -2,7 +2,7 @@
 // name, the color's label and the edit / delete buttons. The row stays dumb
 // (callbacks) and the page owns the edit dialog and the delete confirmation.
 import { Text, View } from "nsh";
-import {app, TAG_COLORS, type TagEntry} from "../../../state";
+import { app, TAG_COLORS, type TagEntry } from "../../../state";
 import { TAG_SWATCH_RGB } from "../../../components/tag-swatches";
 import { FabButton } from "../../../components/fab";
 import { Hint } from "../../../components/hint";
@@ -40,7 +40,15 @@ export function TagItem(props: TagItemProps) {
           "0 6px 10px -6px rgb(0 0 0 / 0.22), 0 2px 4px -3px rgb(0 0 0 / 0.16)",
       }}
     >
-      <View style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 12 }}>
+      <View
+        style={{
+          flex: 1,
+          minWidth: 0,
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 12,
+        }}
+      >
         {/* the color dot */}
         <View
           tooltip={<Hint text={colorLabel()} />}
@@ -69,7 +77,14 @@ export function TagItem(props: TagItemProps) {
         </View>
       </View>
 
-      <View style={{ flexShrink: 0, flexDirection: "row", alignItems: "center", gap: 8 }}>
+      <View
+        style={{
+          flexShrink: 0,
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 8,
+        }}
+      >
         <FabButton
           icon="edit"
           onPress={() => props.onEdit(props.tag())}

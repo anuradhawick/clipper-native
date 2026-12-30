@@ -5,7 +5,7 @@
 // token classes restyle live with setTheme, while an inline style on a
 // startup-mounted view keeps the theme it was created with.
 import { Text, View } from "nsh";
-import {app, type ManagerPage} from "../../../state";
+import { app, type ManagerPage } from "../../../state";
 import { MaterialIcon } from "../../../components/material-icon";
 
 interface NavEntry {
@@ -49,7 +49,7 @@ export function NavPane() {
             return (
               <View
                 class="m-1 flex cursor-pointer items-center gap-2 rounded-lg p-2 bg-primary"
-                onPress={() => app.manager.managerPage = entry().page}
+                onPress={() => (app.manager.managerPage = entry().page)}
               >
                 <View style={{ position: "relative" }}>
                   <MaterialIcon name={entry().icon} style={{ fontSize: 20 }} />
@@ -91,7 +91,7 @@ export function NavPane() {
           {(entry) => (
             <View
               class="m-1 flex cursor-pointer items-center gap-2 rounded-lg p-2 bg-primary"
-              onPress={() => app.manager.managerPage = entry().page}
+              onPress={() => (app.manager.managerPage = entry().page)}
             >
               <MaterialIcon name={entry().icon} style={{ fontSize: 20 }} />
               <Text style={{ fontSize: 16 }}>{entry().label}</Text>

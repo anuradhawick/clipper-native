@@ -1,7 +1,7 @@
 // The clipboard regex filters.
 
 import { Filters } from "clipper-native";
-import {app} from "../signals";
+import { app } from "../signals";
 import type { ClipboardFilter } from "../types";
 
 /** Trims and validates a filter regex; throws on empty or invalid. */
@@ -41,13 +41,17 @@ export const filterActions = {
     const updatedFilter = JSON.parse(
       Filters.updateEntry(id, normalizedRegex),
     ) as ClipboardFilter;
-    app.shared.filters = app.shared.filters.map((filter) => (filter.id === id ? updatedFilter : filter));
+    app.shared.filters = app.shared.filters.map((filter) =>
+      filter.id === id ? updatedFilter : filter,
+    );
     return updatedFilter;
   },
 
   deleteClipboardFilter(id: string): void {
     Filters.deleteOne(id);
-    app.shared.filters = app.shared.filters.filter((filter) => filter.id !== id);
+    app.shared.filters = app.shared.filters.filter(
+      (filter) => filter.id !== id,
+    );
   },
 
   clearClipboardFilters(): void {

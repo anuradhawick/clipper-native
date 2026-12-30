@@ -17,9 +17,9 @@ use jiff::Timestamp;
 use regex::Regex;
 use uuid::Uuid;
 
+use super::{ClipboardEvent, ClipboardEventKind, repo};
 use crate::error::AppError;
 use crate::events;
-use super::{repo, ClipboardEvent, ClipboardEventKind};
 
 /// The watcher's mutable state.
 struct WatcherState {
@@ -47,7 +47,9 @@ fn watcher() -> &'static Mutex<WatcherState> {
 // A poisoned lock means a JS listener threw mid-poll; the watcher state is
 // plain data, so recover rather than stop watching.
 fn lock() -> std::sync::MutexGuard<'static, WatcherState> {
-    watcher().lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+    watcher()
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
 }
 
 thread_local! {
@@ -93,9 +95,7 @@ pub fn read_clipboard_text() -> Result<Option<String>, AppError> {
                 }
             };
         }
-        clipboard
-            .as_mut()
-            .and_then(|handle| handle.get_text().ok())
+        clipboard.as_mut().and_then(|handle| handle.get_text().ok())
     });
     Ok(text)
 }
@@ -129,7 +129,9 @@ fn read_clipboard_image() -> Result<Option<arboard::ImageData<'static>>, AppErro
                 }
             };
         }
-        clipboard.as_mut().and_then(|handle| handle.get_image().ok())
+        clipboard
+            .as_mut()
+            .and_then(|handle| handle.get_image().ok())
     });
     Ok(image)
 }
@@ -329,8 +331,8 @@ pub fn add_entry(id: String) -> Result<(), AppError> {
             })
         }
         ClipboardEventKind::Image => {
-            let decoder = PngDecoder::new(BufReader::new(Cursor::new(entry_bytes)))
-                .map_err(|error| {
+            let decoder =
+                PngDecoder::new(BufReader::new(Cursor::new(entry_bytes))).map_err(|error| {
                     crate::error::AppError::IoError(format!(
                         "Unable to decode PNG clipboard entry: {error}"
                     ))
@@ -338,7 +340,9 @@ pub fn add_entry(id: String) -> Result<(), AppError> {
             let (width, height) = decoder.dimensions();
             let mut buffer = vec![0; width as usize * height as usize * 4];
             decoder.read_image(&mut buffer).map_err(|error| {
-                crate::error::AppError::IoError(format!("Unable to read decoded PNG image: {error}"))
+                crate::error::AppError::IoError(format!(
+                    "Unable to read decoded PNG image: {error}"
+                ))
             })?;
             let hash = buffer_hash(&buffer);
             set_last_image(hash);

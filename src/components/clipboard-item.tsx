@@ -7,7 +7,7 @@
 import { computed, signal, Text, View, Scroll, Image, openUrl } from "nsh";
 import { ContextMenu, Menu, MenuItem } from "nsh/base";
 import { currentWindow } from "nsh/desktop";
-import {app, actions, type ClipperEntry} from "../state";
+import { app, actions, type ClipperEntry } from "../state";
 import { TagSwatches } from "./tag-swatches";
 import { FabButton } from "./fab";
 import { MaterialIcon } from "./material-icon";
@@ -60,9 +60,7 @@ export function ClipboardItem(props: ClipboardItemProps) {
   };
 
   const openTagDialog = (): void => {
-
     app.shared.tagDialog = { itemKind: "clipboard", itemId: entry().id };
-
   };
 
   const saveAsNote = (): void => {
@@ -178,7 +176,11 @@ export function ClipboardItem(props: ClipboardItemProps) {
                 />
               }
             >
-              <FabButton icon="save" tooltip="Save as note" onPress={saveAsNote} />
+              <FabButton
+                icon="save"
+                tooltip="Save as note"
+                onPress={saveAsNote}
+              />
             </If>
           </View>
           <View class="flex w-[50px] flex-col gap-2">

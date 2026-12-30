@@ -7,7 +7,7 @@
 import { effect, signal, Text, View } from "nsh";
 import { ContextMenu, Input, MenuItem } from "nsh/base";
 import type { InputRef } from "nsh";
-import {app, actions} from "../../../state";
+import { app, actions } from "../../../state";
 import { FabButton } from "../../../components/fab";
 import { Hint } from "../../../components/hint";
 import { MaterialIcon } from "../../../components/material-icon";
@@ -85,7 +85,7 @@ export function NavBar() {
               icon="attach_file"
               tooltip="Clipboard history"
               badge={app.shared.running ? undefined : "-"}
-              onPress={() => app.widget.page = "clipboard"}
+              onPress={() => (app.widget.page = "clipboard")}
             />
           }
         >
@@ -117,7 +117,7 @@ export function NavBar() {
             <FabButton
               icon="notes"
               tooltip="Notes"
-              onPress={() => app.widget.page = "notes"}
+              onPress={() => (app.widget.page = "notes")}
             />
           }
         >
@@ -143,7 +143,7 @@ export function NavBar() {
             <FabButton
               icon="folder_copy"
               tooltip="Files"
-              onPress={() => app.widget.page = "files"}
+              onPress={() => (app.widget.page = "files")}
             />
           }
         >
@@ -156,7 +156,7 @@ export function NavBar() {
         <FabButton
           icon="settings"
           tooltip="Settings"
-          onPress={() => app.widget.page = "settings"}
+          onPress={() => (app.widget.page = "settings")}
         />
       </View>
 
@@ -178,7 +178,7 @@ export function NavBar() {
           >
             <Input
               value={app.widget.search}
-              onChange={(e) => app.widget.search = e.value}
+              onChange={(e) => (app.widget.search = e.value)}
               placeholder={`Search ${segment()}`}
               ref={(node: InputRef) => {
                 searchInput = node;
@@ -192,7 +192,7 @@ export function NavBar() {
             <View
               class="cursor-pointer rounded-md p-1 hover:bg-black/5 focus:bg-black/5 active:bg-black/10 dark:hover:bg-white/10 dark:focus:bg-white/10 dark:active:bg-white/15"
               tooltip={<Hint text="Clear search" />}
-              onPress={() => app.widget.search = ""}
+              onPress={() => (app.widget.search = "")}
             >
               <MaterialIcon name="close" />
             </View>

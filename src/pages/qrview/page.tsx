@@ -8,7 +8,7 @@
 import { computed, Image, openUrl } from "nsh";
 import { Text, View } from "nsh";
 import { Qr } from "clipper-native";
-import {app} from "../../state";
+import { app } from "../../state";
 import { clipperBgStyle } from "../../utils/themes";
 
 export function QrView() {
@@ -39,7 +39,7 @@ export function QrView() {
         alignItems: "center",
         justifyContent: "center",
         overflow: "hidden",
-        ...clipperBgStyle()
+        ...clipperBgStyle(),
       }}
     >
       <Image

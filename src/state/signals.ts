@@ -162,7 +162,9 @@ export class SharedState {
   // inside a run).
   #selectedColor = computed<ColorPreference>(() => this.#settings().color);
   #selectedLighting = computed<LightingPreference>(() =>
-    this.#settings().lighting === "system" ? "light" : this.#settings().lighting,
+    this.#settings().lighting === "system"
+      ? "light"
+      : this.#settings().lighting,
   );
   #userLightingPreference = computed<LightingPreference>(
     () => this.#settings().lighting,
