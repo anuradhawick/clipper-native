@@ -167,7 +167,7 @@ export function NavBar() {
           else={<Text>{titleCase(segment())}</Text>}
         >
           <View
-            class="m-0 w-[300px] rounded-lg border border-solid bg-white/35 dark:bg-neutral-700/35"
+            class="mx-auto w-[300px] rounded-lg border border-solid bg-white/35 dark:bg-neutral-700/35"
             style={{
               height: 40,
               flexDirection: "row",
