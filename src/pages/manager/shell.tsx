@@ -3,8 +3,7 @@
 //
 // The pages switch on the shared `ui.managerPage` signal (the state is
 // engine-wide, so the manager window and the widget window read the same
-// groups — the widget hides while the manager is open, so the two never
-// draw at once).
+// groups; each window routes its own pages and mounts its own overlay set).
 import { View } from "nsh";
 import { ui } from "../../state";
 import { clipperBgStyle } from "../../utils/themes";
@@ -17,6 +16,8 @@ import { TagsPage } from "./tags/page";
 import { Toasts } from "../../components/toasts";
 import { ActionConfirmation } from "../../components/action-confirmation";
 import { TagItemDialog } from "../../components/tag-item-dialog";
+import { ClipboardItemDialog } from "../../components/clipboard-item-dialog";
+import { NoteItemDialog } from "../../components/note-item-dialog";
 import { TagEditDialog } from "./tags/dialog";
 import { BookmarkItemDialog } from "./bookmarks/dialog";
 
@@ -79,12 +80,14 @@ export function ManagerShell() {
         </View>
       </View>
 
-      {/* the app-wide overlays (the widget window mounts its own set; only
-          one window is visible at a time, so the dialog layers never
-          double) */}
+      {/* the app-wide overlays: each window mounts its own set, and the
+          expanded-item views render only in the window whose row asked for
+          them (the source-window signals in the state) */}
       <Toasts />
       <ActionConfirmation />
       <TagItemDialog />
+      <ClipboardItemDialog />
+      <NoteItemDialog />
       <TagEditDialog />
       <BookmarkItemDialog />
     </View>

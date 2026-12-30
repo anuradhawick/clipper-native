@@ -6,6 +6,7 @@
 // every read goes through the thunk inside a binding.
 import { computed, linkedSignal, Text, View, Scroll, openUrl } from "nsh";
 import { ContextMenu, Editor, Menu, MenuItem } from "nsh/base";
+import { currentWindow } from "nsh/desktop";
 import { ui, actions, type NoteItem } from "../state";
 import { TagSwatches } from "./tag-swatches";
 import { FabButton } from "./fab";
@@ -30,6 +31,12 @@ export interface NoteItemProps {
 
 export function NoteItem(props: NoteItemProps) {
   const note = props.note;
+
+  // The window this row draws in: the expanded view renders only in the
+  // window whose row asked for it. Captured while rendering —
+  // `currentWindow()` is only meaningful in a component's body, as the nsh
+  // docs say.
+  const win = currentWindow();
 
   // A recycled cell shows another note: leave edit mode, so the old note's
   // draft cannot be saved onto the new one. The linked signals re-seat to
@@ -60,7 +67,12 @@ export function NoteItem(props: NoteItemProps) {
     void actions.updateNote(note().id, draft());
   };
 
-  const openExpandedView = (): void => ui.expandedNote.set(note());
+  // The expanded view renders in this window only: stamp which window asked
+  // for it, then the note.
+  const openExpandedView = (): void => {
+    ui.expandedNoteSource.set(win.id);
+    ui.expandedNote.set(note());
+  };
 
   const openTagDialog = (): void =>
     ui.tagDialog.set({ itemKind: "note", itemId: note().id });

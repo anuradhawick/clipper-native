@@ -52,7 +52,12 @@ export function ClipboardItem(props: ClipboardItemProps) {
   // The URL's right-click menu is a ContextMenu over the URL span at its
   // site, so its surface wears the palette's accent tokens like every popup.
 
-  const openExpandedView = (): void => ui.expandedEntry.set(entry());
+  // The expanded view renders in this window only: stamp which window asked
+  // for it, then the entry.
+  const openExpandedView = (): void => {
+    ui.expandedEntrySource.set(win.id);
+    ui.expandedEntry.set(entry());
+  };
 
   const openTagDialog = (): void =>
     ui.tagDialog.set({ itemKind: "clipboard", itemId: entry().id });

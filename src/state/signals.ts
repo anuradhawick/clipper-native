@@ -49,14 +49,21 @@ export const ui = lazyGroup(() => ({
   confirm: signal<ConfirmData | null>(null),
   /** The expanded clipboard item dialog's entry, or null. */
   expandedEntry: signal<ClipperEntry | null>(null),
+  /** Which window asked for the expanded entry (its window id): the
+   * expanded view renders only in that window, so expanding a row in one
+   * window never pops the view in the other. */
+  expandedEntrySource: signal<string | null>(null),
   /** The expanded note dialog's note, or null. */
   expandedNote: signal<NoteItem | null>(null),
+  /** Which window asked for the expanded note (its window id), as
+   * `expandedEntrySource`. */
+  expandedNoteSource: signal<string | null>(null),
   /** The open tag dialog's item, or null. */
   tagDialog: signal<TagDialogData | null>(null),
   /** The mounted error toasts, oldest first. */
   toasts: signal<ToastData[]>([]),
-  /** The manager window's page (the widget hides while it is open, so the
-   * two pages never draw at once). */
+  /** The manager window's page (the widget shows its own page from
+   * `page`; the two windows route independently). */
   managerPage: signal<ManagerPage>("clipboard"),
   /** The QR viewer window's content (a signal because `Window.open` focuses
    * the open window without re-rendering its closure; the view reads it

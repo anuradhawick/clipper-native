@@ -1,15 +1,22 @@
 // The expanded clipboard
 // item: a fixed fullscreen overlay over the window — the close button is
-// the way out.
+// the way out. Shared by the widget and the manager windows; it renders
+// only in the window whose row asked for it (`expandedEntrySource`).
 import { computed, Image, openUrl } from "nsh";
 import { Text, View, Scroll } from "nsh";
-import { ui, type ClipperEntry } from "../../../state";
-import { TagSwatches } from "../../../components/tag-swatches";
-import { FabButton } from "../../../components/fab";
-import { processBytes } from "../../../utils/text";
-import { formatDate } from "../../../utils/format";
+import { currentWindow } from "nsh/desktop";
+import { ui, type ClipperEntry } from "../state";
+import { TagSwatches } from "./tag-swatches";
+import { FabButton } from "./fab";
+import { processBytes } from "../utils/text";
+import { formatDate } from "../utils/format";
 
 export function ClipboardItemDialog() {
+  // This component's window: the expanded view renders only here when this
+  // window's row opened it (currentWindow() is only meaningful in a
+  // component's body, as the nsh docs say).
+  const win = currentWindow();
+
   // The parts of the expanded entry's text (empty for images, and while
   // nothing is expanded).
   const parts = computed(() => {
@@ -21,7 +28,7 @@ export function ClipboardItemDialog() {
   });
 
   return (
-    <If when={ui.expandedEntry() !== null}>
+    <If when={ui.expandedEntry() !== null && ui.expandedEntrySource() === win.id}>
       <View
         class="text-slate-900 dark:text-slate-100 bg-slate-100 dark:bg-neutral-900"
         style={{

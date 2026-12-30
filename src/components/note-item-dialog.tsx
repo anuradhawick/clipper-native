@@ -1,15 +1,23 @@
 // The expanded note — a fixed
 // fullscreen overlay over the window; the close button is the way out, as
-// in the clipboard's expanded view.
+// in the clipboard's expanded view. Shared by the widget and the manager
+// windows; it renders only in the window whose row asked for it
+// (`expandedNoteSource`).
 import { computed, openUrl } from "nsh";
 import { Text, View, Scroll } from "nsh";
-import { ui } from "../../../state";
-import { TagSwatches } from "../../../components/tag-swatches";
-import { FabButton } from "../../../components/fab";
-import { processText } from "../../../utils/text";
-import { formatDate } from "../../../utils/format";
+import { currentWindow } from "nsh/desktop";
+import { ui } from "../state";
+import { TagSwatches } from "./tag-swatches";
+import { FabButton } from "./fab";
+import { processText } from "../utils/text";
+import { formatDate } from "../utils/format";
 
 export function NoteItemDialog() {
+  // This component's window: the expanded view renders only here when this
+  // window's row opened it (currentWindow() is only meaningful in a
+  // component's body, as the nsh docs say).
+  const win = currentWindow();
+
   // The expanded note's text parts (empty while nothing is expanded).
   const parts = computed(() => {
     const note = ui.expandedNote();
@@ -17,7 +25,7 @@ export function NoteItemDialog() {
   });
 
   return (
-    <If when={ui.expandedNote() !== null}>
+    <If when={ui.expandedNote() !== null && ui.expandedNoteSource() === win.id}>
       <View
         class="text-slate-900 dark:text-slate-100 bg-slate-100 dark:bg-neutral-900"
         style={{
