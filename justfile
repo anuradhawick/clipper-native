@@ -13,4 +13,4 @@ fmt-rust:
 
 # prettier over the TypeScript sources.
 fmt-ts:
-	npx --no-install prettier --write "src/**/*.ts" "src/**/*.tsx"
+	npx --no-install prettier --write "src/**/*.ts" "src/**/*.tsx" App.tsx
