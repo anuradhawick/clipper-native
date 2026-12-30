@@ -77,7 +77,10 @@ export function NavBar() {
   };
 
   return (
-    <View class="m-1 grid grid-cols-[auto_1fr_auto] items-center gap-2 rounded-lg border border-solid bg-slate-50/30 p-1 shadow-lg">
+    <View
+      class="m-1 grid grid-cols-[auto_1fr_auto] items-center gap-2 rounded-lg border border-solid bg-slate-50/30 p-1 shadow-lg"
+      desktop={{ windowDrag: true }}
+    >
       {/* the page buttons */}
       <View class="flex flex-row items-center gap-1">
         <ContextMenu
