@@ -5,9 +5,7 @@
 // The row's props are thunks: a List cell is recycled for another note, so
 // every read goes through the thunk inside a binding.
 import { computed, linkedSignal, Text, View, Scroll, openUrl } from "nsh";
-import type { ContextMenuEvent } from "nsh";
-import { Editor, Menu, MenuItem } from "nsh/base";
-import { Menu as PopupMenu } from "nsh/desktop";
+import { ContextMenu, Editor, Menu, MenuItem } from "nsh/base";
 import { ui, actions, type NoteItem } from "../state";
 import { TagSwatches } from "./tag-swatches";
 import { FabButton } from "./fab";
@@ -47,18 +45,10 @@ export function NoteItem(props: NoteItemProps) {
     return "";
   });
 
-  // The note text's parts (plain text + URL spans).
+  // The note text's parts (plain text + URL spans). The URL's right-click
+  // menu is a ContextMenu over the URL span at its site, so its surface wears
+  // the palette's accent tokens like every popup.
   const parts = computed(() => processText(note().entry));
-
-  const showLinkMenu = (event: ContextMenuEvent, url: string): void => {
-    void PopupMenu.popup(
-      [
-        { label: "Open in browser", onSelect: () => void openUrl(url) },
-        { label: "Show QR code", onSelect: () => actions.openQrViewer(url) },
-      ],
-      event.pagePosition,
-    );
-  };
 
   const startEditing = (): void => {
     draft.set(note().entry);
@@ -116,15 +106,32 @@ export function NoteItem(props: NoteItemProps) {
                       part().type === "text" ? (
                         <Text>{part().content}</Text>
                       ) : (
-                        <Text
-                          class="cursor-pointer italic underline"
-                          onPress={() => void openUrl(part().content)}
-                          onContextMenu={(event) =>
-                            showLinkMenu(event, part().content)
+                        <ContextMenu
+                          popupClass={POPUP_CLASS}
+                          trigger={
+                            <Text
+                              class="cursor-pointer italic underline"
+                              onPress={() => void openUrl(part().content)}
+                            >
+                              {part().content}
+                            </Text>
                           }
                         >
-                          {part().content}
-                        </Text>
+                          <MenuItem
+                            class={ITEM_CLASS}
+                            onSelect={() => void openUrl(part().content)}
+                          >
+                            <MaterialIcon name="open_in_new" />
+                            <Text>Open in browser</Text>
+                          </MenuItem>
+                          <MenuItem
+                            class={ITEM_CLASS}
+                            onSelect={() => actions.openQrViewer(part().content)}
+                          >
+                            <MaterialIcon name="qr_code" />
+                            <Text>Show QR code</Text>
+                          </MenuItem>
+                        </ContextMenu>
                       )
                     }
                   </Each>

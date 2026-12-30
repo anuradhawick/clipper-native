@@ -6,9 +6,7 @@
 // The row's props are thunks: a List cell is recycled for another entry, so
 // every read of the entry goes through the thunk inside a binding.
 import { Text, View, Scroll, Image, openUrl } from "nsh";
-import type { ContextMenuEvent } from "nsh";
-import { Menu, MenuItem } from "nsh/base";
-import { Menu as PopupMenu } from "nsh/desktop";
+import { ContextMenu, Menu, MenuItem } from "nsh/base";
 import { ui, actions, type BookmarkEntry } from "../../../state";
 import { TagSwatches } from "../../../components/tag-swatches";
 import { FabButton } from "../../../components/fab";
@@ -58,17 +56,8 @@ export interface BookmarkItemProps {
 export function BookmarkItem(props: BookmarkItemProps) {
   const entry = props.entry;
 
-  // The URL's right-click menu: opened at the pointer
-  // as a native popup.
-  const showLinkMenu = (event: ContextMenuEvent, url: string): void => {
-    void PopupMenu.popup(
-      [
-        { label: "Open in browser", onSelect: () => void openUrl(url) },
-        { label: "Show QR code", onSelect: () => actions.openQrViewer(url) },
-      ],
-      event.pagePosition,
-    );
-  };
+  // The URL's right-click menu is a ContextMenu over the URL span at its
+  // site, so its surface wears the palette's accent tokens like every popup.
 
   const openExpandedView = (): void => ui.expandedBookmark.set(entry());
 
@@ -103,13 +92,32 @@ export function BookmarkItem(props: BookmarkItemProps) {
         <View class="mb-4 flex-1 min-h-0 overflow-hidden rounded-lg p-2">
           <Scroll style={{ flex: 1, minWidth: 0, minHeight: 0 }}>
             <View style={{ flexDirection: "column" }}>
-              <Text
-                class="font-mono cursor-pointer italic underline"
-                onPress={() => void openUrl(entry().url)}
-                onContextMenu={(event) => showLinkMenu(event, entry().url)}
+              <ContextMenu
+                popupClass={POPUP_CLASS}
+                trigger={
+                  <Text
+                    class="font-mono cursor-pointer italic underline"
+                    onPress={() => void openUrl(entry().url)}
+                  >
+                    {entry().url}
+                  </Text>
+                }
               >
-                {entry().url}
-              </Text>
+                <MenuItem
+                  class={ITEM_CLASS}
+                  onSelect={() => void openUrl(entry().url)}
+                >
+                  <MaterialIcon name="open_in_new" />
+                  <Text>Open in browser</Text>
+                </MenuItem>
+                <MenuItem
+                  class={ITEM_CLASS}
+                  onSelect={() => actions.openQrViewer(entry().url)}
+                >
+                  <MaterialIcon name="qr_code" />
+                  <Text>Show QR code</Text>
+                </MenuItem>
+              </ContextMenu>
               <If when={(entry().image?.length ?? 0) > 0}>
                 <View
                   style={{
