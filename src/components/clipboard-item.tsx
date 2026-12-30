@@ -7,7 +7,7 @@
 import { computed, signal, Text, View, Scroll, Image, openUrl } from "nsh";
 import { ContextMenu, Menu, MenuItem } from "nsh/base";
 import { currentWindow } from "nsh/desktop";
-import { ui, actions, type ClipperEntry } from "../state";
+import {app, actions, type ClipperEntry} from "../state";
 import { TagSwatches } from "./tag-swatches";
 import { FabButton } from "./fab";
 import { MaterialIcon } from "./material-icon";
@@ -55,19 +55,20 @@ export function ClipboardItem(props: ClipboardItemProps) {
   // The expanded view renders in this window only: stamp which window asked
   // for it, then the entry.
   const openExpandedView = (): void => {
-    ui.expandedEntrySource.set(win.id);
-    ui.expandedEntry.set(entry());
+    app.widget.expandedEntry = entry();
   };
 
-  const openTagDialog = (): void =>
-    ui.tagDialog.set({ itemKind: "clipboard", itemId: entry().id });
+  const openTagDialog = (): void => {
+
+    app.shared.tagDialog = { itemKind: "clipboard", itemId: entry().id };
+
+  };
 
   const saveAsNote = (): void => {
-    ui.newNoteEntry.set(asPlainText(entry().entry as number[]));
     if (win.id === "main") {
-      ui.page.set("notes-new");
+      app.widget.page = "notes-new";
     } else {
-      ui.managerPage.set("notes-new");
+      app.manager.managerPage = "notes-new";
     }
   };
 

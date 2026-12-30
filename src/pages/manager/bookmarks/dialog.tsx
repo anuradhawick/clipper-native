@@ -3,7 +3,7 @@
 // out, as in the note/clipboard expanded views.
 import { openUrl } from "nsh";
 import { Text, View, Scroll, Image } from "nsh";
-import { ui } from "../../../state";
+import {app} from "../../../state";
 import { TagSwatches } from "../../../components/tag-swatches";
 import { FabButton } from "../../../components/fab";
 import { formatDate } from "../../../utils/format";
@@ -11,7 +11,7 @@ import { bookmarkImageSrc } from "./row";
 
 export function BookmarkItemDialog() {
   return (
-    <If when={ui.expandedBookmark() !== null}>
+    <If when={app.manager.expandedBookmark !== null}>
       <View
         class="text-slate-900 dark:text-slate-100 bg-slate-100 dark:bg-neutral-900"
         style={{
@@ -51,17 +51,17 @@ export function BookmarkItemDialog() {
                 paddingTop: 4,
               }}
             >
-              <Text>Added: {formatDate(ui.expandedBookmark()?.timestamp)}</Text>
+              <Text>Added: {formatDate(app.manager.expandedBookmark?.timestamp)}</Text>
               <TagSwatches
                 itemKind="bookmark"
-                itemId={() => ui.expandedBookmark()?.id ?? ""}
+                itemId={() => app.manager.expandedBookmark?.id ?? ""}
               />
             </View>
           </View>
           <FabButton
             icon="close"
             tooltip="Close"
-            onPress={() => ui.expandedBookmark.set(null)}
+            onPress={() => app.manager.expandedBookmark = null}
             accessibilityLabel="Close expanded bookmark"
           />
         </View>
@@ -74,21 +74,21 @@ export function BookmarkItemDialog() {
             <Text
               class="font-mono cursor-pointer italic underline"
               onPress={() => {
-                const url = ui.expandedBookmark()?.url;
+                const url = app.manager.expandedBookmark?.url;
                 if (url) {
                   void openUrl(url);
                 }
               }}
             >
-              {ui.expandedBookmark()?.url}
+              {app.manager.expandedBookmark?.url}
             </Text>
 
             <If
-              when={(ui.expandedBookmark()?.image?.length ?? 0) > 0}
+              when={(app.manager.expandedBookmark?.image?.length ?? 0) > 0}
             >
               <View style={{ alignItems: "center" }}>
                 <Image
-                  src={bookmarkImageSrc(ui.expandedBookmark()?.image ?? null)}
+                  src={bookmarkImageSrc(app.manager.expandedBookmark?.image ?? null)}
                   style={{ maxWidth: "100%", objectFit: "contain" }}
                   accessibilityLabel="Expanded bookmark preview"
                 />
@@ -99,7 +99,7 @@ export function BookmarkItemDialog() {
               class="text-sm text-slate-800"
               style={{ lineHeight: 24 }}
             >
-              {ui.expandedBookmark()?.text}
+              {app.manager.expandedBookmark?.text}
             </Text>
           </View>
         </Scroll>

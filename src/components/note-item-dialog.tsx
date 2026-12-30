@@ -6,7 +6,7 @@
 import { computed, openUrl } from "nsh";
 import { Text, View, Scroll } from "nsh";
 import { currentWindow } from "nsh/desktop";
-import { ui } from "../state";
+import {app} from "../state";
 import { TagSwatches } from "./tag-swatches";
 import { FabButton } from "./fab";
 import { processText } from "../utils/text";
@@ -20,12 +20,12 @@ export function NoteItemDialog() {
 
   // The expanded note's text parts (empty while nothing is expanded).
   const parts = computed(() => {
-    const note = ui.expandedNote();
+    const note = app.widget.expandedNote;
     return note ? processText(note.entry) : [];
   });
 
   return (
-    <If when={ui.expandedNote() !== null && ui.expandedNoteSource() === win.id}>
+    <If when={app.widget.expandedNote !== null && app.widget.expandedNoteSource === win.id}>
       <View
         class="text-slate-900 dark:text-slate-100 bg-slate-100 dark:bg-neutral-900"
         style={{
@@ -65,22 +65,22 @@ export function NoteItemDialog() {
                 paddingTop: 4,
               }}
             >
-              <If when={ui.expandedNote()?.updated_time}>
+              <If when={app.widget.expandedNote?.updated_time}>
                 <Text>
-                  Updated: {formatDate(ui.expandedNote()?.updated_time)}
+                  Updated: {formatDate(app.widget.expandedNote?.updated_time)}
                 </Text>
               </If>
-              <Text>Created: {formatDate(ui.expandedNote()?.created_time)}</Text>
+              <Text>Created: {formatDate(app.widget.expandedNote?.created_time)}</Text>
               <TagSwatches
                 itemKind="note"
-                itemId={() => ui.expandedNote()?.id ?? ""}
+                itemId={() => app.widget.expandedNote?.id ?? ""}
               />
             </View>
           </View>
           <FabButton
             icon="close"
             tooltip="Close"
-            onPress={() => ui.expandedNote.set(null)}
+            onPress={() => app.widget.expandedNote = null}
             accessibilityLabel="Close expanded note"
           />
         </View>

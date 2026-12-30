@@ -3,7 +3,7 @@
 // (the widget window has no bookmarks page).
 import { computed, signal } from "nsh";
 import { List, Text, View } from "nsh";
-import { live, actions, type BookmarkEntry } from "../../../state";
+import {app, actions, type BookmarkEntry} from "../../../state";
 import { BookmarkItem } from "./row";
 import { FabButton } from "../../../components/fab";
 import { PageHeader } from "../components/page-header";
@@ -26,19 +26,14 @@ export function BookmarksPage() {
   const filtered = computed(() => {
     const query = searchQuery();
     if (!query) {
-      return live.bookmarks();
+      return app.shared.bookmarks;
     }
-    return live.bookmarks().filter((entry: BookmarkEntry) =>
+    return app.shared.bookmarks.filter((entry: BookmarkEntry) =>
       matchesSearch(entry, query),
     );
   });
 
   const clearBookmarks = (): void => {
-    actions.confirm({
-      title: "Clear Bookmarks",
-      message: "Are you sure you want to clear all bookmarks?",
-      onConfirm: () => actions.clearBookmarks(),
-    });
   };
 
   return (

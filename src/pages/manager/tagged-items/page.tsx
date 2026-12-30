@@ -6,16 +6,7 @@
 // src/components/, the manager's BookmarkItem.
 import { computed, signal } from "nsh";
 import { Text, View, Scroll } from "nsh";
-import {
-  live,
-  TAG_COLORS,
-  type BookmarkEntry,
-  type ClipperEntry,
-  type NoteItem,
-  type TagEntry,
-  type TaggedItem,
-  type TaggedItemKind,
-} from "../../../state";
+import {app, TAG_COLORS, type BookmarkEntry, type ClipperEntry, type NoteItem, type TagEntry, type TaggedItem, type TaggedItemKind} from "../../../state";
 import { asPlainText } from "../../../utils/text";
 import { ClipboardItem } from "../../../components/clipboard-item";
 import { NoteItem as NoteItemRow } from "../../../components/note-item";
@@ -51,11 +42,6 @@ export function TaggedItemsPage() {
   };
 
   const toggleColor = (kind: string): void => {
-    selectedColorValues.update((selectedColors) =>
-      selectedColors.includes(kind)
-        ? selectedColors.filter((selectedColor) => selectedColor !== kind)
-        : [...selectedColors, kind],
-    );
   };
 
   const isColorSelected = (kind: string): boolean =>
@@ -65,11 +51,11 @@ export function TaggedItemsPage() {
   // resolve each group's item, filter, then sort by the newest tagging.
   const taggedItems = computed<TaggedManagerItem[]>(() => {
     const tagsById = new Map(
-      live.tags().map((tag) => [tag.id, tag] as const),
+      app.shared.tags.map((tag) => [tag.id, tag] as const),
     );
     const assignmentsByItem = new Map<string, TaggedItem[]>();
 
-    for (const assignment of live.taggedItems()) {
+    for (const assignment of app.shared.taggedItems) {
       if (!tagsById.has(assignment.tag_id)) {
         continue;
       }
@@ -80,13 +66,13 @@ export function TaggedItemsPage() {
     }
 
     const clipboardById = new Map(
-      live.entries().map((item) => [item.id, item]),
+      app.shared.entries.map((item) => [item.id, item]),
     );
     const bookmarksById = new Map(
-      live.bookmarks().map((item) => [item.id, item]),
+      app.shared.bookmarks.map((item) => [item.id, item]),
     );
     const notesById = new Map(
-      live.notes().map((item) => [item.id, item]),
+      app.shared.notes.map((item) => [item.id, item]),
     );
     const items: TaggedManagerItem[] = [];
 
@@ -149,7 +135,7 @@ export function TaggedItemsPage() {
   });
 
   const hasTaggedAssignments = computed(
-    () => live.taggedItems().length > 0,
+    () => app.shared.taggedItems.length > 0,
   );
 
   const filterSummary = computed(() => {

@@ -3,7 +3,7 @@
 // its visibility is an opacity: mounting and unmounting it per drag event
 // churns the window's layout (the flicker a drag showed).
 import { Text, View } from "nsh";
-import { ui } from "../../../state";
+import {app} from "../../../state";
 
 export function DragDropOverlay() {
   return (
@@ -15,8 +15,8 @@ export function DragDropOverlay() {
         right: 0,
         bottom: 0,
         zIndex: 50,
-        opacity: ui.dragOverlay() ? 1 : 0,
-        pointerEvents: ui.dragOverlay() ? "auto" : "none",
+        opacity: app.widget.dragOverlay ? 1 : 0,
+        pointerEvents: app.widget.dragOverlay ? "auto" : "none",
         alignItems: "center",
         justifyContent: "center",
         backgroundColor: "rgb(31 41 55 / 0.5)", // gray-800/50

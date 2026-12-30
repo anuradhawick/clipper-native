@@ -4,7 +4,7 @@
 import { signal } from "nsh";
 import { Text, View, Scroll } from "nsh";
 import { Input } from "nsh/base";
-import { ui, live, actions, state, TAG_COLORS, type TagEntry } from "../../../state";
+import {app, actions, TAG_COLORS, type TagEntry} from "../../../state";
 import { TAG_SWATCH_RGB } from "../../../components/tag-swatches";
 import { FabButton } from "../../../components/fab";
 import { Hint } from "../../../components/hint";
@@ -20,14 +20,13 @@ export function TagsPage() {
     newKind.set(TAG_COLORS[0].value);
   };
 
-  const editTag = (tag: TagEntry): void => ui.tagEdit.set(tag);
+  const editTag = (tag: TagEntry): void => {
+
+    app.manager.tagEdit = tag;
+
+  };
 
   const deleteTag = (tag: TagEntry): void => {
-    actions.confirm({
-      title: "Delete Tag",
-      message: `Delete "${tag.tag}" and remove it from tagged items?`,
-      onConfirm: () => actions.deleteTag(tag.id),
-    });
   };
 
   return (
@@ -89,7 +88,7 @@ export function TagsPage() {
                   backgroundColor: "transparent",
                   borderWidth: 0,
                   placeholderColor:
-                    state.selectedLighting() === "dark"
+                    app.shared.selectedLighting === "dark"
                       ? "rgb(148 163 184)"
                       : "rgb(71 85 105)",
                 }}
@@ -143,7 +142,7 @@ export function TagsPage() {
 
         {/* the tag cards, or the empty state */}
         <If
-          when={live.tags().length > 0}
+          when={app.shared.tags.length > 0}
           else={
             <View class="m-1">
               <Text>
@@ -163,7 +162,7 @@ export function TagsPage() {
                   minWidth: 0,
                 }}
               >
-                <Each of={live.tags()}>
+                <Each of={app.shared.tags}>
                   {(tag) => (
                     <TagItem
                       tag={tag}

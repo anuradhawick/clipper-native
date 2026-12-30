@@ -6,7 +6,7 @@ import { openUrl } from "nsh";
 import { Window, Application, GlobalShortcut, Tray } from "nsh/desktop";
 import trayIcon from "../../assets/icon.png";
 import { showError } from "./toasts";
-import { state } from "./signals";
+import {app} from "./signals";
 
 /** Maps alternative key spellings (KeyC, arrow names, digit prefixes) onto
  * nsh's shortcut spelling ("ctrl+alt+c"). Unknown parts pass through — the
@@ -85,8 +85,7 @@ let widgetVisible = true;
 export const autolaunchEnabled = (): boolean => autolaunchKnown;
 
 const patchAutolaunch = (value: boolean): void => {
-  autolaunchKnown = value;
-  state.settings.update((settings) => ({ ...settings, autolaunch: value }));
+  app.shared.settings = { ...app.shared.settings, autolaunch: value };
 };
 
 /** Mirrors the system's launch-at-login state; the patch lands before the

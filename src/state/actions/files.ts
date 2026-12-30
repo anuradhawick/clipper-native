@@ -1,7 +1,7 @@
 // The dropped files in managed storage.
 
 import { Files } from "clipper-native";
-import { live } from "../signals";
+import {app} from "../signals";
 import type { FileEntry } from "../types";
 
 export const fileActions = {
@@ -13,17 +13,17 @@ export const fileActions = {
 
   refetchFiles(): void {
     const files = JSON.parse(Files.getEntries()) as FileEntry[];
-    live.files.set(files);
+    app.shared.files = files;
   },
 
   deleteFile(file: string): void {
     Files.deleteOne(file);
-    live.files.update((files) => files.filter((f) => f.file !== file));
+    app.shared.files = app.shared.files.filter((f) => f.file !== file);
   },
 
   deleteAllFiles(): void {
     Files.deleteStoragePath();
-    live.files.update(() => []);
+    app.shared.files = [];
   },
 
   getFilesPath(): string {

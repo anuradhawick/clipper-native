@@ -3,16 +3,16 @@
 
 import { Clipboard } from "clipper-native";
 import { openPath } from "nsh/desktop";
-import { live, state } from "../signals";
+import {app} from "../signals";
 import type { ClipperEntry } from "../types";
 import { bookmarkActions } from "./bookmarks";
 
 export const clipboardActions = {
   async refetchEntries(): Promise<void> {
     const entries = JSON.parse(
-      Clipboard.readEntries(state.settings().clipboardHistorySize),
+      Clipboard.readEntries(app.shared.settings.clipboardHistorySize),
     ) as ClipperEntry[];
-    live.entries.set(entries);
+    app.shared.entries = entries;
   },
 
   copy(id: string): void {
@@ -33,12 +33,12 @@ export const clipboardActions = {
   },
 
   pause(): void {
-    live.running.set(false);
+    app.shared.running = false;
     Clipboard.pauseWatcher();
   },
 
   resume(): void {
-    live.running.set(true);
+    app.shared.running = true;
     Clipboard.resumeWatcher();
   },
 
@@ -52,16 +52,16 @@ export const clipboardActions = {
   },
 
   clear(): void {
-    live.entries.set([]);
+    app.shared.entries = [];
     Clipboard.deleteAll();
   },
 
   delete(id: string): void {
-    live.entries.update((entries) => entries.filter((e) => e.id != id));
+    app.shared.entries = app.shared.entries.filter((e) => e.id != id);
     Clipboard.deleteOne(id);
   },
 
   readStatus(): void {
-    live.running.set(Clipboard.readStatus());
+    app.shared.running = Clipboard.readStatus();
   },
 };

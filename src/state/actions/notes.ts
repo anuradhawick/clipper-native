@@ -1,13 +1,13 @@
 // The notes: the CRUD over the notes table.
 
 import { Notes } from "clipper-native";
-import { live } from "../signals";
+import {app} from "../signals";
 import type { NoteItem } from "../types";
 
 export const noteActions = {
   async readNotes(): Promise<void> {
     const notes = JSON.parse(Notes.readEntries()) as NoteItem[];
-    live.notes.set(notes);
+    app.shared.notes = notes;
   },
 
   async createNote(entry: string): Promise<void> {
@@ -19,7 +19,7 @@ export const noteActions = {
     const savedItem = JSON.parse(
       Notes.createEntry(item.id, entry),
     ) as NoteItem;
-    live.notes.update((notes) => [savedItem, ...notes]);
+    app.shared.notes = [savedItem, ...app.shared.notes];
   },
 
   copyNote(id: string): void {
@@ -28,12 +28,12 @@ export const noteActions = {
 
   deleteNote(id: string): void {
     Notes.deleteOne(id);
-    live.notes.update((notes) => notes.filter((item) => item.id !== id));
+    app.shared.notes = app.shared.notes.filter((item) => item.id !== id);
   },
 
   deleteAllNotes(): void {
     Notes.deleteAll();
-    live.notes.set([]);
+    app.shared.notes = [];
   },
 
   async updateNote(id: string, entry: string): Promise<void> {
@@ -45,8 +45,6 @@ export const noteActions = {
     const savedItem = JSON.parse(
       Notes.updateEntry(id, entry),
     ) as NoteItem;
-    live.notes.update((notes) =>
-      notes.map((note) => (note.id !== id ? note : savedItem)),
-    );
+    app.shared.notes = app.shared.notes.map((note) => (note.id !== id ? note : savedItem));
   },
 };

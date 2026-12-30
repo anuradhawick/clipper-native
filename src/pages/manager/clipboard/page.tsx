@@ -3,7 +3,7 @@
 // ClipboardItem.
 import { computed, signal } from "nsh";
 import { List, Text, View } from "nsh";
-import { live, actions, type ClipperEntry } from "../../../state";
+import {app, actions, type ClipperEntry} from "../../../state";
 import { asPlainText } from "../../../utils/text";
 import { ClipboardItem } from "../../../components/clipboard-item";
 import { FabButton } from "../../../components/fab";
@@ -27,19 +27,14 @@ export function ClipboardPage() {
   const filtered = computed(() => {
     const query = searchQuery();
     if (!query) {
-      return live.entries();
+      return app.shared.entries;
     }
-    return live.entries().filter((entry: ClipperEntry) =>
+    return app.shared.entries.filter((entry: ClipperEntry) =>
       matchesSearch(entry, query),
     );
   });
 
   const clearClipboardHistory = (): void => {
-    actions.confirm({
-      title: "Clear Clipboard History",
-      message: "Are you sure you want to clear all clipboard entries?",
-      onConfirm: () => actions.clear(),
-    });
   };
 
   return (

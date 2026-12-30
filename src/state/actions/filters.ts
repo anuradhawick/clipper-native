@@ -1,7 +1,7 @@
 // The clipboard regex filters.
 
 import { Filters } from "clipper-native";
-import { live } from "../signals";
+import {app} from "../signals";
 import type { ClipboardFilter } from "../types";
 
 /** Trims and validates a filter regex; throws on empty or invalid. */
@@ -24,7 +24,7 @@ const normalizeRegex = (filterRegex: string): string => {
 export const filterActions = {
   readClipboardFilters(): void {
     const filters = JSON.parse(Filters.readEntries()) as ClipboardFilter[];
-    live.filters.set(filters);
+    app.shared.filters = filters;
   },
 
   createClipboardFilter(filterRegex: string): ClipboardFilter {
@@ -32,7 +32,7 @@ export const filterActions = {
     const savedFilter = JSON.parse(
       Filters.createEntry(crypto.randomUUID(), normalizedRegex),
     ) as ClipboardFilter;
-    live.filters.update((filters) => [savedFilter, ...filters]);
+    app.shared.filters = [savedFilter, ...app.shared.filters];
     return savedFilter;
   },
 
@@ -41,19 +41,17 @@ export const filterActions = {
     const updatedFilter = JSON.parse(
       Filters.updateEntry(id, normalizedRegex),
     ) as ClipboardFilter;
-    live.filters.update((filters) =>
-      filters.map((filter) => (filter.id === id ? updatedFilter : filter)),
-    );
+    app.shared.filters = app.shared.filters.map((filter) => (filter.id === id ? updatedFilter : filter));
     return updatedFilter;
   },
 
   deleteClipboardFilter(id: string): void {
     Filters.deleteOne(id);
-    live.filters.update((filters) => filters.filter((filter) => filter.id !== id));
+    app.shared.filters = app.shared.filters.filter((filter) => filter.id !== id);
   },
 
   clearClipboardFilters(): void {
     Filters.deleteAll();
-    live.filters.set([]);
+    app.shared.filters = [];
   },
 };

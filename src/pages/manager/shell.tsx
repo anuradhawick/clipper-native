@@ -1,11 +1,11 @@
 // The manager window's shell — the
 // clipper-bg gradient, the nav pane (2/10) and the routed page (8/10).
 //
-// The pages switch on the shared `ui.managerPage` signal (the state is
+// The pages switch on the shared `app.manager.managerPage` signal (the state is
 // engine-wide, so the manager window and the widget window read the same
 // groups; each window routes its own pages and mounts its own overlay set).
 import { View } from "nsh";
-import { ui } from "../../state";
+import {app} from "../../state";
 import { clipperBgStyle } from "../../utils/themes";
 import { NavPane } from "./components/nav-pane";
 import { ClipboardPage } from "./clipboard/page";
@@ -57,24 +57,24 @@ export function ManagerShell() {
             paddingTop: 4, // pt-1
           }}
         >
-          <If when={ui.managerPage() === "clipboard"}>
+          <If when={app.manager.managerPage === "clipboard"}>
             <ClipboardPage />
           </If>
           <If
             when={
-              ui.managerPage() === "notes" ||
-              ui.managerPage() === "notes-new"
+              app.manager.managerPage === "notes" ||
+              app.manager.managerPage === "notes-new"
             }
           >
             <NotesPage />
           </If>
-          <If when={ui.managerPage() === "bookmarks"}>
+          <If when={app.manager.managerPage === "bookmarks"}>
             <BookmarksPage />
           </If>
-          <If when={ui.managerPage() === "tagged-items"}>
+          <If when={app.manager.managerPage === "tagged-items"}>
             <TaggedItemsPage />
           </If>
-          <If when={ui.managerPage() === "tags"}>
+          <If when={app.manager.managerPage === "tags"}>
             <TagsPage />
           </If>
         </View>

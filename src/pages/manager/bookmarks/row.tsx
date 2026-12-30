@@ -7,7 +7,7 @@
 // every read of the entry goes through the thunk inside a binding.
 import { Text, View, Scroll, Image, openUrl } from "nsh";
 import { ContextMenu, Menu, MenuItem } from "nsh/base";
-import { ui, actions, type BookmarkEntry } from "../../../state";
+import {app, actions, type BookmarkEntry} from "../../../state";
 import { TagSwatches } from "../../../components/tag-swatches";
 import { FabButton } from "../../../components/fab";
 import { MaterialIcon } from "../../../components/material-icon";
@@ -59,10 +59,17 @@ export function BookmarkItem(props: BookmarkItemProps) {
   // The URL's right-click menu is a ContextMenu over the URL span at its
   // site, so its surface wears the palette's accent tokens like every popup.
 
-  const openExpandedView = (): void => ui.expandedBookmark.set(entry());
+  const openExpandedView = (): void => {
 
-  const openTagDialog = (): void =>
-    ui.tagDialog.set({ itemKind: "bookmark", itemId: entry().id });
+    app.manager.expandedBookmark = entry();
+
+  };
+
+  const openTagDialog = (): void => {
+
+    app.shared.tagDialog = { itemKind: "bookmark", itemId: entry().id };
+
+  };
 
   return (
     <View style={{ height: ITEM_HEIGHT, paddingBottom: 4, minWidth: 0 }}>

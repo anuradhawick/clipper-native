@@ -2,12 +2,12 @@
 // and the color swatches, Cancel / Save. The Save button stays disabled
 // while the name is blank.
 //
-// The dialog reads the shared `ui.tagEdit` signal; the manager shell mounts
+// The dialog reads the shared `app.manager.tagEdit` signal; the manager shell mounts
 // it once.
 import { linkedSignal } from "nsh";
 import { Text, View } from "nsh";
 import { Dialog, Input } from "nsh/base";
-import { ui, actions, TAG_COLORS, type TagEntry } from "../../../state";
+import {app, actions, TAG_COLORS, type TagEntry} from "../../../state";
 import { TAG_SWATCH_RGB } from "../../../components/tag-swatches";
 import { TextButton } from "../../../components/text-button";
 import { Hint } from "../../../components/hint";
@@ -15,21 +15,25 @@ import { Hint } from "../../../components/hint";
 export function TagEditDialog() {
   // Opening the dialog for a tag seeds the draft. The linked signals re-seat
   // whenever
-  // ui.tagEdit changes — the sanctioned way to follow a value (a signal
+  // app.manager.tagEdit changes — the sanctioned way to follow a value (a signal
   // written in an effect makes the graph run again from inside a run).
   const draftTag = linkedSignal(() => {
-    const tag = ui.tagEdit();
+    const tag = app.manager.tagEdit;
     return tag ? tag.tag : "";
   });
   const draftKind = linkedSignal(() => {
-    const tag = ui.tagEdit();
+    const tag = app.manager.tagEdit;
     return tag?.kind || TAG_COLORS[0].value;
   });
 
-  const close = (): void => ui.tagEdit.set(null);
+  const close = (): void => {
+
+    app.manager.tagEdit = null;
+
+  };
 
   const save = (): void => {
-    const tag = ui.tagEdit();
+    const tag = app.manager.tagEdit;
     if (!tag || draftTag().trim().length === 0) {
       return;
     }
@@ -41,7 +45,7 @@ export function TagEditDialog() {
     // The visibility is an `<If when=...>` binding (the engine re-runs the
     // binding on every signal write; the component body's own re-runs are the
     // engine's to schedule), so the dialog mounts fresh on every open.
-    <If when={ui.tagEdit() !== null}>
+    <If when={app.manager.tagEdit !== null}>
       <Dialog
         open
         onClose={close}

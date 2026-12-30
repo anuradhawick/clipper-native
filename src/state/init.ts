@@ -4,7 +4,7 @@
 // graph is only entered while components run.
 
 import { Clipper } from "clipper-native";
-import { live, state } from "./signals";
+import {app} from "./signals";
 import { actions } from "./actions";
 import { applySettings, settleStartupErrors, wireEvents } from "./events";
 import {
@@ -36,7 +36,7 @@ export function initApp(): void {
 
   // The initial reads, then the theme application.
   const settings = actions.readSettings();
-  state.settings.set(settings);
+  app.shared.settings = settings;
   applySettings(settings);
   syncGlobalShortcut(settings.globalShortcut ?? null);
   readAutolaunchFromSystem();
@@ -46,7 +46,7 @@ export function initApp(): void {
   actions.readTags();
   actions.readTaggedItems();
   actions.refetchFiles();
-  live.filesPath.set(actions.getFilesPath());
+  app.shared.filesPath = actions.getFilesPath();
 
   // The startup error, read once after the listeners are up.
   settleStartupErrors();

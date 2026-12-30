@@ -2,13 +2,13 @@
 // favicon-bearing entries.
 
 import { Bookmarks } from "clipper-native";
-import { live } from "../signals";
+import {app} from "../signals";
 import type { BookmarkEntry } from "../types";
 
 export const bookmarkActions = {
   readBookmarks(): void {
     const bookmarks = JSON.parse(Bookmarks.readEntries()) as BookmarkEntry[];
-    live.bookmarks.set(bookmarks);
+    app.shared.bookmarks = bookmarks;
   },
 
   async updateBookmark(id: string): Promise<void> {
@@ -18,14 +18,12 @@ export const bookmarkActions = {
 
   deleteBookmark(id: string): void {
     Bookmarks.deleteOne(id);
-    live.bookmarks.update((bookmarks) =>
-      bookmarks.filter((bookmark) => bookmark.id !== id),
-    );
+    app.shared.bookmarks = app.shared.bookmarks.filter((bookmark) => bookmark.id !== id);
   },
 
   clearBookmarks(): void {
     Bookmarks.deleteAll();
-    live.bookmarks.set([]);
+    app.shared.bookmarks = [];
   },
 
   extractBookmarks(text: string): void {

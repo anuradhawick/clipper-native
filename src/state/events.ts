@@ -3,7 +3,7 @@
 // re-render; the views read through bindings that do.
 
 import { Clipper, Events } from "clipper-native";
-import { live, state } from "./signals";
+import {app} from "./signals";
 import { actions } from "./actions";
 import { showError } from "./toasts";
 import { applyColorPreference, applyLighting } from "../utils/themes";
@@ -34,13 +34,14 @@ export const applySettings = (settings: Settings): void => {
 export function wireEvents(): void {
   Events.on("clipboard_entry_added", (payload: string) => {
     const entry = JSON.parse(payload) as ClipperEntry;
-    live.entries.update((entries) =>
-      [entry, ...entries].slice(0, state.settings().clipboardHistorySize),
+    app.shared.entries = [entry, ...app.shared.entries].slice(
+      0,
+      app.shared.settings.clipboardHistorySize,
     );
   });
 
   Events.on("clipboard_status_changed", (payload: string) => {
-    live.running.set(JSON.parse(payload) as boolean);
+    app.shared.running = JSON.parse(payload) as boolean;
   });
 
   Events.on("clipboard_updated", () => {
@@ -56,7 +57,7 @@ export function wireEvents(): void {
   });
 
   Events.on("tag_items_updated", () => {
-    live.tagItemsVersion.update((version) => version + 1);
+    app.shared.tagItemsVersion = app.shared.tagItemsVersion + 1;
     actions.readTaggedItems();
   });
 
@@ -66,23 +67,19 @@ export function wireEvents(): void {
 
   Events.on("bookmark_entry_added", (payload: string) => {
     const entry = JSON.parse(payload) as BookmarkEntry;
-    live.bookmarks.update((bookmarks) =>
-      [entry, ...bookmarks.filter((e) => e.id !== entry.id)].slice(
-        0,
-        state.settings().bookmarkHistorySize,
-      ),
-    );
+    app.shared.bookmarks = [
+      entry,
+      ...app.shared.bookmarks.filter((e) => e.id !== entry.id),
+    ].slice(0, app.shared.settings.bookmarkHistorySize);
   });
 
   // The window's drag props announce dropped files; merge them into the grid.
   Events.on("files_added_paths", (payload: string) => {
     const newFiles = JSON.parse(payload) as FileEntry[];
-    live.files.update((files) => {
-      const existingFilesWithoutNewFiles = files.filter(
+    const existingFilesWithoutNewFiles = app.shared.files.filter(
         (file) => !newFiles.some((newFile) => newFile.file === file.file),
       );
-      return [...existingFilesWithoutNewFiles, ...newFiles];
-    });
+      app.shared.files = [...existingFilesWithoutNewFiles, ...newFiles];
   });
 
   // Every settings emission applies the theme and refetches the lists at the
@@ -96,7 +93,7 @@ export function wireEvents(): void {
     };
     applySettings(normalized);
     syncGlobalShortcut(normalized.globalShortcut ?? null);
-    state.settings.set(normalized);
+    app.shared.settings = normalized;
   });
 
   Events.on("backend_error", (payload: string) => {

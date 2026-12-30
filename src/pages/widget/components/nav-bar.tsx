@@ -7,7 +7,7 @@
 import { effect, signal, Text, View } from "nsh";
 import { ContextMenu, Input, MenuItem } from "nsh/base";
 import type { InputRef } from "nsh";
-import { ui, live, actions } from "../../../state";
+import {app, actions} from "../../../state";
 import { FabButton } from "../../../components/fab";
 import { Hint } from "../../../components/hint";
 import { MaterialIcon } from "../../../components/material-icon";
@@ -37,7 +37,7 @@ export function NavBar() {
   // The raw route segment the title and the placeholder show: notes-new
   // routes to the notes title.
   const segment = (): string => {
-    const page = ui.page();
+    const page = app.widget.page;
     return page === "notes-new" ? "notes" : page;
   };
   const searchable = (): boolean => ["clipboard", "notes"].includes(segment());
@@ -46,32 +46,17 @@ export function NavBar() {
     const shouldShow = !showSearch();
     showSearch.set(shouldShow);
     if (!shouldShow) {
-      ui.search.set("");
+      app.widget.search = "";
     }
   };
 
   const clearClipboard = (): void => {
-    actions.confirm({
-      title: "Clear Clipboard",
-      message: "Are you sure you want to clear all?",
-      onConfirm: () => actions.clear(),
-    });
   };
 
   const deleteAllNotes = (): void => {
-    actions.confirm({
-      title: "Delete All Notes",
-      message: "Are you sure you want to delete all notes?",
-      onConfirm: () => actions.deleteAllNotes(),
-    });
   };
 
   const deleteAllFiles = (): void => {
-    actions.confirm({
-      title: "Delete All Files",
-      message: "Are you sure you want to delete all files?",
-      onConfirm: () => actions.deleteAllFiles(),
-    });
   };
 
   return (
@@ -84,12 +69,12 @@ export function NavBar() {
             <FabButton
               icon="attach_file"
               tooltip="Clipboard history"
-              badge={live.running() ? undefined : "-"}
-              onPress={() => ui.page.set("clipboard")}
+              badge={app.shared.running ? undefined : "-"}
+              onPress={() => app.widget.page = "clipboard"}
             />
           }
         >
-          <If when={live.running()}>
+          <If when={app.shared.running}>
             <MenuItem class={ITEM_CLASS} onSelect={() => actions.pause()}>
               <MaterialIcon name="pause" />
               <Text>Pause watcher</Text>
@@ -99,7 +84,7 @@ export function NavBar() {
               <Text>Clear clipboard history</Text>
             </MenuItem>
           </If>
-          <If when={!live.running()}>
+          <If when={!app.shared.running}>
             <MenuItem class={ITEM_CLASS} onSelect={() => actions.resume()}>
               <MaterialIcon name="play_arrow" />
               <Text>Resume watcher</Text>
@@ -117,15 +102,15 @@ export function NavBar() {
             <FabButton
               icon="notes"
               tooltip="Notes"
-              onPress={() => ui.page.set("notes")}
+              onPress={() => app.widget.page = "notes"}
             />
           }
         >
           <MenuItem
             class={ITEM_CLASS}
             onSelect={() => {
-              ui.newNoteEntry.set("");
-              ui.page.set("notes-new");
+              app.widget.newNoteEntry = "";
+              app.widget.page = "notes-new";
             }}
           >
             <MaterialIcon name="edit_note" />
@@ -143,7 +128,7 @@ export function NavBar() {
             <FabButton
               icon="folder_copy"
               tooltip="Files"
-              onPress={() => ui.page.set("files")}
+              onPress={() => app.widget.page = "files"}
             />
           }
         >
@@ -156,7 +141,7 @@ export function NavBar() {
         <FabButton
           icon="settings"
           tooltip="Settings"
-          onPress={() => ui.page.set("settings")}
+          onPress={() => app.widget.page = "settings"}
         />
       </View>
 
@@ -177,8 +162,8 @@ export function NavBar() {
             }}
           >
             <Input
-              value={ui.search()}
-              onChange={(e) => ui.search.set(e.value)}
+              value={app.widget.search}
+              onChange={(e) => app.widget.search = e.value}
               placeholder={`Search ${segment()}`}
               ref={(node: InputRef) => {
                 searchInput = node;
@@ -192,7 +177,7 @@ export function NavBar() {
             <View
               class="cursor-pointer rounded-md p-1 hover:bg-black/5 focus:bg-black/5 active:bg-black/10 dark:hover:bg-white/10 dark:focus:bg-white/10 dark:active:bg-white/15"
               tooltip={<Hint text="Clear search" />}
-              onPress={() => ui.search.set("")}
+              onPress={() => app.widget.search = ""}
             >
               <MaterialIcon name="close" />
             </View>

@@ -5,7 +5,7 @@
 import { computed, Image, openUrl } from "nsh";
 import { Text, View, Scroll } from "nsh";
 import { currentWindow } from "nsh/desktop";
-import { ui, type ClipperEntry } from "../state";
+import {app, type ClipperEntry} from "../state";
 import { TagSwatches } from "./tag-swatches";
 import { FabButton } from "./fab";
 import { processBytes } from "../utils/text";
@@ -20,7 +20,7 @@ export function ClipboardItemDialog() {
   // The parts of the expanded entry's text (empty for images, and while
   // nothing is expanded).
   const parts = computed(() => {
-    const entry = ui.expandedEntry();
+    const entry = app.widget.expandedEntry;
     if (!entry || entry.kind !== "Text") {
       return [];
     }
@@ -28,7 +28,7 @@ export function ClipboardItemDialog() {
   });
 
   return (
-    <If when={ui.expandedEntry() !== null && ui.expandedEntrySource() === win.id}>
+    <If when={app.widget.expandedEntry !== null && app.widget.expandedEntrySource === win.id}>
       <View
         class="text-slate-900 dark:text-slate-100 bg-slate-100 dark:bg-neutral-900"
         style={{
@@ -70,17 +70,17 @@ export function ClipboardItemDialog() {
               }}
               class="text-sm text-slate-600"
             >
-              <Text>Added: {formatDate(ui.expandedEntry()?.timestamp)}</Text>
+              <Text>Added: {formatDate(app.widget.expandedEntry?.timestamp)}</Text>
               <TagSwatches
                 itemKind="clipboard"
-                itemId={() => ui.expandedEntry()?.id ?? ""}
+                itemId={() => app.widget.expandedEntry?.id ?? ""}
               />
             </View>
           </View>
           <FabButton
             icon="close"
             tooltip="Close"
-            onPress={() => ui.expandedEntry.set(null)}
+            onPress={() => app.widget.expandedEntry = null}
             accessibilityLabel="Close expanded clipboard item"
           />
         </View>
@@ -89,7 +89,7 @@ export function ClipboardItemDialog() {
         <Scroll
           style={{ flex: 1, minHeight: 0, paddingHorizontal: 16, paddingVertical: 16 }}
         >
-          <If when={ui.expandedEntry()?.kind === "Text"}>
+          <If when={app.widget.expandedEntry?.kind === "Text"}>
             <Text class="font-mono" style={{ fontSize: 14, lineHeight: 24 }}>
               <Each of={parts()} key="index">
                 {(part) =>
@@ -107,7 +107,7 @@ export function ClipboardItemDialog() {
               </Each>
             </Text>
           </If>
-          <If when={ui.expandedEntry()?.kind === "Image"}>
+          <If when={app.widget.expandedEntry?.kind === "Image"}>
             <View
               style={{
                 flexDirection: "row",
@@ -117,7 +117,7 @@ export function ClipboardItemDialog() {
               }}
             >
               <Image
-                src={`data:image/png;base64,${ui.expandedEntry()?.entry}`}
+                src={`data:image/png;base64,${app.widget.expandedEntry?.entry}`}
                 style={{ maxWidth: "100%", objectFit: "contain" }}
                 accessibilityLabel="Expanded clipboard image"
               />

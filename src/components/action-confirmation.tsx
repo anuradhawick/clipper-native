@@ -1,9 +1,9 @@
 // The title / message
 // / Cancel / Proceed dialog every destructive action goes through. The
-// component reads the app state's `ui.confirm`; Proceed runs the queued
+// component reads the app state's `app.shared.confirm`; Proceed runs the queued
 // action, Cancel (or the backdrop) just closes.
 import { Text, View } from "nsh";
-import { ui, actions } from "../state";
+import {app, actions} from "../state";
 import { TextButton } from "./text-button";
 import { CenteredOverlay } from "./centered-overlay";
 
@@ -15,13 +15,13 @@ export function ActionConfirmation() {
     // binding on every signal write, while this component's body only re-runs
     // when the engine happens to schedule it. Inside the If, everything mounts
     // fresh on the flip and reads the current state.
-    <If when={ui.confirm() !== null}>
+    <If when={app.shared.confirm !== null}>
       <CenteredOverlay open onClose={close} width={380}>
         <View style={{ flexDirection: "column", gap: 16 }}>
           <Text style={{ fontSize: 20, fontWeight: "600" }}>
-            {ui.confirm()?.title}
+            {app.shared.confirm?.title}
           </Text>
-          <Text style={{ fontSize: 14 }}>{ui.confirm()?.message}</Text>
+          <Text style={{ fontSize: 14 }}>{app.shared.confirm?.message}</Text>
           <View
             style={{ flexDirection: "row", justifyContent: "flex-end", gap: 8 }}
           >
@@ -30,7 +30,7 @@ export function ActionConfirmation() {
             </TextButton>
             <TextButton
               onPress={() => {
-                const data = ui.confirm();
+                const data = app.shared.confirm;
                 if (!data) {
                   return;
                 }

@@ -1,11 +1,11 @@
 // The dialog that attaches tags
 // to one item (a clipboard entry, a note). It reads the app state's
-// `ui.tagDialog`; opening it loads the item's current tags and resets the
+// `app.shared.tagDialog`; opening it loads the item's current tags and resets the
 // draft.
 import { computed, linkedSignal, Text, View, Scroll } from "nsh";
 import { Input } from "nsh/base";
 import { MaterialIcon } from "./material-icon";
-import { ui, live, actions, state, TAG_COLORS } from "../state";
+import {app, actions, TAG_COLORS} from "../state";
 import { FabButton } from "./fab";
 import { TextButton } from "./text-button";
 import { CenteredOverlay } from "./centered-overlay";
@@ -19,26 +19,26 @@ const CHIP_CLASS =
 export function TagItemDialog() {
   // Opening the dialog for an item loads its tags and resets the draft.
   // The linked signals re-seat whenever
-  // ui.tagDialog changes — the sanctioned way to follow a value (a signal
+  // app.shared.tagDialog changes — the sanctioned way to follow a value (a signal
   // written in an effect makes the graph run again from inside a run).
   const selectedTagIds = linkedSignal(() => {
-    const data = ui.tagDialog();
+    const data = app.shared.tagDialog;
     if (!data) {
       return [];
     }
     return actions.readItemTags(data.itemKind, data.itemId).map((tag) => tag.id);
   });
   const newTag = linkedSignal(() => {
-    ui.tagDialog();
+    app.shared.tagDialog;
     return "";
   });
   const newKind = linkedSignal(() => {
-    ui.tagDialog();
+    app.shared.tagDialog;
     return TAG_COLORS[0].value;
   });
 
   const sortedTags = computed(() =>
-    [...live.tags()].sort((a, b) => a.tag.localeCompare(b.tag)),
+    [...app.shared.tags].sort((a, b) => a.tag.localeCompare(b.tag)),
   );
 
   // The two rows: what this item carries, and what it could carry.
@@ -67,15 +67,15 @@ export function TagItemDialog() {
   };
 
   const save = () => {
-    const data = ui.tagDialog();
+    const data = app.shared.tagDialog;
     if (!data) {
       return;
     }
     actions.setItemTags(data.itemKind, data.itemId, selectedTagIds());
-    ui.tagDialog.set(null);
+    app.shared.tagDialog = null;
   };
 
-  const close = () => ui.tagDialog.set(null);
+  const close = () => app.shared.tagDialog = null;
 
   const toggleTag = (tagId: string) => {
     selectedTagIds.update((ids) =>
@@ -89,7 +89,7 @@ export function TagItemDialog() {
     // when the engine happens to schedule it — it did not for this view, so
     // the dialog never opened at all. Inside the If, everything mounts fresh
     // on the flip and reads the current state.
-    <If when={ui.tagDialog() !== null}>
+    <If when={app.shared.tagDialog !== null}>
       <CenteredOverlay open onClose={close} width={380}>
       <View style={{ flexDirection: "column", gap: 12, minWidth: 320 }}>
         <Text style={{ fontSize: 20, fontWeight: "600" }}>Tags</Text>
@@ -110,7 +110,7 @@ export function TagItemDialog() {
                 backgroundColor: "transparent",
                 borderWidth: 0,
                 placeholderColor:
-                  state.selectedLighting() === "dark"
+                  app.shared.selectedLighting === "dark"
                     ? "rgb(148 163 184)"
                     : "rgb(71 85 105)",
               }}

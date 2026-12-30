@@ -3,7 +3,7 @@
 // the list virtualizes at 120px rows.
 import { computed } from "nsh";
 import { List, Text, View, Scroll } from "nsh";
-import { ui, live, type NoteItem } from "../../../state";
+import {app, type NoteItem} from "../../../state";
 import { NoteItem as NoteItemRow } from "../../../components/note-item";
 import { NewNote } from "../../../components/new-note";
 
@@ -11,11 +11,11 @@ const ITEM_HEIGHT = 120; // the virtualized row height
 
 export function NotesPage() {
   const filtered = computed(() => {
-    const query = ui.search();
+    const query = app.widget.search;
     if (!query) {
-      return live.notes();
+      return app.shared.notes;
     }
-    return live.notes().filter((note: NoteItem) =>
+    return app.shared.notes.filter((note: NoteItem) =>
       matchesSearch(note, query),
     );
   });
@@ -31,16 +31,16 @@ export function NotesPage() {
       }}
     >
       {/* the new-note editor replaces the list while the route is notes-new */}
-      <If when={ui.page() === "notes-new"}>
+      <If when={app.widget.page === "notes-new"}>
         <Scroll style={{ flex: 1, minWidth: 0, minHeight: 0 }}>
           <NewNote
-            active={() => ui.page() === "notes-new"}
-            onSaved={() => ui.page.set("notes")}
+            active={() => app.widget.page === "notes-new"}
+            onSaved={() => app.widget.page = "notes"}
             subtitle="Write a note and keep it in your notes list."
           />
         </Scroll>
       </If>
-      <If when={ui.page() !== "notes-new"}>
+      <If when={app.widget.page !== "notes-new"}>
         <List
           style={{ flex: 1, minWidth: 0, minHeight: 0 }}
           each={filtered()}

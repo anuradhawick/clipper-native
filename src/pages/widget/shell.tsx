@@ -6,7 +6,7 @@
 // The window is fixed at 800×400 (resizable false, min = max = 800×400),
 // so the panel keeps its fixed size too.
 import { View } from "nsh";
-import { ui, actions } from "../../state";
+import {app, actions} from "../../state";
 import { clipperBgStyle } from "../../utils/themes";
 import { NavBar } from "./components/nav-bar";
 import { DragDropOverlay } from "./components/drag-drop-overlay";
@@ -37,10 +37,10 @@ export function Widget() {
       }}
       // The OS file drag props:
       // the overlay shows while files are dragged over, the drop copies them.
-      onFileDragEnter={() => ui.dragOverlay.set(true)}
-      onFileDragLeave={() => ui.dragOverlay.set(false)}
+      onFileDragEnter={() => app.widget.dragOverlay = true}
+      onFileDragLeave={() => app.widget.dragOverlay = false}
       onFileDrop={(event) => {
-        ui.dragOverlay.set(false);
+        app.widget.dragOverlay = false;
         void actions.handleFileDrop(event.uris);
       }}
     >
@@ -58,16 +58,16 @@ export function Widget() {
           boxShadow: "inset 0 2px 4px 0 rgb(0 0 0 / 0.05)", // shadow-inner
         }}
       >
-        <If when={ui.page() === "clipboard"}>
+        <If when={app.widget.page === "clipboard"}>
           <ClipboardPage />
         </If>
-        <If when={ui.page() === "notes" || ui.page() === "notes-new"}>
+        <If when={app.widget.page === "notes" || app.widget.page === "notes-new"}>
           <NotesPage />
         </If>
-        <If when={ui.page() === "files"}>
+        <If when={app.widget.page === "files"}>
           <FilesPage />
         </If>
-        <If when={ui.page() === "settings"}>
+        <If when={app.widget.page === "settings"}>
           <SettingsPage />
         </If>
       </View>

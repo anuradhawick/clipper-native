@@ -7,7 +7,7 @@
 import { computed, linkedSignal, Text, View, Scroll, openUrl } from "nsh";
 import { ContextMenu, Editor, Menu, MenuItem } from "nsh/base";
 import { currentWindow } from "nsh/desktop";
-import { ui, actions, type NoteItem } from "../state";
+import {app, actions, type NoteItem} from "../state";
 import { TagSwatches } from "./tag-swatches";
 import { FabButton } from "./fab";
 import { MaterialIcon } from "./material-icon";
@@ -58,24 +58,24 @@ export function NoteItem(props: NoteItemProps) {
   const parts = computed(() => processText(note().entry));
 
   const startEditing = (): void => {
-    draft.set(note().entry);
     editable.set(true);
   };
 
   const saveNote = (): void => {
-    editable.set(false);
     void actions.updateNote(note().id, draft());
   };
 
   // The expanded view renders in this window only: stamp which window asked
   // for it, then the note.
   const openExpandedView = (): void => {
-    ui.expandedNoteSource.set(win.id);
-    ui.expandedNote.set(note());
+    app.widget.expandedNote = note();
   };
 
-  const openTagDialog = (): void =>
-    ui.tagDialog.set({ itemKind: "note", itemId: note().id });
+  const openTagDialog = (): void => {
+
+    app.shared.tagDialog = { itemKind: "note", itemId: note().id };
+
+  };
 
   return (
     <View style={{ height: ITEM_HEIGHT, paddingBottom: 4, minWidth: 0 }}>

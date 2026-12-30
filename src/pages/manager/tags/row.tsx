@@ -2,7 +2,7 @@
 // name, the color's label and the edit / delete buttons. The row stays dumb
 // (callbacks) and the page owns the edit dialog and the delete confirmation.
 import { Text, View } from "nsh";
-import { TAG_COLORS, type TagEntry } from "../../../state";
+import {app, TAG_COLORS, type TagEntry} from "../../../state";
 import { TAG_SWATCH_RGB } from "../../../components/tag-swatches";
 import { FabButton } from "../../../components/fab";
 import { Hint } from "../../../components/hint";

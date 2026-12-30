@@ -7,7 +7,7 @@ import { Text, View } from "nsh";
 import type { PressEvent } from "nsh";
 import { ContextMenu, MenuItem } from "nsh/base";
 import { openPath } from "nsh/desktop";
-import { live, actions, type FileEntry } from "../../../state";
+import {app, actions, type FileEntry} from "../../../state";
 import { Hint } from "../../../components/hint";
 import { MaterialIcon } from "../../../components/material-icon";
 
@@ -63,7 +63,7 @@ export function FileIcon(props: FileIconProps) {
   };
 
   const openContainingFolder = (): void => {
-    const path = live.filesPath();
+    const path = app.shared.filesPath;
     if (path) {
       void openPath(path);
     }

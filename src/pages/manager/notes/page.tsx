@@ -4,7 +4,7 @@
 // the shared NewNote form.
 import { computed, signal } from "nsh";
 import { List, Text, View, Scroll } from "nsh";
-import { ui, live, actions, type NoteItem } from "../../../state";
+import {app, actions, type NoteItem} from "../../../state";
 import { NoteItem as NoteItemRow } from "../../../components/note-item";
 import { NewNote } from "../../../components/new-note";
 import { FabButton } from "../../../components/fab";
@@ -28,24 +28,18 @@ export function NotesPage() {
   const filtered = computed(() => {
     const query = searchQuery();
     if (!query) {
-      return live.notes();
+      return app.shared.notes;
     }
-    return live.notes().filter((note: NoteItem) =>
+    return app.shared.notes.filter((note: NoteItem) =>
       matchesSearch(note, query),
     );
   });
 
   const createNote = (): void => {
-    ui.newNoteEntry.set("");
-    ui.managerPage.set("notes-new");
+    app.manager.managerPage = "notes-new";
   };
 
   const deleteNotes = (): void => {
-    actions.confirm({
-      title: "Clear Notes",
-      message: "Are you sure you want to clear all notes?",
-      onConfirm: () => actions.deleteAllNotes(),
-    });
   };
 
   return (
@@ -82,16 +76,16 @@ export function NotesPage() {
       />
 
       {/* the new-note editor replaces the list while the page is notes-new */}
-      <If when={ui.managerPage() === "notes-new"}>
+      <If when={app.manager.managerPage === "notes-new"}>
         <Scroll style={{ flex: 1, minWidth: 0, minHeight: 0 }}>
           <NewNote
-            active={() => ui.managerPage() === "notes-new"}
-            onSaved={() => ui.managerPage.set("notes")}
+            active={() => app.manager.managerPage === "notes-new"}
+            onSaved={() => app.manager.managerPage = "notes"}
             subtitle="Write a note and keep it in your manager list."
           />
         </Scroll>
       </If>
-      <If when={ui.managerPage() !== "notes-new"}>
+      <If when={app.manager.managerPage !== "notes-new"}>
         <List
           style={{ flex: 1, minWidth: 0, minHeight: 0 }}
           each={filtered()}

@@ -8,7 +8,7 @@
 // The whole form is one card.
 import { linkedSignal, Text, View } from "nsh";
 import { Editor } from "nsh/base";
-import { ui, actions } from "../state";
+import {app, actions} from "../state";
 import { FabButton } from "./fab";
 
 export interface NewNoteProps {
@@ -23,14 +23,14 @@ export interface NewNoteProps {
 
 export function NewNote(props: NewNoteProps) {
   // Every visit to the editor prefills it from the value the caller set:
-  // the clipboard item's save button puts the entry text in `ui.newNoteEntry`
+  // the clipboard item's save button puts the entry text in `app.widget.newNoteEntry`
   // before switching the page. The linked signal re-seats whenever the editor
   // becomes active or the prefill changes — the sanctioned way to follow a
   // value (a signal written in an effect makes the graph run again from
   // inside a run).
   const draft = linkedSignal(() => {
     props.active();
-    return ui.newNoteEntry();
+    return app.widget.newNoteEntry;
   });
 
   const save = async (): Promise<void> => {

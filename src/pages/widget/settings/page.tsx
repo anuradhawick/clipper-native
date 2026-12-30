@@ -11,13 +11,7 @@
 import { signal, Text, View, Scroll } from "nsh";
 import type { MouseEvent, PressEvent, ViewRef } from "nsh";
 import { Select, Checkbox, Input, ShortcutInput } from "nsh/base";
-import {
-  state,
-  live,
-  actions,
-  type ClipboardFilter,
-  type Settings,
-} from "../../../state";
+import {app, actions, type ClipboardFilter, type Settings} from "../../../state";
 import {
   colors,
   inkOn,
@@ -76,7 +70,7 @@ const pressOffRecorder = (e: PressEvent): void => {
 };
 
 export function SettingsPage() {
-  const settings = state.settings;
+  
   const filterDraft = signal("");
   const filterError = signal("");
   const promptedFiltersDelete = signal(false);
@@ -90,13 +84,13 @@ export function SettingsPage() {
   // the value but schedules nothing, so the theme mirrors are patched here —
   // while the handler runs — and the listener's own write lands silently.
   const changeColor = (color: ColorPreference): void => {
-    state.settings.update((s) => ({ ...s, color }));
-    actions.updateSettings({ ...settings(), color });
+    app.shared.settings = { ...app.shared.settings, color  };
+    actions.updateSettings({ ...app.shared.settings, color });
   };
 
   const changeLighting = (lighting: LightingPreference): void => {
-    state.settings.update((s) => ({ ...s, lighting }));
-    actions.updateSettings({ ...settings(), lighting });
+    app.shared.settings = { ...app.shared.settings, lighting  };
+    actions.updateSettings({ ...app.shared.settings, lighting });
   };
 
   // The mirror is patched while the handler runs, as the color and lighting
@@ -104,23 +98,23 @@ export function SettingsPage() {
   // control (the selects' value, the checkbox, the shortcut field) reads the
   // mirror.
   const changeHistorySize = (size: number): void => {
-    state.settings.update((s) => ({ ...s, clipboardHistorySize: size }));
-    actions.updateSettings({ ...settings(), clipboardHistorySize: size });
+    app.shared.settings = { ...app.shared.settings, clipboardHistorySize: size  };
+    actions.updateSettings({ ...app.shared.settings, clipboardHistorySize: size });
   };
 
   const changeBookmarkHistorySize = (size: number): void => {
-    state.settings.update((s) => ({ ...s, bookmarkHistorySize: size }));
-    actions.updateSettings({ ...settings(), bookmarkHistorySize: size });
+    app.shared.settings = { ...app.shared.settings, bookmarkHistorySize: size  };
+    actions.updateSettings({ ...app.shared.settings, bookmarkHistorySize: size });
   };
 
   const changeAutoLaunch = (checked: boolean): void => {
-    state.settings.update((s) => ({ ...s, autolaunch: checked }));
-    actions.updateSettings({ ...settings(), autolaunch: checked });
+    app.shared.settings = { ...app.shared.settings, autolaunch: checked  };
+    actions.updateSettings({ ...app.shared.settings, autolaunch: checked });
   };
 
   const setShortcut = (value: string): void => {
-    state.settings.update((s) => ({ ...s, globalShortcut: value || null }));
-    actions.updateSettings({ ...settings(), globalShortcut: value || null });
+    app.shared.settings = { ...app.shared.settings, globalShortcut: value || null  };
+    actions.updateSettings({ ...app.shared.settings, globalShortcut: value || null });
   };
 
   const setClipboardFilterDraft = (value: string): void => {
@@ -184,7 +178,7 @@ export function SettingsPage() {
               {(color) => (
                 <View
                   class={`w-[180px] h-[100px] rounded-lg flex flex-row overflow-hidden cursor-pointer ${
-                    state.selectedColor() === color().name
+                    app.shared.selectedColor === color().name
                       ? "border-white border-2 border-solid"
                       : ""
                   }`}
@@ -245,7 +239,7 @@ export function SettingsPage() {
             ).map((option) => (
               <View
                 class={`h-[100px] rounded-lg flex flex-row overflow-hidden cursor-pointer ${
-                  settings().lighting === option.value
+                  app.shared.settings.lighting === option.value
                     ? "border-white border-2 border-solid"
                     : ""
                 }`}
@@ -278,7 +272,7 @@ export function SettingsPage() {
             }}
           >
             <Text style={{ marginBottom: 4 }}>Clipboard Filters</Text>
-            <If when={live.filters().length > 0}>
+            <If when={app.shared.filters.length > 0}>
               <View
                 style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
               >
@@ -368,11 +362,11 @@ export function SettingsPage() {
 
           <View style={{ flexDirection: "column", gap: 8 }}>
             <If
-              when={live.filters().length === 0}
+              when={app.shared.filters.length === 0}
               else={
                 <View style={{ flexDirection: "column", gap: 8 }}>
                   <Each
-                    of={live.filters()}
+                    of={app.shared.filters}
                     key={(filter: ClipboardFilter) => filter.id}
                   >
                     {(filter) => (
@@ -440,7 +434,7 @@ export function SettingsPage() {
                 value: String(size),
                 title: String(size),
               }))}
-              value={String(settings().clipboardHistorySize)}
+              value={String(app.shared.settings.clipboardHistorySize)}
               onChange={(event) => {
                 if (event.value !== null) {
                   changeHistorySize(Number(event.value));
@@ -451,7 +445,7 @@ export function SettingsPage() {
               itemClass={ITEM_CLASS}
               trigger={
                 <View class="h-10 w-[220px] flex-row items-center justify-between rounded-lg border border-solid px-2 cursor-pointer">
-                  <Text>{String(settings().clipboardHistorySize)}</Text>
+                  <Text>{String(app.shared.settings.clipboardHistorySize)}</Text>
                   <MaterialIcon name="expand_more" style={{ fontSize: 20 }} />
                 </View>
               }
@@ -463,7 +457,7 @@ export function SettingsPage() {
                 value: String(size),
                 title: String(size),
               }))}
-              value={String(settings().bookmarkHistorySize)}
+              value={String(app.shared.settings.bookmarkHistorySize)}
               onChange={(event) => {
                 if (event.value !== null) {
                   changeBookmarkHistorySize(Number(event.value));
@@ -474,7 +468,7 @@ export function SettingsPage() {
               itemClass={ITEM_CLASS}
               trigger={
                 <View class="h-10 w-[220px] flex-row items-center justify-between rounded-lg border border-solid px-2 cursor-pointer">
-                  <Text>{String(settings().bookmarkHistorySize)}</Text>
+                  <Text>{String(app.shared.settings.bookmarkHistorySize)}</Text>
                   <MaterialIcon name="expand_more" style={{ fontSize: 20 }} />
                 </View>
               }
@@ -482,7 +476,7 @@ export function SettingsPage() {
           </SettingRow>
           <SettingRow label="Run on startup">
             <Checkbox
-              checked={settings().autolaunch}
+              checked={app.shared.settings.autolaunch}
               onChange={(event) => changeAutoLaunch(event.checked)}
               accessibilityLabel="Run on startup"
               class="cursor-pointer"
@@ -512,7 +506,7 @@ export function SettingsPage() {
                 }}
                 placeholder="Record shortcut"
                 accessibilityLabel="Global shortcut"
-                value={settings().globalShortcut ?? ""}
+                value={app.shared.settings.globalShortcut ?? ""}
                 onChange={(event) => setShortcut(event.value)}
                 onMouseEnter={(e: MouseEvent) => {
                   // the hovered view's origin marks the field, so a press
@@ -532,8 +526,8 @@ export function SettingsPage() {
               />
               <If
                 when={
-                  settings().globalShortcut !== null &&
-                  settings().globalShortcut !== ""
+                  app.shared.settings.globalShortcut !== null &&
+                  app.shared.settings.globalShortcut !== ""
                 }
               >
                 <View
@@ -560,7 +554,7 @@ export function SettingsPage() {
             />
           </SettingRow>
           <SettingRow
-            label={`Clipper files path: ${live.filesPath() ?? "loading..."}`}
+            label={`Clipper files path: ${app.shared.filesPath ?? "loading..."}`}
           >
             <InlineConfirm
               prompted={promptedFilesDelete}

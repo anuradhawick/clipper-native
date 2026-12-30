@@ -15,7 +15,8 @@ App.tsx              the entry
 src/
 ├── pages/           the windows: <window>/{page,row,dialog,icon}.tsx + components/
 ├── components/      the shared pieces (rows, dialogs, FABs, toasts)
-├── state/           the app state: signals, actions/, init, events
+├── state/           the app state: the state classes (app.widget /
+│                    app.manager / app.shared), actions/, init, events
 ├── utils/           themes, formatting, text splitting
 └── fonts/           the icon font
 ext/                 the app's Rust: one nshm crate per directory
@@ -121,7 +122,7 @@ curl -fsSL https://huacnlee.github.io/cargo/install.sh | sh     # Windows: irm h
   properties) or a `token()` read from a component body. Hence: theme-following
   surfaces wear token classes, never inline styles. Hence: FAB surfaces are
   token classes; the tag dialog's visibility is an
-  `<If when={ui.tagDialog() !== null}>` binding (as a body-read `open` prop it
+  `<If when={app.shared.tagDialog !== null}>` binding (as a body-read `open` prop it
   never flipped, so the dialog never opened); the settings page still patches
   its mirror synchronously in its handlers so the listener's silent write keeps
   the mirror consistent.

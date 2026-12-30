@@ -3,7 +3,7 @@
 // 120px rows.
 import { computed } from "nsh";
 import { List } from "nsh";
-import { ui, live, type ClipperEntry } from "../../../state";
+import {app, type ClipperEntry} from "../../../state";
 import { asPlainText } from "../../../utils/text";
 import { ClipboardItem } from "../../../components/clipboard-item";
 import { Text, View } from "nsh";
@@ -13,11 +13,11 @@ const ITEM_HEIGHT = 120; // the virtualized row height
 export function ClipboardPage() {
   // The nav bar's single search signal, filtered here.
   const filtered = computed(() => {
-    const query = ui.search();
+    const query = app.widget.search;
     if (!query) {
-      return live.entries();
+      return app.shared.entries;
     }
-    return live.entries().filter((entry: ClipperEntry) =>
+    return app.shared.entries.filter((entry: ClipperEntry) =>
       matchesSearch(entry, query),
     );
   });

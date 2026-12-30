@@ -3,7 +3,7 @@
 // whenever the assignment version or the tag metadata changes.
 import { computed, Text } from "nsh";
 import { View } from "nsh";
-import { live, actions, type TaggedItemKind } from "../state";
+import {app, actions, type TaggedItemKind} from "../state";
 import { Hint } from "./hint";
 
 // The swatch colors (the 500-level Tailwind hues).
@@ -27,8 +27,8 @@ export function TagSwatches(props: TagSwatchesProps) {
   // Re-runs when assignments change (the version bump) or the tag metadata
   // changes, then reads this item's assignments.
   const assigned = computed(() => {
-    live.tagItemsVersion();
-    live.tags();
+    app.shared.tagItemsVersion;
+    app.shared.tags;
     return actions.readItemTags(props.itemKind, props.itemId());
   });
 

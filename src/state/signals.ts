@@ -1,7 +1,15 @@
-// The reactive groups: `ui` (routing, overlays, dialogs, toasts), `live`
-// (what the database and watchers hold) and `state` (the settings row and the
-// theme mirrors). Every window shares them — signals and modules are
-// engine-wide, so no window messaging exists.
+// The app's state, as classes: one root (`AppState`) encapsulating the two
+// window view states and the app-wide state. Each state keeps its signals
+// behind `#` private fields and exposes them as getters and setters: a read
+// inside a component body tracks the signal, a write through the setter
+// schedules the re-render. The root is built on first access, from a
+// component body: the reactive runtime only exists while components run, so
+// a signal() made at bundle evaluation panics. The proxy keeps the access
+// shape (app.widget.page, app.shared.settings = …) while the first property
+// read creates the real state.
+//
+// Every window shares the one state — signals and modules are engine-wide,
+// so no window messaging exists.
 
 import { computed, signal } from "nsh";
 import type {
@@ -22,97 +30,316 @@ import type {
 import { defaultSettings } from "./types";
 import type { ColorPreference, LightingPreference } from "../utils/themes";
 
-// The groups are built on first access, from a component body: the reactive
-// runtime only exists while components run, so a signal() made at bundle
-// evaluation panics. The proxy keeps the groups' shape (ui.page(),
-// live.entries.set(...)) while the first property read creates the real group.
-function lazyGroup<T extends object>(make: () => T): T {
-  let impl: T | undefined;
-  return new Proxy({} as T, {
-    get(_target, prop) {
-      impl ??= make();
-      return Reflect.get(impl, prop);
-    },
-  });
-}
+// The widget window's view state: which page routes, the nav-bar search,
+// the drop overlay and the expanded-item dialogs it shows.
+export class WidgetState {
+  #page = signal<Page>("clipboard");
+  #search = signal("");
+  #dragOverlay = signal(false);
+  #newNoteEntry = signal("");
+  #expandedEntry = signal<ClipperEntry | null>(null);
+  #expandedEntrySource = signal<string | null>(null);
+  #expandedNote = signal<NoteItem | null>(null);
+  #expandedNoteSource = signal<string | null>(null);
 
-export const ui = lazyGroup(() => ({
   /** The routed page. */
-  page: signal<Page>("clipboard"),
+  get page(): Page {
+    return this.#page();
+  }
+  set page(value: Page) {
+    this.#page.set(value);
+  }
+
   /** The nav-bar search query. */
-  search: signal(""),
+  get search(): string {
+    return this.#search();
+  }
+  set search(value: string) {
+    this.#search.set(value);
+  }
+
   /** OS files are being dragged over the window. */
-  dragOverlay: signal(false),
+  get dragOverlay(): boolean {
+    return this.#dragOverlay();
+  }
+  set dragOverlay(value: boolean) {
+    this.#dragOverlay.set(value);
+  }
+
   /** The new-note editor's prefill. */
-  newNoteEntry: signal(""),
-  /** The open action-confirmation dialog, or null. */
-  confirm: signal<ConfirmData | null>(null),
+  get newNoteEntry(): string {
+    return this.#newNoteEntry();
+  }
+  set newNoteEntry(value: string) {
+    this.#newNoteEntry.set(value);
+  }
+
   /** The expanded clipboard item dialog's entry, or null. */
-  expandedEntry: signal<ClipperEntry | null>(null),
+  get expandedEntry(): ClipperEntry | null {
+    return this.#expandedEntry();
+  }
+  set expandedEntry(value: ClipperEntry | null) {
+    this.#expandedEntry.set(value);
+  }
+
   /** Which window asked for the expanded entry (its window id): the
    * expanded view renders only in that window, so expanding a row in one
    * window never pops the view in the other. */
-  expandedEntrySource: signal<string | null>(null),
+  get expandedEntrySource(): string | null {
+    return this.#expandedEntrySource();
+  }
+  set expandedEntrySource(value: string | null) {
+    this.#expandedEntrySource.set(value);
+  }
+
   /** The expanded note dialog's note, or null. */
-  expandedNote: signal<NoteItem | null>(null),
+  get expandedNote(): NoteItem | null {
+    return this.#expandedNote();
+  }
+  set expandedNote(value: NoteItem | null) {
+    this.#expandedNote.set(value);
+  }
+
   /** Which window asked for the expanded note (its window id), as
    * `expandedEntrySource`. */
-  expandedNoteSource: signal<string | null>(null),
-  /** The open tag dialog's item, or null. */
-  tagDialog: signal<TagDialogData | null>(null),
-  /** The mounted error toasts, oldest first. */
-  toasts: signal<ToastData[]>([]),
+  get expandedNoteSource(): string | null {
+    return this.#expandedNoteSource();
+  }
+  set expandedNoteSource(value: string | null) {
+    this.#expandedNoteSource.set(value);
+  }
+}
+
+// The manager window's view state: its routing, its QR viewer window and
+// the expanded bookmark / tag-edit dialogs it shows.
+export class ManagerState {
+  #managerPage = signal<ManagerPage>("clipboard");
+  #qrUrl = signal("");
+  #expandedBookmark = signal<BookmarkEntry | null>(null);
+  #tagEdit = signal<TagEntry | null>(null);
+
   /** The manager window's page (the widget shows its own page from
-   * `page`; the two windows route independently). */
-  managerPage: signal<ManagerPage>("clipboard"),
+   * `WidgetState.page`; the two windows route independently). */
+  get managerPage(): ManagerPage {
+    return this.#managerPage();
+  }
+  set managerPage(value: ManagerPage) {
+    this.#managerPage.set(value);
+  }
+
   /** The QR viewer window's content (a signal because `Window.open` focuses
    * the open window without re-rendering its closure; the view reads it
    * reactively, so the QR follows the latest request). */
-  qrUrl: signal(""),
+  get qrUrl(): string {
+    return this.#qrUrl();
+  }
+  set qrUrl(value: string) {
+    this.#qrUrl.set(value);
+  }
+
   /** The expanded bookmark dialog's entry, or null. */
-  expandedBookmark: signal<BookmarkEntry | null>(null),
+  get expandedBookmark(): BookmarkEntry | null {
+    return this.#expandedBookmark();
+  }
+  set expandedBookmark(value: BookmarkEntry | null) {
+    this.#expandedBookmark.set(value);
+  }
+
   /** The open tag-edit dialog's tag (the manager's tags page), or null. */
-  tagEdit: signal<TagEntry | null>(null),
-}));
+  get tagEdit(): TagEntry | null {
+    return this.#tagEdit();
+  }
+  set tagEdit(value: TagEntry | null) {
+    this.#tagEdit.set(value);
+  }
+}
 
-export const live = lazyGroup(() => ({
+// The app-wide state: the settings row and the theme mirrors derived from
+// it, the lists the database and watchers hold, and the overlays both
+// windows mount (the error toasts, the action confirmation, the tag dialog).
+export class SharedState {
+  #settings = signal<Settings>(defaultSettings());
+  // Computed, so the theme mirrors follow the row with no effect-to-signal
+  // writes (a signal written in an effect makes the graph run again from
+  // inside a run).
+  #selectedColor = computed<ColorPreference>(() => this.#settings().color);
+  #selectedLighting = computed<LightingPreference>(() =>
+    this.#settings().lighting === "system" ? "light" : this.#settings().lighting,
+  );
+  #userLightingPreference = computed<LightingPreference>(
+    () => this.#settings().lighting,
+  );
+
+  #entries = signal<ClipperEntry[]>([]);
+  #running = signal(false);
+  #notes = signal<NoteItem[]>([]);
+  #files = signal<FileEntry[]>([]);
+  #filesPath = signal<string | null>(null);
+  #tags = signal<TagEntry[]>([]);
+  #taggedItems = signal<TaggedItem[]>([]);
+  #tagItemsVersion = signal(0);
+  #filters = signal<ClipboardFilter[]>([]);
+  #bookmarks = signal<BookmarkEntry[]>([]);
+  #toasts = signal<ToastData[]>([]);
+  #confirm = signal<ConfirmData | null>(null);
+  #tagDialog = signal<TagDialogData | null>(null);
+
+  /** The settings row. */
+  get settings(): Settings {
+    return this.#settings();
+  }
+  set settings(value: Settings) {
+    this.#settings.set(value);
+  }
+
+  /** The theme's colour preference, from the settings row. */
+  get selectedColor(): ColorPreference {
+    return this.#selectedColor();
+  }
+
+  /** The theme's lighting preference, `system` resolved to light. */
+  get selectedLighting(): LightingPreference {
+    return this.#selectedLighting();
+  }
+
+  /** The user's lighting preference, `system` and all. */
+  get userLightingPreference(): LightingPreference {
+    return this.#userLightingPreference();
+  }
+
   /** The clipboard history, newest first. */
-  entries: signal<ClipperEntry[]>([]),
-  /** Whether the clipboard watcher is running. */
-  running: signal(false),
-  /** The notes, newest first. */
-  notes: signal<NoteItem[]>([]),
-  /** The dropped files in managed storage. */
-  files: signal<FileEntry[]>([]),
-  /** Where managed storage lives. */
-  filesPath: signal<string | null>(null),
-  /** The tags, newest first. */
-  tags: signal<TagEntry[]>([]),
-  /** Every tag assignment (the widget reads per-item). */
-  taggedItems: signal<TaggedItem[]>([]),
-  /** Bumped when assignments change (components refetch off it). */
-  tagItemsVersion: signal(0),
-  /** The clipboard regex filters, newest first. */
-  filters: signal<ClipboardFilter[]>([]),
-  /** The bookmarks, newest first. */
-  bookmarks: signal<BookmarkEntry[]>([]),
-}));
+  get entries(): ClipperEntry[] {
+    return this.#entries();
+  }
+  set entries(value: ClipperEntry[]) {
+    this.#entries.set(value);
+  }
 
-// The settings row and the theme mirrors derived from it: computed, so they
-// follow the row with no effect-to-signal writes (a signal written in an
-// effect makes the graph run again from inside a run).
-export const state = lazyGroup(() => {
-  const settingsSignal = signal<Settings>(defaultSettings());
-  return {
-    settings: settingsSignal,
-    selectedColor: computed<ColorPreference>(() => settingsSignal().color),
-    selectedLighting: computed<LightingPreference>(() =>
-      settingsSignal().lighting === "system"
-        ? "light"
-        : settingsSignal().lighting,
-    ),
-    userLightingPreference: computed<LightingPreference>(
-      () => settingsSignal().lighting,
-    ),
-  };
+  /** Whether the clipboard watcher is running. */
+  get running(): boolean {
+    return this.#running();
+  }
+  set running(value: boolean) {
+    this.#running.set(value);
+  }
+
+  /** The notes, newest first. */
+  get notes(): NoteItem[] {
+    return this.#notes();
+  }
+  set notes(value: NoteItem[]) {
+    this.#notes.set(value);
+  }
+
+  /** The dropped files in managed storage. */
+  get files(): FileEntry[] {
+    return this.#files();
+  }
+  set files(value: FileEntry[]) {
+    this.#files.set(value);
+  }
+
+  /** Where managed storage lives. */
+  get filesPath(): string | null {
+    return this.#filesPath();
+  }
+  set filesPath(value: string | null) {
+    this.#filesPath.set(value);
+  }
+
+  /** The tags, newest first. */
+  get tags(): TagEntry[] {
+    return this.#tags();
+  }
+  set tags(value: TagEntry[]) {
+    this.#tags.set(value);
+  }
+
+  /** Every tag assignment (the widget reads per-item). */
+  get taggedItems(): TaggedItem[] {
+    return this.#taggedItems();
+  }
+  set taggedItems(value: TaggedItem[]) {
+    this.#taggedItems.set(value);
+  }
+
+  /** Bumped when assignments change (components refetch off it). */
+  get tagItemsVersion(): number {
+    return this.#tagItemsVersion();
+  }
+  set tagItemsVersion(value: number) {
+    this.#tagItemsVersion.set(value);
+  }
+
+  /** The clipboard regex filters, newest first. */
+  get filters(): ClipboardFilter[] {
+    return this.#filters();
+  }
+  set filters(value: ClipboardFilter[]) {
+    this.#filters.set(value);
+  }
+
+  /** The bookmarks, newest first. */
+  get bookmarks(): BookmarkEntry[] {
+    return this.#bookmarks();
+  }
+  set bookmarks(value: BookmarkEntry[]) {
+    this.#bookmarks.set(value);
+  }
+
+  /** The mounted error toasts, oldest first. */
+  get toasts(): ToastData[] {
+    return this.#toasts();
+  }
+  set toasts(value: ToastData[]) {
+    this.#toasts.set(value);
+  }
+
+  /** The open action-confirmation dialog, or null. */
+  get confirm(): ConfirmData | null {
+    return this.#confirm();
+  }
+  set confirm(value: ConfirmData | null) {
+    this.#confirm.set(value);
+  }
+
+  /** The open tag dialog's item, or null. */
+  get tagDialog(): TagDialogData | null {
+    return this.#tagDialog();
+  }
+  set tagDialog(value: TagDialogData | null) {
+    this.#tagDialog.set(value);
+  }
+}
+
+// The root: the two window view states and the app-wide state.
+export class AppState {
+  #widget = new WidgetState();
+  #manager = new ManagerState();
+  #shared = new SharedState();
+
+  /** The widget window's view state. */
+  get widget(): WidgetState {
+    return this.#widget;
+  }
+
+  /** The manager window's view state. */
+  get manager(): ManagerState {
+    return this.#manager;
+  }
+
+  /** The app-wide state. */
+  get shared(): SharedState {
+    return this.#shared;
+  }
+}
+
+// The lazy root: the first property read, from a component body, builds the
+// real state.
+let impl: AppState | undefined;
+export const app: AppState = new Proxy({} as AppState, {
+  get(_target, prop) {
+    impl ??= new AppState();
+    return Reflect.get(impl, prop, impl);
+  },
 });

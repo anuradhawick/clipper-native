@@ -1,7 +1,7 @@
 // The error toasts: the bottom-right stack, one per backend error,
 // auto-dismissed (7s, the DB error forever) with its close button.
 import { Text, View } from "nsh";
-import { ui, actions } from "../state";
+import {app, actions} from "../state";
 import { Hint } from "./hint";
 import { MaterialIcon } from "./material-icon";
 
@@ -17,7 +17,7 @@ export function Toasts() {
         gap: 8,
       }}
     >
-      <Each of={ui.toasts()}>
+      <Each of={app.shared.toasts}>
         {(toast) => (
           <View
             style={{
