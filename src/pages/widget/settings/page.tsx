@@ -9,7 +9,7 @@
 // through `GlobalShortcut.register` on every settings change, so the spelling
 // is normalized where it enters state.
 import { signal, Text, View, Scroll } from "nsh";
-import type { PressEvent, ViewRef } from "nsh";
+import type { MouseEvent, PressEvent, ViewRef } from "nsh";
 import { Select, Checkbox, Input, ShortcutInput } from "nsh/base";
 import {
   state,
@@ -44,31 +44,30 @@ const CARD_CLASS =
 // is what ends the recording (Escape does too, and so does losing the
 // window's focus).
 let shortcutRecorder: ViewRef | null = null;
-// The field holds the focus and records, and the pressed view's origin in
-// the press's own coordinates identifies presses on the field: one event's
-// pagePosition minus its position is the pressed view's origin, the same
-// space for every press, whatever space that is.
 let recording = false;
+// The field's origin in the press's own coordinates: one event's
+// pagePosition minus its position is the pressed view's origin, the same
+// space for every press, whatever space that is. The field's own onPress
+// marks it; a press whose origin differs is off the field and ends the
+// recording.
 let fieldOrigin: { x: number; y: number } | null = null;
+
+const originOf = (e: PressEvent | MouseEvent): { x: number; y: number } => ({
+  x: e.pagePosition.x - e.position.x,
+  y: e.pagePosition.y - e.position.y,
+});
 
 const stopRecording = (): void => {
   recording = false;
-  fieldOrigin = null;
   shortcutRecorder?.blur();
 };
 
 // A press off the recorder ends its recording; a press on it does not.
 const pressOffRecorder = (e: PressEvent): void => {
   if (!recording) return;
-  const origin = {
-    x: e.pagePosition.x - e.position.x,
-    y: e.pagePosition.y - e.position.y,
-  };
-  if (fieldOrigin === null) {
-    fieldOrigin = origin;
-    return;
-  }
+  const origin = originOf(e);
   if (
+    fieldOrigin === null ||
     Math.abs(origin.x - fieldOrigin.x) > 0.5 ||
     Math.abs(origin.y - fieldOrigin.y) > 0.5
   ) {
@@ -515,6 +514,11 @@ export function SettingsPage() {
                 accessibilityLabel="Global shortcut"
                 value={settings().globalShortcut ?? ""}
                 onChange={(event) => setShortcut(event.value)}
+                onMouseEnter={(e: MouseEvent) => {
+                  // the hovered view's origin marks the field, so a press
+                  // elsewhere on the page can tell itself off the field
+                  fieldOrigin = originOf(e);
+                }}
                 onFocus={() => {
                   recording = true;
                 }}
