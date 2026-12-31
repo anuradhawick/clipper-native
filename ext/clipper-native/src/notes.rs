@@ -20,7 +20,7 @@ pub struct NoteItem {
 }
 
 fn notify_notes_updated() {
-    events::emit(events::names::NOTES_UPDATED, "");
+    events::emit_notes_updated();
 }
 
 fn create(id: String, entry: String) -> Result<(), AppError> {

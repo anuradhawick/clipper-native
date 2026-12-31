@@ -12,7 +12,7 @@ use crate::{db, events};
 
 /// One dropped file: it crosses to TSX natively (a `JsObject`, camelCase
 /// keys) and as JSON on the event channel.
-#[derive(Serialize, JsObject)]
+#[derive(Clone, Serialize, JsObject)]
 #[serde(rename_all = "camelCase")]
 pub struct FileEntry {
     file: String,
@@ -170,10 +170,7 @@ async fn handle_drop(uris: Vec<String>) -> Result<(), AppError> {
         .map_err(|error| AppError::RuntimeError(format!("file drop failed: {error}")))??;
 
     // Tell the TSX side which dropped paths were copied into managed storage.
-    events::emit(
-        events::names::FILES_ADDED_PATHS,
-        &serde_json::to_string(&added_paths)?,
-    );
+    events::emit_files_added_paths(added_paths);
     log::info!("Dropped {} file(s)", dropped);
     Ok(())
 }

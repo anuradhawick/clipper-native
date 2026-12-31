@@ -265,10 +265,7 @@ pub fn poll_once() -> String {
 
 /// Pushes the new entry to the UI without waiting for a refetch.
 fn announce_entry(entry: &ClipboardEvent) {
-    match serde_json::to_string(&entry.json()) {
-        Ok(json) => events::emit(events::names::CLIPBOARD_ENTRY_ADDED, &json),
-        Err(error) => log::error!("Unable to serialize clipboard entry: {}", error),
-    }
+    events::emit_clipboard_entry_added(entry.json());
 }
 
 /// Seeds the change detection from the current clipboard and loads the saved

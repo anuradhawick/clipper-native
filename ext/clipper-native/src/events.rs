@@ -1,9 +1,11 @@
-//! The app's event channel: a window-event bus; here TSX subscribes through the `Events` module
-//! (`Events.on(name, listener)` / `Events.off(id)`), and Rust internals
-//! dispatch with [`emit`].
+//! The app's event channel: a typed window-event bus; here TSX subscribes
+//! through the `Events` module (one `on…` function per event, each returning
+//! the stop function), and Rust internals dispatch with the [`emit_…`]
+//! functions below.
 //!
-//! Payloads cross as JSON strings (the one shape that cannot lose anything in
-//! conversion); events with no payload carry `""`.
+//! Payloads cross natively — the generated `clipper-native` declarations are
+//! the contract — so nothing serializes on this path; events with no payload
+//! carry `()`.
 //!
 //! # Threading
 //!
@@ -14,112 +16,204 @@
 //! `Clipboard.pollOnce`, a sync module fn that touches no runtime state) — so
 //! [`emit`] posts from the engine thread, as `Callback::post` requires. All
 //! of the app's windows share the one engine thread, so listener registration
-//! needs no thread affinity.
+//! needs no thread affinity. No channel machinery is needed: the registry is
+//! thread-local and `Callback::post` is the engine's own cross-turn delivery.
 
-use nsh_core::prelude::*;
+use std::any::Any;
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use nsh_core::element::Callback;
+use nsh_core::element::{Callback, CallbackArgs};
+use nsh_core::prelude::*;
 
-/// A listener: one JSON-string payload, no result.
-type Listener = Callback<String, ()>;
+use crate::bookmarks::BookmarkItem;
+use crate::clipboard::ClipboardEventJson;
+use crate::error::BackendErrorPayload;
+use crate::files::FileEntry;
+use crate::settings::SettingsEntry;
+
+// The registry's keys: the `emit_…` functions are the only way in, and each
+// pairs its key with the event's payload type, so a mismatch cannot compile.
+const CLIPBOARD_ENTRY_ADDED: &str = "clipboard_entry_added";
+const CLIPBOARD_STATUS_CHANGED: &str = "clipboard_status_changed";
+const CLIPBOARD_UPDATED: &str = "clipboard_updated";
+const NOTES_UPDATED: &str = "notes_updated";
+const TAGS_UPDATED: &str = "tags_updated";
+const TAG_ITEMS_UPDATED: &str = "tag_items_updated";
+const BOOKMARKS_UPDATED: &str = "bookmarks_updated";
+const BOOKMARK_ENTRY_ADDED: &str = "bookmark_entry_added";
+const FILES_ADDED_PATHS: &str = "files_added_paths";
+const SETTINGS_CHANGED: &str = "settings_changed";
+const BACKEND_ERROR: &str = "backend_error";
 
 static NEXT_SUBSCRIPTION: AtomicU64 = AtomicU64::new(1);
 
 // The registry is thread-local, not a `static`: a `Callback` is `Rc`-based
 // and so not `Send`, and everything that touches it runs on the one engine
-// thread (see the module docs).
+// thread (see the module docs). Listeners are type-erased per event; [`emit`]
+// downcasts them back to their `Callback<Payload, ()>`.
 thread_local! {
-    static LISTENERS: RefCell<HashMap<String, Vec<(u64, Listener)>>> =
+    static LISTENERS: RefCell<HashMap<&'static str, Vec<(u64, Box<dyn Any>)>>> =
         RefCell::new(HashMap::new());
 }
 
-fn with_listeners<T>(f: impl FnOnce(&mut HashMap<String, Vec<(u64, Listener)>>) -> T) -> T {
+fn with_listeners<T>(
+    f: impl FnOnce(&mut HashMap<&'static str, Vec<(u64, Box<dyn Any>)>>) -> T,
+) -> T {
     LISTENERS.with(|listeners| f(&mut listeners.borrow_mut()))
 }
 
-/// Subscribes to `event`; the returned id unsubscribes through
-/// [`Events::off`]. The listener takes the event's JSON payload (`""` when
-/// the event carries none).
-pub fn subscribe(event: &str, listener: Listener) -> u64 {
+/// Subscribes to `event`; the returned [`Stop`] unsubscribes, and runs when
+/// what called the module function goes (a hot reload's module run, for one).
+fn subscribe<P: 'static>(event: &'static str, listener: Callback<P, ()>) -> Stop {
     let id = NEXT_SUBSCRIPTION.fetch_add(1, Ordering::Relaxed);
     with_listeners(|map| {
-        map.entry(event.to_string())
-            .or_default()
-            .push((id, listener))
+        map.entry(event).or_default().push((id, Box::new(listener)));
     });
-    id
-}
-
-/// Removes the subscription `id` made, whatever event it was for.
-pub fn unsubscribe(id: u64) {
-    with_listeners(|map| {
-        map.retain(|_, subscriptions| {
-            subscriptions.retain(|(subscription_id, _)| *subscription_id != id);
-            !subscriptions.is_empty()
-        });
-    });
+    Stop::new(move || {
+        with_listeners(|map| {
+            if let Some(subscriptions) = map.get_mut(event) {
+                subscriptions.retain(|(subscription_id, _)| *subscription_id != id);
+            }
+        })
+    })
 }
 
 /// Calls every listener of `event` on the next JS turn, in order
 /// (fire-and-forget; what a listener throws is reported as uncaught).
-pub fn emit(event: &str, payload: &str) {
-    let subscriptions = with_listeners(|map| map.get(event).cloned());
-    let Some(subscriptions) = subscriptions else {
-        return;
-    };
-    for (_, listener) in subscriptions {
-        listener.post(payload.to_string());
-    }
+fn emit<P: CallbackArgs + Clone + 'static>(event: &'static str, payload: P) {
+    // The borrow is held while posting: `post` only enqueues (the listeners
+    // run on a later JS turn), so no listener can re-enter the registry
+    // meanwhile.
+    LISTENERS.with(|listeners| {
+        if let Some(subscriptions) = listeners.borrow().get(event) {
+            for (_, listener) in subscriptions {
+                if let Some(listener) = listener.downcast_ref::<Callback<P, ()>>() {
+                    listener.post(payload.clone());
+                }
+            }
+        }
+    });
 }
 
-/// The app's event channel, as a TSX module: `Events.on(name, listener)`
-/// subscribes and returns the subscription's id, `Events.off(id)` removes it.
-/// Listeners take the event's JSON payload as one string (`""` when the
-/// event carries none).
+/// The app's event channel, as a TSX module: one typed subscription per
+/// event. Each `on…` returns the stop function; the subscriptions live as
+/// long as the app holds them (`state/events.ts` keeps them for its life).
 #[module]
 pub struct Events;
 
-// The subscribe/unsubscribe pair: the id identifies the subscription.
 #[module]
 impl Events {
-    /// Subscribes to `event`; the listener takes the event's JSON payload.
-    /// Returns the subscription's id ([`Events::off`] removes it).
-    pub fn on(event: String, listener: Listener) -> u64 {
-        subscribe(&event, listener)
+    /// A clipboard entry was captured: its `{id, entry, kind, timestamp}`,
+    /// natively (text entries carry their bytes, image entries their PNG as a
+    /// base64 string).
+    pub fn on_clipboard_entry_added(listener: Callback<ClipboardEventJson, ()>) -> Stop {
+        subscribe(CLIPBOARD_ENTRY_ADDED, listener)
     }
 
-    /// Removes the subscription `on` made.
-    pub fn off(id: u64) {
-        unsubscribe(id);
+    /// The watcher's running state changed.
+    pub fn on_clipboard_status_changed(listener: Callback<bool, ()>) -> Stop {
+        subscribe(CLIPBOARD_STATUS_CHANGED, listener)
+    }
+
+    /// Persisted clipboard history changed: refetch the list.
+    pub fn on_clipboard_updated(listener: Callback<(), ()>) -> Stop {
+        subscribe(CLIPBOARD_UPDATED, listener)
+    }
+
+    /// Notes changed: refetch the list.
+    pub fn on_notes_updated(listener: Callback<(), ()>) -> Stop {
+        subscribe(NOTES_UPDATED, listener)
+    }
+
+    /// Tags changed: refetch the tag list.
+    pub fn on_tags_updated(listener: Callback<(), ()>) -> Stop {
+        subscribe(TAGS_UPDATED, listener)
+    }
+
+    /// Tag assignments changed: refetch per-item tags.
+    pub fn on_tag_items_updated(listener: Callback<(), ()>) -> Stop {
+        subscribe(TAG_ITEMS_UPDATED, listener)
+    }
+
+    /// Bookmarks changed: refetch the list.
+    pub fn on_bookmarks_updated(listener: Callback<(), ()>) -> Stop {
+        subscribe(BOOKMARKS_UPDATED, listener)
+    }
+
+    /// A bookmark was captured or refreshed: its row, natively.
+    pub fn on_bookmark_entry_added(listener: Callback<BookmarkItem, ()>) -> Stop {
+        subscribe(BOOKMARK_ENTRY_ADDED, listener)
+    }
+
+    /// Dropped files were copied into managed storage.
+    pub fn on_files_added_paths(listener: Callback<Vec<FileEntry>, ()>) -> Stop {
+        subscribe(FILES_ADDED_PATHS, listener)
+    }
+
+    /// Settings changed: the saved row.
+    pub fn on_settings_changed(listener: Callback<SettingsEntry, ()>) -> Stop {
+        subscribe(SETTINGS_CHANGED, listener)
+    }
+
+    /// A backend function failed: its `{code, message}`.
+    pub fn on_backend_error(listener: Callback<BackendErrorPayload, ()>) -> Stop {
+        subscribe(BACKEND_ERROR, listener)
     }
 }
 
-/// The event names. TSX mirrors these as its event union; kept here so
-/// Rust internals emit the same strings.
-pub mod names {
-    /// A clipboard entry was captured: its `{id, entry, kind, timestamp}` JSON.
-    pub const CLIPBOARD_ENTRY_ADDED: &str = "clipboard_entry_added";
-    /// Persisted clipboard history changed: refetch the list.
-    pub const CLIPBOARD_UPDATED: &str = "clipboard_updated";
-    /// The watcher's running state changed: `true`/`false`.
-    pub const CLIPBOARD_STATUS_CHANGED: &str = "clipboard_status_changed";
-    /// Notes changed: refetch the list.
-    pub const NOTES_UPDATED: &str = "notes_updated";
-    /// Tags changed: refetch the tag list.
-    pub const TAGS_UPDATED: &str = "tags_updated";
-    /// Tag assignments changed: refetch per-item tags.
-    pub const TAG_ITEMS_UPDATED: &str = "tag_items_updated";
-    /// Bookmarks changed: refetch the list.
-    pub const BOOKMARKS_UPDATED: &str = "bookmarks_updated";
-    /// A bookmark was captured or refreshed: its JSON.
-    pub const BOOKMARK_ENTRY_ADDED: &str = "bookmark_entry_added";
-    /// Dropped files were copied into managed storage: `FileEntry[]` JSON.
-    pub const FILES_ADDED_PATHS: &str = "files_added_paths";
-    /// Settings changed: the `{color, lighting, …}` JSON.
-    pub const SETTINGS_CHANGED: &str = "settings_changed";
-    /// A backend function failed: `{code, message}` JSON.
-    pub const BACKEND_ERROR: &str = "backend_error";
+/// Pushes the new clipboard entry to the UI without waiting for a refetch.
+pub fn emit_clipboard_entry_added(entry: ClipboardEventJson) {
+    emit(CLIPBOARD_ENTRY_ADDED, entry);
+}
+
+/// The watcher's running state changed.
+pub fn emit_clipboard_status_changed(running: bool) {
+    emit(CLIPBOARD_STATUS_CHANGED, running);
+}
+
+/// Persisted clipboard history changed.
+pub fn emit_clipboard_updated() {
+    emit(CLIPBOARD_UPDATED, ());
+}
+
+/// Notes changed.
+pub fn emit_notes_updated() {
+    emit(NOTES_UPDATED, ());
+}
+
+/// Tags changed.
+pub fn emit_tags_updated() {
+    emit(TAGS_UPDATED, ());
+}
+
+/// Tag assignments changed.
+pub fn emit_tag_items_updated() {
+    emit(TAG_ITEMS_UPDATED, ());
+}
+
+/// Bookmarks changed.
+pub fn emit_bookmarks_updated() {
+    emit(BOOKMARKS_UPDATED, ());
+}
+
+/// A bookmark was captured or refreshed.
+pub fn emit_bookmark_entry_added(bookmark: BookmarkItem) {
+    emit(BOOKMARK_ENTRY_ADDED, bookmark);
+}
+
+/// Dropped files were copied into managed storage.
+pub fn emit_files_added_paths(files: Vec<FileEntry>) {
+    emit(FILES_ADDED_PATHS, files);
+}
+
+/// The saved settings changed.
+pub fn emit_settings_changed(settings: SettingsEntry) {
+    emit(SETTINGS_CHANGED, settings);
+}
+
+/// A backend function failed.
+pub fn emit_backend_error(payload: BackendErrorPayload) {
+    emit(BACKEND_ERROR, payload);
 }

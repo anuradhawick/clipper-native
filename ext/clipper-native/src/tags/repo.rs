@@ -33,11 +33,11 @@ pub struct TaggedItem {
 }
 
 fn notify_tags_updated() {
-    events::emit(events::names::TAGS_UPDATED, "");
+    events::emit_tags_updated();
 }
 
 fn notify_tag_items_updated() {
-    events::emit(events::names::TAG_ITEMS_UPDATED, "");
+    events::emit_tag_items_updated();
 }
 
 fn validate_tagged_item_kind(kind: &str) -> Result<(), AppError> {

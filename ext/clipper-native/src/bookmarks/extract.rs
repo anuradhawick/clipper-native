@@ -224,9 +224,7 @@ pub async fn extract_and_save(text: String) {
         match repo::create(&bookmark) {
             Ok(()) => {
                 // Push newly discovered bookmark metadata to open windows.
-                if let Ok(json) = serde_json::to_string(&bookmark) {
-                    events::emit(events::names::BOOKMARK_ENTRY_ADDED, &json);
-                }
+                events::emit_bookmark_entry_added(bookmark.clone());
                 log::info!("Bookmark saved for URL: {}", url);
             }
             Err(error) => log::error!("Failed to save bookmark for URL {}: {}", url, error),
@@ -254,9 +252,7 @@ pub async fn update_entry(id: String) -> Result<BookmarkItem, AppError> {
     repo::update(&updated)?;
 
     // Push refreshed bookmark metadata to open windows.
-    if let Ok(json) = serde_json::to_string(&updated) {
-        events::emit(events::names::BOOKMARK_ENTRY_ADDED, &json);
-    }
+    events::emit_bookmark_entry_added(updated.clone());
 
     Ok(updated)
 }

@@ -57,7 +57,7 @@ pub fn save(entry: ClipboardEvent, history_limit: u32) -> Result<(), AppError> {
 }
 
 fn notify_clipboard_updated() {
-    events::emit(events::names::CLIPBOARD_UPDATED, "");
+    events::emit_clipboard_updated();
 }
 
 /// Reads the newest `count` entries, newest first.

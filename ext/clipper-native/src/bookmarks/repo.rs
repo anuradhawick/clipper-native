@@ -29,7 +29,7 @@ pub struct BookmarkItem {
 }
 
 fn notify_bookmarks_updated() {
-    events::emit(events::names::BOOKMARKS_UPDATED, "");
+    events::emit_bookmarks_updated();
 }
 
 /// Inserts or refreshes the bookmark, trims the history to the limit and

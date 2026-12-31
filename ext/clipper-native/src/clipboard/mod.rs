@@ -72,10 +72,10 @@ impl ClipboardEvent {
     }
 }
 
-/// The event payload: text entries carry their bytes (a `Uint8Array` on the
-/// module path, a number array on the event bus), image entries their PNG as
-/// base64.
-#[derive(Serialize, JsObject)]
+/// The event payload: text entries carry their bytes (a `Uint8Array`), image
+/// entries their PNG as a base64 string. The same shape crosses the module
+/// path and the event bus (both native now).
+#[derive(Clone, Serialize, JsObject)]
 pub struct ClipboardEventJson {
     id: String,
     entry: EntryJson,
@@ -83,7 +83,7 @@ pub struct ClipboardEventJson {
     timestamp: String,
 }
 
-#[derive(Serialize)]
+#[derive(Clone, Serialize)]
 #[serde(untagged)]
 enum EntryJson {
     Text(Vec<u8>),
@@ -151,7 +151,7 @@ impl Clipboard {
     pub fn pause_watcher() -> Result<(), AppError> {
         guard((|| {
             watcher::pause();
-            events::emit(events::names::CLIPBOARD_STATUS_CHANGED, "false");
+            events::emit_clipboard_status_changed(false);
             Ok(())
         })())
     }
@@ -162,7 +162,7 @@ impl Clipboard {
         guard((|| {
             watcher::reseed()?;
             watcher::resume();
-            events::emit(events::names::CLIPBOARD_STATUS_CHANGED, "true");
+            events::emit_clipboard_status_changed(true);
             Ok(())
         })())
     }

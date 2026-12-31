@@ -130,17 +130,7 @@ impl From<&AppError> for BackendErrorPayload {
 /// module function's `Err` both reaches the UI's toasts and rejects on the
 /// JS side.
 pub fn report(error: AppError) -> AppError {
-    let payload = BackendErrorPayload::from(&error);
-    match serde_json::to_string(&payload) {
-        Ok(json) => events::emit(events::names::BACKEND_ERROR, &json),
-        Err(emit_error) => {
-            log::error!(
-                "Failed to serialize backend_error. original={}, serialize={}",
-                error,
-                emit_error
-            );
-        }
-    }
+    events::emit_backend_error(BackendErrorPayload::from(&error));
     log::error!("{}", error);
     error
 }

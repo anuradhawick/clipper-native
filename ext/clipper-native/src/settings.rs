@@ -94,9 +94,7 @@ fn update(settings: SettingsEntry) -> Result<(), AppError> {
 
     // Broadcast saved settings so every window applies theme/preference
     // changes immediately.
-    if let Ok(json) = serde_json::to_string(&settings) {
-        events::emit(events::names::SETTINGS_CHANGED, &json);
-    }
+    events::emit_settings_changed(settings.clone());
 
     Ok(())
 }
