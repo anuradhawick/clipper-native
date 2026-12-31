@@ -35,7 +35,7 @@ jobs:
       - name: Install nsh
         uses: native-shell/setup-nsh@v1
         with:
-          version: "0.11"
+          version: "0.12"
 
       - name: Install build dependencies
         run: |
