@@ -4,14 +4,13 @@
 //
 // The buttons carry their ContextMenu triggers, so the menus open at the
 // pointer.
-import { effect, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 import { currentWindow } from "nsh/desktop";
-import { ContextMenu, Input, MenuItem } from "nsh/base";
-import type { InputRef } from "nsh";
+import { ContextMenu, MenuItem } from "nsh/base";
 import { app, actions } from "../../../state";
 import { FabButton } from "../../../components/fab";
-import { Hint } from "../../../components/hint";
 import { MaterialIcon } from "../../../components/material-icon";
+import { SearchField } from "../../../components/search-field";
 import { titleCase } from "../../../utils/format";
 import {
   POPUP_CLASS_ACCENT,
@@ -21,14 +20,6 @@ import {
 export function NavBar() {
   const win = currentWindow();
   const showSearch = signal(false);
-  let searchInput: InputRef | undefined;
-
-  // The search field is focused when it opens.
-  effect(() => {
-    if (showSearch()) {
-      searchInput?.focus();
-    }
-  });
 
   // The raw route segment the title and the placeholder show: notes-new
   // routes to the notes title.
@@ -172,37 +163,12 @@ export function NavBar() {
           when={showSearch() && searchable()}
           else={<Text>{titleCase(segment())}</Text>}
         >
-          <View
-            class="mx-auto w-[300px] rounded-lg border border-solid bg-white/35 dark:bg-neutral-700/35"
-            style={{
-              height: 40,
-              flexDirection: "row",
-              alignItems: "center",
-              paddingLeft: 8,
-              paddingRight: 4,
-            }}
-          >
-            <Input
-              value={app.widget.search}
-              onChange={(e) => (app.widget.search = e.value)}
-              placeholder={`Search ${segment()}`}
-              ref={(node: InputRef) => {
-                searchInput = node;
-              }}
-              style={{
-                flex: 1,
-                backgroundColor: "transparent",
-                borderWidth: 0,
-              }}
-            />
-            <View
-              class="cursor-pointer rounded-md p-1 hover:bg-black/5 focus:bg-black/5 active:bg-black/10 dark:hover:bg-white/10 dark:focus:bg-white/10 dark:active:bg-white/15"
-              tooltip={<Hint text="Clear search" />}
-              onPress={() => (app.widget.search = "")}
-            >
-              <MaterialIcon name="close" />
-            </View>
-          </View>
+          <SearchField
+            value={app.widget.search}
+            onValue={(value) => (app.widget.search = value)}
+            placeholder={`Search ${segment()}`}
+            width={300}
+          />
         </If>
       </View>
 

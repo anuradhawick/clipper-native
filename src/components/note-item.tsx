@@ -4,16 +4,18 @@
 //
 // The row's props are thunks: a List cell is recycled for another note, so
 // every read goes through the thunk inside a binding.
-import { computed, linkedSignal, Text, View, Scroll, openUrl } from "nsh";
-import { ContextMenu, Editor, Menu, MenuItem } from "nsh/base";
+import { computed, linkedSignal, Text, View, Scroll } from "nsh";
+import { Editor, Menu, MenuItem } from "nsh/base";
 import { currentWindow } from "nsh/desktop";
 import { app, actions, windowStateOf, type NoteItem } from "../state";
 import { TagSwatches } from "./tag-swatches";
 import { FabButton } from "./fab";
 import { MaterialIcon } from "./material-icon";
+import { RowCard } from "./row-card";
+import { UrlParts } from "./url-parts";
 import { processText } from "../utils/text";
 import { formatDate } from "../utils/format";
-import { POPUP_CLASS, MENU_ITEM_CLASS, CARD_BASE } from "./classes";
+import { POPUP_CLASS, MENU_ITEM_CLASS } from "./classes";
 
 const ITEM_HEIGHT = 120; // the virtualized row height
 
@@ -72,25 +74,10 @@ export function NoteItem(props: NoteItemProps) {
   };
 
   return (
-    <View style={{ height: ITEM_HEIGHT, paddingBottom: 4, minWidth: 0 }}>
-      <View
-        class={`${CARD_BASE} relative m-1 mt-0 flex h-full min-w-0 overflow-hidden`}
-      >
-        {/* the footer: the times + the tag swatches */}
-        <View
-          class="text-xs text-slate-700 dark:text-slate-300"
-          style={{
-            position: "absolute",
-            bottom: 0,
-            left: 0,
-            right: 108,
-            flexDirection: "row",
-            alignItems: "center",
-            gap: 8,
-            overflow: "hidden",
-            paddingHorizontal: 12,
-          }}
-        >
+    <RowCard
+      height={ITEM_HEIGHT}
+      footer={
+        <>
           <If when={note().updated_time}>
             <Text style={{ flexShrink: 0 }}>
               Updated: {formatDate(note().updated_time)}
@@ -100,138 +87,101 @@ export function NoteItem(props: NoteItemProps) {
             Created: {formatDate(note().created_time)}
           </Text>
           <TagSwatches itemKind="note" itemId={() => note().id} />
-        </View>
-
-        {/* the content: the editor while editing, the parts otherwise */}
-        <View class="mb-4 flex min-h-0 flex-1 overflow-hidden rounded-lg p-2">
+        </>
+      }
+      leading={
+        <>
+          <FabButton
+            icon="zoom_out_map"
+            tooltip="Expand"
+            onPress={openExpandedView}
+            accessibilityLabel="Expand note"
+          />
           <If
             when={editable()}
             else={
-              <Scroll style={{ flex: 1, minWidth: 0, minHeight: 0 }}>
-                <Text class="font-mono" style={{ width: "100%" }}>
-                  <Each of={parts()} key="index">
-                    {(part) =>
-                      part().type === "text" ? (
-                        <Text>{part().content}</Text>
-                      ) : (
-                        <ContextMenu
-                          popupClass={POPUP_CLASS}
-                          trigger={
-                            <Text
-                              class="cursor-pointer italic underline"
-                              onPress={() => void openUrl(part().content)}
-                            >
-                              {part().content}
-                            </Text>
-                          }
-                        >
-                          <MenuItem
-                            class={MENU_ITEM_CLASS}
-                            onSelect={() => void openUrl(part().content)}
-                          >
-                            <MaterialIcon name="open_in_new" />
-                            <Text>Open in browser</Text>
-                          </MenuItem>
-                          <MenuItem
-                            class={MENU_ITEM_CLASS}
-                            onSelect={() =>
-                              actions.openQrViewer(part().content)
-                            }
-                          >
-                            <MaterialIcon name="qr_code" />
-                            <Text>Show QR code</Text>
-                          </MenuItem>
-                        </ContextMenu>
-                      )
-                    }
-                  </Each>
-                </Text>
-              </Scroll>
+              <FabButton
+                icon="edit"
+                tooltip="Edit note"
+                onPress={startEditing}
+              />
             }
           >
-            <View
-              class="rounded-lg border border-dashed border-slate-400/70 bg-white/35"
-              style={{
-                flex: 1,
-                minWidth: 0,
-                minHeight: 0,
-                paddingHorizontal: 16,
-                paddingTop: 16,
-                paddingBottom: 12,
-              }}
-            >
-              <Editor
-                value={draft()}
-                onChange={(event) => draft.set(event.value)}
-                lineNumbers={false}
-                softWrap
-                autoFocus
-                activeLine={false}
-                style={{ flex: 1, minWidth: 0, minHeight: 0 }}
-              />
-            </View>
+            <FabButton icon="save" tooltip="Save note" onPress={saveNote} />
           </If>
-        </View>
-
-        {/* the action buttons */}
-        <View class="mt-3 flex flex-row justify-end gap-1">
-          <View class="flex w-[50px] flex-col items-center gap-2">
-            <FabButton
-              icon="zoom_out_map"
-              tooltip="Expand"
-              onPress={openExpandedView}
-              accessibilityLabel="Expand note"
-            />
-            <If
-              when={editable()}
-              else={
-                <FabButton
-                  icon="edit"
-                  tooltip="Edit note"
-                  onPress={startEditing}
-                />
-              }
-            >
-              <FabButton icon="save" tooltip="Save note" onPress={saveNote} />
-            </If>
-          </View>
-          <View class="flex w-[50px] flex-col gap-2">
-            <FabButton
-              icon="content_copy"
-              tooltip="Copy"
+        </>
+      }
+      trailing={
+        <>
+          <FabButton
+            icon="content_copy"
+            tooltip="Copy"
+            disabled={editable()}
+            onPress={() => actions.copyNote(note().id)}
+          />
+          <Menu
+            popupClass={POPUP_CLASS}
+            popupStartingClass="opacity-0"
+            trigger={
+              <FabButton
+                icon="more_vert"
+                tooltip="More actions"
+                accessibilityLabel="More note actions"
+              />
+            }
+          >
+            <MenuItem
+              class={MENU_ITEM_CLASS}
               disabled={editable()}
-              onPress={() => actions.copyNote(note().id)}
-            />
-            <Menu
-              popupClass={POPUP_CLASS}
-              popupStartingClass="opacity-0"
-              trigger={
-                <FabButton
-                  icon="more_vert"
-                  tooltip="More actions"
-                  accessibilityLabel="More note actions"
-                />
-              }
+              onSelect={openTagDialog}
             >
-              <MenuItem
-                class={MENU_ITEM_CLASS}
-                disabled={editable()}
-                onSelect={openTagDialog}
-              >
-                <MaterialIcon name="label" />
-                <Text>Tags</Text>
-              </MenuItem>
-              <MenuItem
-                class={MENU_ITEM_CLASS}
-                onSelect={() => actions.deleteNote(note().id)}
-              >
-                <MaterialIcon name="delete" />
-                <Text>Delete</Text>
-              </MenuItem>
-            </Menu>
-          </View>
+              <MaterialIcon name="label" />
+              <Text>Tags</Text>
+            </MenuItem>
+            <MenuItem
+              class={MENU_ITEM_CLASS}
+              onSelect={() => actions.deleteNote(note().id)}
+            >
+              <MaterialIcon name="delete" />
+              <Text>Delete</Text>
+            </MenuItem>
+          </Menu>
+        </>
+      }
+    >
+      {/* the content: the editor while editing, the parts otherwise */}
+      <If
+        when={editable()}
+        else={
+          <Scroll style={{ flex: 1, minWidth: 0, minHeight: 0 }}>
+            <Text class="font-mono" style={{ width: "100%" }}>
+              <UrlParts parts={parts} />
+            </Text>
+          </Scroll>
+        }
+      >
+        <View
+          class="rounded-lg border border-dashed border-slate-400/70 bg-white/35"
+          style={{
+            flex: 1,
+            minWidth: 0,
+            minHeight: 0,
+            paddingHorizontal: 16,
+            paddingTop: 16,
+            paddingBottom: 12,
+          }}
+        >
+          <Editor
+            value={draft()}
+            onChange={(event) => draft.set(event.value)}
+            lineNumbers={false}
+            softWrap
+            autoFocus
+            activeLine={false}
+            style={{ flex: 1, minWidth: 0, minHeight: 0 }}
+          />
         </View>
-      </View>
-    </View>
+      </If>
+    </RowCard>
   );
 }

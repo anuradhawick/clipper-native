@@ -6,9 +6,8 @@ import { currentWindow } from "nsh/desktop";
 import { Text, View, Scroll } from "nsh";
 import { Input } from "nsh/base";
 import { app, actions, TAG_COLORS, type TagEntry } from "../../../state";
-import { TAG_SWATCH_RGB } from "../../../components/tag-swatches";
 import { FabButton } from "../../../components/fab";
-import { Hint } from "../../../components/hint";
+import { ColorSwatchPicker } from "../../../components/color-swatch-picker";
 import { TagItem } from "./row";
 import { CARD_BASE } from "../../../components/classes";
 
@@ -112,29 +111,10 @@ export function TagsPage() {
                 gap: 8,
               }}
             >
-              <Each of={TAG_COLORS}>
-                {(color) => (
-                  <View
-                    tooltip={<Hint text={color().label} />}
-                    onPress={() => newKind.set(color().value)}
-                    style={{
-                      width: 32,
-                      height: 32,
-                      borderRadius: 999,
-                      cursor: "pointer",
-                      borderWidth: 1,
-                      borderStyle: "solid",
-                      borderColor: "rgb(51 65 85 / 0.3)",
-                      boxShadow:
-                        newKind() === color().value
-                          ? "0 0 0 2px rgb(15 23 42), 0 1px 2px 0 rgb(0 0 0 / 0.05)"
-                          : "0 1px 2px 0 rgb(0 0 0 / 0.05)",
-                      backgroundColor: TAG_SWATCH_RGB[color().value],
-                    }}
-                    accessibilityLabel={color().label}
-                  />
-                )}
-              </Each>
+              <ColorSwatchPicker
+                selected={(value) => newKind() === value}
+                onPick={(value) => newKind.set(value)}
+              />
             </View>
 
             <View style={{ flex: 1, minWidth: 0 }} />

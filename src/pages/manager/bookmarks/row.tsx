@@ -17,12 +17,9 @@ import {
 import { TagSwatches } from "../../../components/tag-swatches";
 import { FabButton } from "../../../components/fab";
 import { MaterialIcon } from "../../../components/material-icon";
+import { RowCard } from "../../../components/row-card";
 import { formatDate } from "../../../utils/format";
-import {
-  POPUP_CLASS,
-  MENU_ITEM_CLASS,
-  CARD_BASE,
-} from "../../../components/classes";
+import { POPUP_CLASS, MENU_ITEM_CLASS } from "../../../components/classes";
 
 const ITEM_HEIGHT = 140; // the virtualized row height
 
@@ -60,9 +57,6 @@ export function BookmarkItem(props: BookmarkItemProps) {
   const win = currentWindow();
   const entry = props.entry;
 
-  // The URL's right-click menu is a ContextMenu over the URL span at its
-  // site, so its surface wears the palette's accent tokens like every popup.
-
   const openExpandedView = (): void => {
     app.manager.expandedBookmark = entry();
   };
@@ -75,145 +69,131 @@ export function BookmarkItem(props: BookmarkItemProps) {
   };
 
   return (
-    <View style={{ height: ITEM_HEIGHT, paddingBottom: 4, minWidth: 0 }}>
-      <View
-        class={`${CARD_BASE} relative m-1 mt-0 flex h-full min-w-0 overflow-hidden`}
-      >
-        {/* the footer: the timestamp + the tag swatches, over the card's bottom */}
-        <View
-          class="text-xs text-slate-700 dark:text-slate-300"
-          style={{
-            position: "absolute",
-            bottom: 0,
-            left: 0,
-            right: 108, // clear of the action buttons
-            flexDirection: "row",
-            alignItems: "center",
-            gap: 8,
-            overflow: "hidden",
-            paddingHorizontal: 12,
-          }}
-        >
+    <RowCard
+      height={ITEM_HEIGHT}
+      footer={
+        <>
           <Text style={{ flexShrink: 0 }}>
             Added: {formatDate(entry().timestamp)}
           </Text>
           <TagSwatches itemKind="bookmark" itemId={() => entry().id} />
-        </View>
-
-        {/* the content: the URL link, then the favicon + the text */}
-        <View class="mb-4 flex-1 min-h-0 overflow-hidden rounded-lg p-2">
-          <Scroll style={{ flex: 1, minWidth: 0, minHeight: 0 }}>
-            <View style={{ flexDirection: "column" }}>
-              <ContextMenu
-                popupClass={POPUP_CLASS}
-                trigger={
-                  <Text
-                    class="font-mono cursor-pointer italic underline"
-                    onPress={() => void openUrl(entry().url)}
-                  >
-                    {entry().url}
-                  </Text>
-                }
-              >
-                <MenuItem
-                  class={MENU_ITEM_CLASS}
-                  onSelect={() => void openUrl(entry().url)}
-                >
-                  <MaterialIcon name="open_in_new" />
-                  <Text>Open in browser</Text>
-                </MenuItem>
-                <MenuItem
-                  class={MENU_ITEM_CLASS}
-                  onSelect={() => actions.openQrViewer(entry().url)}
-                >
-                  <MaterialIcon name="qr_code" />
-                  <Text>Show QR code</Text>
-                </MenuItem>
-              </ContextMenu>
-              <If when={(entry().image?.length ?? 0) > 0}>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "flex-start",
-                    gap: 8,
-                    marginTop: 4,
-                    marginBottom: 4,
-                  }}
-                >
-                  <Image
-                    src={bookmarkImageSrc(entry().image)}
-                    style={{
-                      maxWidth: 180,
-                      height: "auto",
-                      objectFit: "contain",
-                    }}
-                    accessibilityLabel="Image"
-                  />
-                  <Text
-                    class="text-sm text-slate-800"
-                    style={{
-                      flexShrink: 1,
-                      minWidth: 0,
-                    }}
-                  >
-                    {entry().text}
-                  </Text>
-                </View>
-              </If>
-            </View>
-          </Scroll>
-        </View>
-
-        {/* the action buttons */}
-        <View class="mt-3 flex flex-row justify-end gap-1">
-          <View class="flex w-[50px] flex-col items-center gap-2">
-            <FabButton
-              icon="refresh"
-              tooltip="Refresh metadata"
-              onPress={() => void actions.updateBookmark(entry().id)}
-              accessibilityLabel="Refresh bookmark metadata"
-            />
-            <FabButton
-              icon="qr_code_2"
-              tooltip="Show QR code"
-              onPress={() => actions.openQrViewer(entry().url)}
-              accessibilityLabel="Show bookmark QR code"
-            />
-          </View>
-          <View class="flex w-[50px] flex-col gap-2">
-            <FabButton
-              icon="zoom_out_map"
-              tooltip="Expand"
-              onPress={openExpandedView}
-              accessibilityLabel="Expand bookmark preview"
-            />
-            <Menu
-              popupClass={POPUP_CLASS}
-              popupStartingClass="opacity-0"
-              trigger={
-                <FabButton
-                  icon="more_vert"
-                  tooltip="More actions"
-                  accessibilityLabel="More bookmark actions"
-                />
-              }
+        </>
+      }
+      leading={
+        <>
+          <FabButton
+            icon="refresh"
+            tooltip="Refresh metadata"
+            onPress={() => void actions.updateBookmark(entry().id)}
+            accessibilityLabel="Refresh bookmark metadata"
+          />
+          <FabButton
+            icon="qr_code_2"
+            tooltip="Show QR code"
+            onPress={() => actions.openQrViewer(entry().url)}
+            accessibilityLabel="Show bookmark QR code"
+          />
+        </>
+      }
+      trailing={
+        <>
+          <FabButton
+            icon="zoom_out_map"
+            tooltip="Expand"
+            onPress={openExpandedView}
+            accessibilityLabel="Expand bookmark preview"
+          />
+          <Menu
+            popupClass={POPUP_CLASS}
+            popupStartingClass="opacity-0"
+            trigger={
+              <FabButton
+                icon="more_vert"
+                tooltip="More actions"
+                accessibilityLabel="More bookmark actions"
+              />
+            }
+          >
+            <MenuItem class={MENU_ITEM_CLASS} onSelect={openTagDialog}>
+              <MaterialIcon name="label" />
+              <Text>Tags</Text>
+            </MenuItem>
+            {/* Delete went straight through (no confirmation) */}
+            <MenuItem
+              class={MENU_ITEM_CLASS}
+              onSelect={() => actions.deleteBookmark(entry().id)}
             >
-              <MenuItem class={MENU_ITEM_CLASS} onSelect={openTagDialog}>
-                <MaterialIcon name="label" />
-                <Text>Tags</Text>
-              </MenuItem>
-              {/* Delete went straight through (no confirmation) */}
-              <MenuItem
-                class={MENU_ITEM_CLASS}
-                onSelect={() => actions.deleteBookmark(entry().id)}
+              <MaterialIcon name="delete" />
+              <Text>Delete</Text>
+            </MenuItem>
+          </Menu>
+        </>
+      }
+    >
+      {/* the content: the URL link, then the favicon + the text */}
+      <Scroll style={{ flex: 1, minWidth: 0, minHeight: 0 }}>
+        <View style={{ flexDirection: "column" }}>
+          {/* The URL's right-click menu is a ContextMenu over the URL span
+              at its site, so its surface wears the palette's accent tokens
+              like every popup. */}
+          <ContextMenu
+            popupClass={POPUP_CLASS}
+            trigger={
+              <Text
+                class="font-mono cursor-pointer italic underline"
+                onPress={() => void openUrl(entry().url)}
               >
-                <MaterialIcon name="delete" />
-                <Text>Delete</Text>
-              </MenuItem>
-            </Menu>
-          </View>
+                {entry().url}
+              </Text>
+            }
+          >
+            <MenuItem
+              class={MENU_ITEM_CLASS}
+              onSelect={() => void openUrl(entry().url)}
+            >
+              <MaterialIcon name="open_in_new" />
+              <Text>Open in browser</Text>
+            </MenuItem>
+            <MenuItem
+              class={MENU_ITEM_CLASS}
+              onSelect={() => actions.openQrViewer(entry().url)}
+            >
+              <MaterialIcon name="qr_code" />
+              <Text>Show QR code</Text>
+            </MenuItem>
+          </ContextMenu>
+          <If when={(entry().image?.length ?? 0) > 0}>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "flex-start",
+                gap: 8,
+                marginTop: 4,
+                marginBottom: 4,
+              }}
+            >
+              <Image
+                src={bookmarkImageSrc(entry().image)}
+                style={{
+                  maxWidth: 180,
+                  height: "auto",
+                  objectFit: "contain",
+                }}
+                accessibilityLabel="Image"
+              />
+              <Text
+                class="text-sm text-slate-800"
+                style={{
+                  flexShrink: 1,
+                  minWidth: 0,
+                }}
+              >
+                {entry().text}
+              </Text>
+            </View>
+          </If>
         </View>
-      </View>
-    </View>
+      </Scroll>
+    </RowCard>
   );
 }

@@ -4,11 +4,11 @@
 // the rows' neutral one — so a look changes once.
 
 /** The interactive surface's hover/focus/active recipe (the row hover). */
-const HOVER =
+export const HOVER_CLASS =
   "hover:bg-black/5 focus:bg-black/5 active:bg-black/10 dark:hover:bg-white/10 dark:focus:bg-white/10 dark:active:bg-white/15";
 
 /** A menu item's look: the row hover recipe. */
-export const MENU_ITEM_CLASS = `flex flex-row items-center gap-2 rounded-md px-3 py-2 cursor-pointer ${HOVER}`;
+export const MENU_ITEM_CLASS = `flex flex-row items-center gap-2 rounded-md px-3 py-2 cursor-pointer ${HOVER_CLASS}`;
 
 /** A menu item's accent-token variant (the nav bar's): the palette's
  * readable-on-accent ink — the yellow palette keeps dark text in both
@@ -27,7 +27,7 @@ export const POPUP_CLASS =
 export const POPUP_CLASS_ACCENT = "min-w-44 rounded-lg bg-accent p-1 shadow-lg";
 
 /** The tag chip's look: the row hover recipe, rounder and tighter. */
-export const CHIP_CLASS = `cursor-pointer rounded-full border border-solid px-3 py-1 ${HOVER}`;
+export const CHIP_CLASS = `cursor-pointer rounded-full border border-solid px-3 py-1 ${HOVER_CLASS}`;
 
 /** The card base every card composes from. */
 export const CARD_BASE =

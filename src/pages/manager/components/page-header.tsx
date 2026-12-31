@@ -4,13 +4,10 @@
 //
 // The header is a three-column grid (the widget nav bar's pattern): actions
 // left, the title or the 600px search field centered, actions right.
-import { effect } from "nsh";
-import type { JSX, InputRef } from "nsh";
+import type { JSX } from "nsh";
 import { Text, View } from "nsh";
-import { Input } from "nsh/base";
 import { FabButton } from "../../../components/fab";
-import { Hint } from "../../../components/hint";
-import { MaterialIcon } from "../../../components/material-icon";
+import { SearchField } from "../../../components/search-field";
 import { CARD_BASE } from "../../../components/classes";
 
 export interface PageHeaderProps {
@@ -32,15 +29,6 @@ export interface PageHeaderProps {
 }
 
 export function PageHeader(props: PageHeaderProps) {
-  let searchInput: InputRef | undefined;
-
-  // The search field is focused when it opens.
-  effect(() => {
-    if (props.showSearch()) {
-      searchInput?.focus();
-    }
-  });
-
   return (
     <View
       class={`${CARD_BASE} m-1 grid grid-cols-[auto_1fr_auto] items-center gap-2 p-1`}
@@ -61,37 +49,12 @@ export function PageHeader(props: PageHeaderProps) {
             </Text>
           }
         >
-          <View
-            class="mx-auto w-[600px] rounded-lg border border-solid bg-white/35 dark:bg-neutral-700/35"
-            style={{
-              height: 40,
-              flexDirection: "row",
-              alignItems: "center",
-              paddingLeft: 8,
-              paddingRight: 4,
-            }}
-          >
-            <Input
-              value={props.searchQuery()}
-              onChange={(event) => props.onSearchQuery(event.value)}
-              placeholder={props.placeholder}
-              ref={(node: InputRef) => {
-                searchInput = node;
-              }}
-              style={{
-                flex: 1,
-                backgroundColor: "transparent",
-                borderWidth: 0,
-              }}
-            />
-            <View
-              class="cursor-pointer rounded-md p-1 hover:bg-black/5 focus:bg-black/5 active:bg-black/10 dark:hover:bg-white/10 dark:focus:bg-white/10 dark:active:bg-white/15"
-              tooltip={<Hint text="Clear search" />}
-              onPress={() => props.onSearchQuery("")}
-            >
-              <MaterialIcon name="close" />
-            </View>
-          </View>
+          <SearchField
+            value={props.searchQuery()}
+            onValue={props.onSearchQuery}
+            placeholder={props.placeholder}
+            width={600}
+          />
         </If>
       </View>
 

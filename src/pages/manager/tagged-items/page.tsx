@@ -19,9 +19,8 @@ import {
 import { asPlainText } from "../../../utils/text";
 import { ClipboardItem } from "../../../components/clipboard-item";
 import { NoteItem as NoteItemRow } from "../../../components/note-item";
-import { TAG_SWATCH_RGB } from "../../../components/tag-swatches";
+import { ColorSwatchPicker } from "../../../components/color-swatch-picker";
 import { FabButton } from "../../../components/fab";
-import { Hint } from "../../../components/hint";
 import { PageHeader } from "../components/page-header";
 import { BookmarkItem } from "../bookmarks/row";
 
@@ -204,31 +203,10 @@ export function TaggedItemsPage() {
               gap: 8,
             }}
           >
-            <Each of={TAG_COLORS}>
-              {(color) => (
-                <View
-                  tooltip={<Hint text={color().label} />}
-                  onPress={() => toggleColor(color().value)}
-                  style={{
-                    width: 32,
-                    height: 32,
-                    borderRadius: 999,
-                    cursor: "pointer",
-                    borderWidth: 1,
-                    borderStyle: "solid",
-                    borderColor: "rgb(51 65 85 / 0.3)",
-                    boxShadow: "0 1px 2px 0 rgb(0 0 0 / 0.05)",
-                    backgroundColor:
-                      TAG_SWATCH_RGB[color().value] ?? TAG_SWATCH_RGB.slate,
-                    outlineWidth: isColorSelected(color().value) ? 2 : 0,
-                    outlineStyle: "solid",
-                    outlineColor: "rgb(15 23 42)",
-                    outlineOffset: 2,
-                  }}
-                  accessibilityLabel={color().label}
-                />
-              )}
-            </Each>
+            <ColorSwatchPicker
+              selected={isColorSelected}
+              onPick={toggleColor}
+            />
           </View>
 
           <View style={{ flex: 1, minWidth: 0 }} />

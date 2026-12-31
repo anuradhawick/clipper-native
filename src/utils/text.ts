@@ -1,43 +1,26 @@
-// The text/URL splitting: the `/g` regex's stateful `test()` decides
-// which split parts are URLs.
+// The text/URL splitting: the URL regex decides which split parts are URLs.
 
-export const processBytes = (
-  bytes: Array<number>,
-): { content: string; type: string }[] => {
-  let text = new TextDecoder().decode(Uint8Array.from(bytes));
-  const urlRegex = /(https?:\/\/[^\s]+)/g;
-  const parts = text.split(urlRegex);
+export interface TextPart {
+  content: string;
+  type: "text" | "url";
+}
 
-  const transformedParts = parts.map((part) => {
-    if (urlRegex.test(part)) {
-      return {
-        content: part,
-        type: "url",
-      };
-    }
-    return { content: part, type: "text" };
-  });
-  return transformedParts;
-};
+// A non-global pattern: `test()` on it is stateless, so the order of the
+// parts cannot shift a match (a `/g` regex's `test()` carries `lastIndex`
+// between calls).
+const URL_PATTERN = /(https?:\/\/[^\s]+)/;
 
-export const asPlainText = (bytes: Array<number>): string => {
-  return new TextDecoder().decode(Uint8Array.from(bytes));
-};
+const isUrl = (part: string): boolean => URL_PATTERN.test(part);
 
-export const processText = (
-  text: string,
-): { content: string; type: string }[] => {
-  const urlRegex = /(https?:\/\/[^\s]+)/g;
-  const parts = text.split(urlRegex);
+/** The text's parts: the plain text and the URLs, in order. */
+export const processText = (text: string): TextPart[] =>
+  text.split(URL_PATTERN).map((part) => ({
+    content: part,
+    type: isUrl(part) ? "url" : "text",
+  }));
 
-  const transformedParts = parts.map((part) => {
-    if (urlRegex.test(part)) {
-      return {
-        content: part,
-        type: "url",
-      };
-    }
-    return { content: part, type: "text" };
-  });
-  return transformedParts;
-};
+export const processBytes = (bytes: Array<number>): TextPart[] =>
+  processText(new TextDecoder().decode(Uint8Array.from(bytes)));
+
+export const asPlainText = (bytes: Array<number>): string =>
+  new TextDecoder().decode(Uint8Array.from(bytes));

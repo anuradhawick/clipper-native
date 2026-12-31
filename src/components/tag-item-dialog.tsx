@@ -10,8 +10,8 @@ import { FabButton } from "./fab";
 import { TextButton } from "./text-button";
 import { CenteredOverlay } from "./centered-overlay";
 import { TAG_SWATCH_RGB } from "./tag-swatches";
-import { Hint } from "./hint";
 import { CHIP_CLASS } from "./classes";
+import { ColorSwatchPicker } from "./color-swatch-picker";
 
 export function TagItemDialog() {
   const win = currentWindow();
@@ -137,28 +137,10 @@ export function TagItemDialog() {
               justifyContent: "space-between",
             }}
           >
-            <Each of={TAG_COLORS}>
-              {(color) => (
-                <View
-                  tooltip={<Hint text={color().label} />}
-                  onPress={() => newKind.set(color().value)}
-                  style={{
-                    width: 32,
-                    height: 32,
-                    borderRadius: 999,
-                    cursor: "pointer",
-                    borderWidth: 1,
-                    borderStyle: "solid",
-                    borderColor: "rgb(51 65 85 / 0.3)",
-                    backgroundColor: TAG_SWATCH_RGB[color().value],
-                    boxShadow:
-                      newKind() === color().value
-                        ? "0 0 0 2px rgb(15 23 42), 0 1px 2px 0 rgb(0 0 0 / 0.05)"
-                        : "0 1px 2px 0 rgb(0 0 0 / 0.05)",
-                  }}
-                />
-              )}
-            </Each>
+            <ColorSwatchPicker
+              selected={(value) => newKind() === value}
+              onPick={(value) => newKind.set(value)}
+            />
           </View>
 
           {/* the item's tags, or the empty state */}
