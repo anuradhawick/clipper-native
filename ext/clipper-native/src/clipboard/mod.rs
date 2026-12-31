@@ -78,11 +78,11 @@ impl Clipboard {
     /// Pauses the watcher; the UI keeps its controls in sync from the
     /// `clipboard_status_changed` event.
     pub fn pause_watcher() -> Result<(), AppError> {
-        guard((|| {
+        guard({
             watcher::pause();
             events::emit_clipboard_status_changed(false);
             Ok(())
-        })())
+        })
     }
 
     /// Resumes the watcher, re-seeding its change detection from the current
