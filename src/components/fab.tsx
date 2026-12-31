@@ -4,11 +4,11 @@
 // `primary` token class, which the engine re-styles live from the cssVars
 // layer (setTheme) — no dependence on when a component body re-runs; the
 // hover/active opacity is the state feedback a plain view lacked.
-import { Text, View } from "nsh";
 import { Button } from "nsh/base";
 import type { JSX, ViewStyle } from "nsh";
 import { MaterialIcon } from "./material-icon";
 import { Hint } from "./hint";
+import { Badge } from "./badge";
 
 export interface FabButtonProps {
   /** The Material icon's name (the ligature); when set, it is the button's content. */
@@ -58,26 +58,7 @@ export function FabButton(props: FabButtonProps) {
       ) : (
         props.children
       )}
-      {props.badge !== undefined ? (
-        <View
-          style={{
-            position: "absolute",
-            top: -4,
-            right: -4,
-            minWidth: 16,
-            height: 16,
-            borderRadius: 8,
-            paddingHorizontal: 4,
-            backgroundColor: "#ef4444",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <Text style={{ fontSize: 10, color: "#ffffff", fontWeight: "700" }}>
-            {props.badge}
-          </Text>
-        </View>
-      ) : null}
+      {props.badge !== undefined ? <Badge text={props.badge} /> : null}
     </Button>
   );
 }

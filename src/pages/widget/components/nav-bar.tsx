@@ -13,16 +13,10 @@ import { FabButton } from "../../../components/fab";
 import { Hint } from "../../../components/hint";
 import { MaterialIcon } from "../../../components/material-icon";
 import { titleCase } from "../../../utils/format";
-
-// The menu popup's look: the palette's accent tokens, so the popup follows
-// the theme's colour and lighting like every other themed surface.
-export const POPUP_CLASS = "min-w-44 rounded-lg bg-accent p-1 shadow-lg";
-// A menu item's look. The text wears the accent-foreground token (the
-// palette's readable-on-accent ink), not the `foreground` token: the yellow
-// palette keeps dark text in both lightings, which would land dark-on-dark
-// on the accent surface in yellow-dark.
-export const ITEM_CLASS =
-  "flex flex-row items-center gap-2 rounded-md px-3 py-2 cursor-pointer text-accent-foreground hover:bg-black/5 focus:bg-black/5 active:bg-black/10 dark:hover:bg-white/10 dark:focus:bg-white/10 dark:active:bg-white/15";
+import {
+  POPUP_CLASS_ACCENT,
+  MENU_ITEM_CLASS_ACCENT,
+} from "../../../components/classes";
 
 export function NavBar() {
   const win = currentWindow();
@@ -85,7 +79,7 @@ export function NavBar() {
       {/* the page buttons */}
       <View class="flex flex-row items-center gap-1">
         <ContextMenu
-          popupClass={POPUP_CLASS}
+          popupClass={POPUP_CLASS_ACCENT}
           trigger={
             <FabButton
               icon="attach_file"
@@ -96,21 +90,27 @@ export function NavBar() {
           }
         >
           <If when={app.shared.running}>
-            <MenuItem class={ITEM_CLASS} onSelect={() => actions.pause()}>
+            <MenuItem
+              class={MENU_ITEM_CLASS_ACCENT}
+              onSelect={() => actions.pause()}
+            >
               <MaterialIcon name="pause" />
               <Text>Pause watcher</Text>
             </MenuItem>
-            <MenuItem class={ITEM_CLASS} onSelect={clearClipboard}>
+            <MenuItem class={MENU_ITEM_CLASS_ACCENT} onSelect={clearClipboard}>
               <MaterialIcon name="delete_sweep" />
               <Text>Clear clipboard history</Text>
             </MenuItem>
           </If>
           <If when={!app.shared.running}>
-            <MenuItem class={ITEM_CLASS} onSelect={() => actions.resume()}>
+            <MenuItem
+              class={MENU_ITEM_CLASS_ACCENT}
+              onSelect={() => actions.resume()}
+            >
               <MaterialIcon name="play_arrow" />
               <Text>Resume watcher</Text>
             </MenuItem>
-            <MenuItem class={ITEM_CLASS} onSelect={clearClipboard}>
+            <MenuItem class={MENU_ITEM_CLASS_ACCENT} onSelect={clearClipboard}>
               <MaterialIcon name="delete_sweep" />
               <Text>Clear clipboard history</Text>
             </MenuItem>
@@ -118,7 +118,7 @@ export function NavBar() {
         </ContextMenu>
 
         <ContextMenu
-          popupClass={POPUP_CLASS}
+          popupClass={POPUP_CLASS_ACCENT}
           trigger={
             <FabButton
               icon="notes"
@@ -128,7 +128,7 @@ export function NavBar() {
           }
         >
           <MenuItem
-            class={ITEM_CLASS}
+            class={MENU_ITEM_CLASS_ACCENT}
             onSelect={() => {
               app.widget.newNoteEntry = "";
               app.widget.page = "notes-new";
@@ -137,14 +137,14 @@ export function NavBar() {
             <MaterialIcon name="edit_note" />
             <Text>New note</Text>
           </MenuItem>
-          <MenuItem class={ITEM_CLASS} onSelect={deleteAllNotes}>
+          <MenuItem class={MENU_ITEM_CLASS_ACCENT} onSelect={deleteAllNotes}>
             <MaterialIcon name="delete_sweep" />
             <Text>Delete all notes</Text>
           </MenuItem>
         </ContextMenu>
 
         <ContextMenu
-          popupClass={POPUP_CLASS}
+          popupClass={POPUP_CLASS_ACCENT}
           trigger={
             <FabButton
               icon="folder_copy"
@@ -153,7 +153,7 @@ export function NavBar() {
             />
           }
         >
-          <MenuItem class={ITEM_CLASS} onSelect={deleteAllFiles}>
+          <MenuItem class={MENU_ITEM_CLASS_ACCENT} onSelect={deleteAllFiles}>
             <MaterialIcon name="clear_all" />
             <Text>Delete all files</Text>
           </MenuItem>

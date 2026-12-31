@@ -30,13 +30,16 @@ import { FabButton } from "../../../components/fab";
 import { TextButton } from "../../../components/text-button";
 import { MaterialIcon } from "../../../components/material-icon";
 import { Hint } from "../../../components/hint";
-import { POPUP_CLASS, ITEM_CLASS } from "../components/nav-bar";
+import {
+  POPUP_CLASS_ACCENT,
+  MENU_ITEM_CLASS_ACCENT,
+  CARD_BASE,
+} from "../../../components/classes";
 
 const HISTORY_SIZES = [100, 1000, 5000];
 
 // The settings sections are the app's .wrapper cards.
-const CARD_CLASS =
-  "rounded-lg border border-solid m-1 mt-0 flex bg-slate-50/30 shadow-lg relative p-2";
+const CARD_CLASS = `${CARD_BASE} m-1 mt-0 flex relative p-2`;
 
 // The recorder's host node and the recording bookkeeping. The engine keeps
 // the focus on the field when a non-focusable view is pressed, so a press
@@ -459,8 +462,8 @@ export function SettingsPage() {
                 }
               }}
               accessibilityLabel="Number of clipboard events"
-              popupClass={POPUP_CLASS}
-              itemClass={ITEM_CLASS}
+              popupClass={POPUP_CLASS_ACCENT}
+              itemClass={MENU_ITEM_CLASS_ACCENT}
               trigger={
                 <View class="h-10 w-[220px] flex-row items-center justify-between rounded-lg border border-solid px-2 cursor-pointer">
                   <Text>
@@ -484,8 +487,8 @@ export function SettingsPage() {
                 }
               }}
               accessibilityLabel="Number of bookmark events"
-              popupClass={POPUP_CLASS}
-              itemClass={ITEM_CLASS}
+              popupClass={POPUP_CLASS_ACCENT}
+              itemClass={MENU_ITEM_CLASS_ACCENT}
               trigger={
                 <View class="h-10 w-[220px] flex-row items-center justify-between rounded-lg border border-solid px-2 cursor-pointer">
                   <Text>{String(app.shared.settings.bookmarkHistorySize)}</Text>

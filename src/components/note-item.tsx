@@ -13,16 +13,9 @@ import { FabButton } from "./fab";
 import { MaterialIcon } from "./material-icon";
 import { processText } from "../utils/text";
 import { formatDate } from "../utils/format";
+import { POPUP_CLASS, MENU_ITEM_CLASS, CARD_BASE } from "./classes";
 
 const ITEM_HEIGHT = 120; // the virtualized row height
-
-// The popup's first frame is hidden and faded in: the anchored popup
-// surface is committed before its anchor rect lands (a frame of
-// misplacement), so the entrance motion masks the flick.
-const POPUP_CLASS =
-  "min-w-44 rounded-lg bg-white p-1 shadow-lg dark:bg-neutral-800 transition-opacity duration-150";
-const ITEM_CLASS =
-  "flex flex-row items-center gap-2 rounded-md px-3 py-2 cursor-pointer hover:bg-black/5 focus:bg-black/5 active:bg-black/10 dark:hover:bg-white/10 dark:focus:bg-white/10 dark:active:bg-white/15";
 
 export interface NoteItemProps {
   /** The note, as a thunk (the List row's item). */
@@ -80,7 +73,9 @@ export function NoteItem(props: NoteItemProps) {
 
   return (
     <View style={{ height: ITEM_HEIGHT, paddingBottom: 4, minWidth: 0 }}>
-      <View class="relative m-1 mt-0 flex h-full min-w-0 overflow-hidden rounded-lg border border-solid bg-slate-50/30 shadow-lg">
+      <View
+        class={`${CARD_BASE} relative m-1 mt-0 flex h-full min-w-0 overflow-hidden`}
+      >
         {/* the footer: the times + the tag swatches */}
         <View
           class="text-xs text-slate-700 dark:text-slate-300"
@@ -131,14 +126,14 @@ export function NoteItem(props: NoteItemProps) {
                           }
                         >
                           <MenuItem
-                            class={ITEM_CLASS}
+                            class={MENU_ITEM_CLASS}
                             onSelect={() => void openUrl(part().content)}
                           >
                             <MaterialIcon name="open_in_new" />
                             <Text>Open in browser</Text>
                           </MenuItem>
                           <MenuItem
-                            class={ITEM_CLASS}
+                            class={MENU_ITEM_CLASS}
                             onSelect={() =>
                               actions.openQrViewer(part().content)
                             }
@@ -219,7 +214,7 @@ export function NoteItem(props: NoteItemProps) {
               }
             >
               <MenuItem
-                class={ITEM_CLASS}
+                class={MENU_ITEM_CLASS}
                 disabled={editable()}
                 onSelect={openTagDialog}
               >
@@ -227,7 +222,7 @@ export function NoteItem(props: NoteItemProps) {
                 <Text>Tags</Text>
               </MenuItem>
               <MenuItem
-                class={ITEM_CLASS}
+                class={MENU_ITEM_CLASS}
                 onSelect={() => actions.deleteNote(note().id)}
               >
                 <MaterialIcon name="delete" />

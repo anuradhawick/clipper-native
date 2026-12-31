@@ -11,6 +11,7 @@ import { Input } from "nsh/base";
 import { FabButton } from "../../../components/fab";
 import { Hint } from "../../../components/hint";
 import { MaterialIcon } from "../../../components/material-icon";
+import { CARD_BASE } from "../../../components/classes";
 
 export interface PageHeaderProps {
   /** The centered title while the search is hidden. */
@@ -41,7 +42,9 @@ export function PageHeader(props: PageHeaderProps) {
   });
 
   return (
-    <View class="m-1 grid grid-cols-[auto_1fr_auto] items-center gap-2 rounded-lg border border-solid bg-slate-50/30 p-1 shadow-lg">
+    <View
+      class={`${CARD_BASE} m-1 grid grid-cols-[auto_1fr_auto] items-center gap-2 p-1`}
+    >
       <FabButton
         icon={props.showSearch() ? "search_off" : "search"}
         tooltip="Toggle search bar"

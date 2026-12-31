@@ -7,6 +7,8 @@
 import { Text, View } from "nsh";
 import { app, type ManagerPage } from "../../../state";
 import { MaterialIcon } from "../../../components/material-icon";
+import { Badge } from "../../../components/badge";
+import { CARD_BASE } from "../../../components/classes";
 
 interface NavEntry {
   icon: string;
@@ -36,7 +38,7 @@ export function NavPane() {
     <View style={{ width: "20%", padding: 4, boxSizing: "border-box" }}>
       {/* the nav card */}
       <View
-        class="rounded-lg border border-solid bg-slate-50/30 shadow-lg relative"
+        class={`${CARD_BASE} relative`}
         style={{
           flexDirection: "column",
           height: "100%",
@@ -53,32 +55,7 @@ export function NavPane() {
               >
                 <View style={{ position: "relative" }}>
                   <MaterialIcon name={entry().icon} style={{ fontSize: 20 }} />
-                  {badge !== undefined ? (
-                    <View
-                      style={{
-                        position: "absolute",
-                        top: -4,
-                        right: -4,
-                        minWidth: 16,
-                        height: 16,
-                        borderRadius: 8,
-                        paddingHorizontal: 4,
-                        backgroundColor: "#ef4444",
-                        alignItems: "center",
-                        justifyContent: "center",
-                      }}
-                    >
-                      <Text
-                        style={{
-                          fontSize: 10,
-                          color: "#ffffff",
-                          fontWeight: "700",
-                        }}
-                      >
-                        {badge}
-                      </Text>
-                    </View>
-                  ) : null}
+                  {badge !== undefined ? <Badge text={badge} /> : null}
                 </View>
                 <Text style={{ fontSize: 16 }}>{entry().label}</Text>
               </View>

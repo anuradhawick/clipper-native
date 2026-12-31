@@ -10,6 +10,7 @@ import { TAG_SWATCH_RGB } from "../../../components/tag-swatches";
 import { FabButton } from "../../../components/fab";
 import { Hint } from "../../../components/hint";
 import { TagItem } from "./row";
+import { CARD_BASE } from "../../../components/classes";
 
 export function TagsPage() {
   const win = currentWindow();
@@ -46,7 +47,7 @@ export function TagsPage() {
     >
       {/* the title card */}
       <View
-        class="m-1 mt-0 rounded-lg border border-solid bg-slate-50/30 shadow-lg"
+        class={`${CARD_BASE} m-1 mt-0`}
         style={{
           flexDirection: "row",
           alignItems: "center",
@@ -66,10 +67,7 @@ export function TagsPage() {
         }}
       >
         {/* the new-tag form */}
-        <View
-          class="m-1 mt-0 rounded-lg border border-solid bg-slate-50/30 shadow-lg"
-          style={{ padding: 12 }}
-        >
+        <View class={`${CARD_BASE} m-1 mt-0`} style={{ padding: 12 }}>
           <View
             style={{
               flexDirection: "row",

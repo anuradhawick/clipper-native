@@ -10,6 +10,7 @@ import { linkedSignal, Text, View } from "nsh";
 import { Editor } from "nsh/base";
 import { app, actions } from "../state";
 import { FabButton } from "./fab";
+import { CARD_BASE } from "./classes";
 
 export interface NewNoteProps {
   /** Whether this window is showing the new-note editor. */
@@ -45,7 +46,7 @@ export function NewNote(props: NewNoteProps) {
 
   return (
     <View
-      class="rounded-lg border border-solid m-1 mt-0 flex bg-slate-50/30 shadow-lg relative p-3 pb-4"
+      class={`${CARD_BASE} m-1 mt-0 flex relative p-3 pb-4`}
       style={{ flexDirection: "column", gap: 12, minHeight: "100%" }}
     >
       <View style={{ flexDirection: "column" }}>

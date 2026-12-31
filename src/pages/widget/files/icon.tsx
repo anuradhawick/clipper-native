@@ -10,11 +10,7 @@ import { openPath, currentWindow } from "nsh/desktop";
 import { app, actions, type FileEntry } from "../../../state";
 import { Hint } from "../../../components/hint";
 import { MaterialIcon } from "../../../components/material-icon";
-
-const POPUP_CLASS =
-  "min-w-44 rounded-lg bg-white p-1 shadow-lg dark:bg-neutral-800";
-const ITEM_CLASS =
-  "flex flex-row items-center gap-2 rounded-md px-3 py-2 cursor-pointer hover:bg-black/5 focus:bg-black/5 active:bg-black/10 dark:hover:bg-white/10 dark:focus:bg-white/10 dark:active:bg-white/15";
+import { POPUP_CLASS, MENU_ITEM_CLASS } from "../../../components/classes";
 
 type FileFormat =
   "Zip" | "Image" | "Video" | "Audio" | "Text" | "Pdf" | "Unknown";
@@ -114,7 +110,7 @@ export function FileIcon(props: FileIconProps) {
       }
     >
       <MenuItem
-        class={ITEM_CLASS}
+        class={MENU_ITEM_CLASS}
         onSelect={() => void openPath(item().clipperPath)}
       >
         <MaterialIcon
@@ -122,11 +118,11 @@ export function FileIcon(props: FileIconProps) {
         />
         <Text>{item().fileType === "File" ? "Open file" : "Open folder"}</Text>
       </MenuItem>
-      <MenuItem class={ITEM_CLASS} onSelect={openContainingFolder}>
+      <MenuItem class={MENU_ITEM_CLASS} onSelect={openContainingFolder}>
         <MaterialIcon name="folder_open" />
         <Text>Open directory</Text>
       </MenuItem>
-      <MenuItem class={ITEM_CLASS} onSelect={deleteFile}>
+      <MenuItem class={MENU_ITEM_CLASS} onSelect={deleteFile}>
         <MaterialIcon name="delete" />
         <Text>Delete</Text>
       </MenuItem>

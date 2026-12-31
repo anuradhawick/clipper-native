@@ -11,10 +11,7 @@ import { TextButton } from "./text-button";
 import { CenteredOverlay } from "./centered-overlay";
 import { TAG_SWATCH_RGB } from "./tag-swatches";
 import { Hint } from "./hint";
-
-// The tag chips wear the app's row hover recipe, rounder and tighter.
-const CHIP_CLASS =
-  "cursor-pointer rounded-full border border-solid px-3 py-1 hover:bg-black/5 focus:bg-black/5 active:bg-black/10 dark:hover:bg-white/10 dark:focus:bg-white/10 dark:active:bg-white/15";
+import { CHIP_CLASS } from "./classes";
 
 export function TagItemDialog() {
   const win = currentWindow();
