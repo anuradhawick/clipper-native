@@ -6,6 +6,14 @@
   "theme": "theme.json",
   "appearance": "light",
   "icon": "assets/icon.png",
+  "capabilities": {
+    "application": true,
+    "windows": true,
+    "openUrl": true,
+    "fs": {
+      "read": ["${dataDir}"]
+    }
+  },
   "dependencies": {
     "clipper-native": {
       "path": "ext/clipper-native"
