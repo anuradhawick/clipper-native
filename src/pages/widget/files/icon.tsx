@@ -1,8 +1,7 @@
 // One dropped file's grid cell — the
 // format icon (80px ligature glyph), the file name, a double-click opening
-// the file and a right-click menu (the ContextMenu with
-// closeOnPressOutside={false}: right-clicking another cell closes this one
-// and opens that one in one click, the row-list habit).
+// the file and a right-click menu (the ContextMenu: a press outside closes
+// it, as every other menu in the app's).
 import { Text, View } from "nsh";
 import type { FileEntry } from "clipper-native";
 import { PressEvent } from "nsh";
@@ -79,7 +78,6 @@ export function FileIcon(props: FileIconProps) {
 
   return (
     <ContextMenu
-      closeOnPressOutside={false}
       popupClass={POPUP_CLASS}
       trigger={
         <View
