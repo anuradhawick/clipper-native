@@ -39,7 +39,7 @@ fn watcher() -> &'static Mutex<WatcherState> {
             last_text: String::new(),
             last_image: 0,
             filters: Vec::new(),
-            history_limit: 100,
+            history_limit: 1000,
         })
     })
 }

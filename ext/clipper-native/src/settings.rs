@@ -35,7 +35,7 @@ pub fn seed() -> Result<(), AppError> {
     db::with_db(|conn| {
         let inserted = conn.execute(
             "INSERT INTO settings (id, color, lighting, clipboardHistorySize, bookmarkHistorySize, globalShortcut) \
-             SELECT 1, 'default', 'system', 100, 100, ? \
+             SELECT 1, 'default', 'system', 1000, 1000, ? \
              WHERE NOT EXISTS (SELECT 1 FROM settings WHERE id = 1)",
             params![default_global_shortcut()],
         )?;

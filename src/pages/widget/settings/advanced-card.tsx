@@ -19,7 +19,7 @@ import {
 } from "../../../components/classes";
 import { CARD_CLASS, SettingRow, patchSettings } from "./parts";
 
-const HISTORY_SIZES = [100, 1000, 5000];
+const HISTORY_SIZES = [1000, 10000, 50000, 100000];
 
 // The recorder's host node and the recording bookkeeping. The engine keeps
 // the focus on the field when a non-focusable view is pressed, so a press

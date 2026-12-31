@@ -48,8 +48,8 @@ export const TAG_COLORS: TagColorOption[] = [
 export const defaultSettings = (): SettingsEntry => ({
   color: "default",
   lighting: "system",
-  clipboardHistorySize: 100,
-  bookmarkHistorySize: 100,
+  clipboardHistorySize: 1000,
+  bookmarkHistorySize: 1000,
   autolaunch: false,
   globalShortcut: null,
 });

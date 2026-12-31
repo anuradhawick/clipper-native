@@ -10,7 +10,7 @@ use crate::error::AppError;
 use crate::{db, events};
 
 /// The bookmark history limit (the settings page edits it).
-static BOOKMARK_HISTORY_LIMIT: AtomicU32 = AtomicU32::new(100);
+static BOOKMARK_HISTORY_LIMIT: AtomicU32 = AtomicU32::new(1000);
 
 pub fn set_history_limit(history_limit: u32) {
     BOOKMARK_HISTORY_LIMIT.store(history_limit, Ordering::Relaxed);
