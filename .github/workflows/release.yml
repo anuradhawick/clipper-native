@@ -1,12 +1,15 @@
 name: release
 
-# Builds the Linux x86_64 installers on every v* tag and attaches them to the
-# release. The deb needs dpkg-deb (preinstalled); the AppImage needs
-# appimagetool, fetched here without FUSE (APPIMAGE_EXTRACT_AND_RUN).
+# The manual release: a workflow_dispatch run reads the version out of
+# nsh.json, builds the Linux x86_64 installers on the checked-out commit,
+# tags that commit with v<version> and attaches the installers to the
+# release. The build runs before the tag, so a failed build leaves nothing
+# behind — re-run after fixing. The deb needs dpkg-deb (preinstalled); the
+# AppImage needs appimagetool, fetched here without FUSE
+# (APPIMAGE_EXTRACT_AND_RUN).
 
 on:
-  push:
-    tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -16,6 +19,15 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+
+      - name: Read the version and check its tag is free
+        run: |
+          tag="v$(jq -r .version nsh.json)"
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null 2>&1; then
+            echo "::error::The tag $tag already exists — bump the version in nsh.json first." >&2
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_ENV"
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
@@ -47,9 +59,15 @@ jobs:
           APPIMAGE_EXTRACT_AND_RUN: "1"
         run: nsh package --target linux --format appimage
 
+      - name: Tag the commit that was built
+        run: |
+          git tag "$tag"
+          git push origin "refs/tags/$tag"
+
       - name: Attach the release assets
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ env.tag }}
           files: |
             .nsh/out/*.deb
             .nsh/out/*.AppImage
