@@ -2,7 +2,7 @@
 // clear button, focused when it opens (the field mounts on the flip). The
 // nav bar's and the manager pages' header wear it.
 import { effect, View } from "nsh";
-import type { InputRef } from "nsh";
+import { InputRef } from "nsh";
 import { Input } from "nsh/base";
 import { MaterialIcon } from "./material-icon";
 import { Hint } from "./hint";

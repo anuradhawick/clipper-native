@@ -11,22 +11,24 @@
 
 import { computed, signal } from "nsh";
 import type {
-  BookmarkEntry,
-  ClipperEntry,
-  ClipboardFilter,
-  ConfirmData,
+  BookmarkItem,
+  ClipboardEventJson,
   FileEntry,
-  ManagerPage,
+  FilterItem,
   NoteItem,
-  Page,
-  Settings,
-  TagDialogData,
-  TagEntry,
+  SettingsEntry,
+  TagItem,
   TaggedItem,
+} from "clipper-native";
+import {
+  ConfirmData,
+  ManagerPage,
+  Page,
+  TagDialogData,
   ToastData,
 } from "./types";
 import { defaultSettings } from "./types";
-import type { ColorPreference, LightingPreference } from "../utils/themes";
+import { ColorPreference, LightingPreference } from "../utils/themes";
 
 // The per-window dialogs both window states carry: the tag dialog and the
 // action confirmation. They are this window's own — the dialog shows in the
@@ -61,7 +63,7 @@ export class WidgetState extends WindowDialogs {
   #dragOverlay = signal(false);
   #dragClearTimer: number | undefined;
   #newNoteEntry = signal("");
-  #expandedEntry = signal<ClipperEntry | null>(null);
+  #expandedEntry = signal<ClipboardEventJson | null>(null);
   #expandedEntrySource = signal<string | null>(null);
   #expandedNote = signal<NoteItem | null>(null);
   #expandedNoteSource = signal<string | null>(null);
@@ -107,10 +109,10 @@ export class WidgetState extends WindowDialogs {
   }
 
   /** The expanded clipboard item dialog's entry, or null. */
-  get expandedEntry(): ClipperEntry | null {
+  get expandedEntry(): ClipboardEventJson | null {
     return this.#expandedEntry();
   }
-  set expandedEntry(value: ClipperEntry | null) {
+  set expandedEntry(value: ClipboardEventJson | null) {
     this.#expandedEntry.set(value);
   }
 
@@ -147,8 +149,8 @@ export class WidgetState extends WindowDialogs {
 export class ManagerState extends WindowDialogs {
   #managerPage = signal<ManagerPage>("clipboard");
   #qrUrl = signal("");
-  #expandedBookmark = signal<BookmarkEntry | null>(null);
-  #tagEdit = signal<TagEntry | null>(null);
+  #expandedBookmark = signal<BookmarkItem | null>(null);
+  #tagEdit = signal<TagItem | null>(null);
 
   /** The manager window's page (the widget shows its own page from
    * `WidgetState.page`; the two windows route independently). */
@@ -170,18 +172,18 @@ export class ManagerState extends WindowDialogs {
   }
 
   /** The expanded bookmark dialog's entry, or null. */
-  get expandedBookmark(): BookmarkEntry | null {
+  get expandedBookmark(): BookmarkItem | null {
     return this.#expandedBookmark();
   }
-  set expandedBookmark(value: BookmarkEntry | null) {
+  set expandedBookmark(value: BookmarkItem | null) {
     this.#expandedBookmark.set(value);
   }
 
   /** The open tag-edit dialog's tag (the manager's tags page), or null. */
-  get tagEdit(): TagEntry | null {
+  get tagEdit(): TagItem | null {
     return this.#tagEdit();
   }
-  set tagEdit(value: TagEntry | null) {
+  set tagEdit(value: TagItem | null) {
     this.#tagEdit.set(value);
   }
 }
@@ -190,37 +192,39 @@ export class ManagerState extends WindowDialogs {
 // it, the lists the database and watchers hold, and the overlays both
 // windows mount (the error toasts).
 export class SharedState {
-  #settings = signal<Settings>(defaultSettings());
+  #settings = signal<SettingsEntry>(defaultSettings());
   // Computed, so the theme mirrors follow the row with no effect-to-signal
   // writes (a signal written in an effect makes the graph run again from
   // inside a run).
-  #selectedColor = computed<ColorPreference>(() => this.#settings().color);
+  #selectedColor = computed<ColorPreference>(
+    () => this.#settings().color as ColorPreference,
+  );
   #selectedLighting = computed<LightingPreference>(() =>
     this.#settings().lighting === "system"
       ? "light"
-      : this.#settings().lighting,
+      : (this.#settings().lighting as LightingPreference),
   );
   #userLightingPreference = computed<LightingPreference>(
-    () => this.#settings().lighting,
+    () => this.#settings().lighting as LightingPreference,
   );
 
-  #entries = signal<ClipperEntry[]>([]);
+  #entries = signal<ClipboardEventJson[]>([]);
   #running = signal(false);
   #notes = signal<NoteItem[]>([]);
   #files = signal<FileEntry[]>([]);
   #filesPath = signal<string | null>(null);
-  #tags = signal<TagEntry[]>([]);
+  #tags = signal<TagItem[]>([]);
   #taggedItems = signal<TaggedItem[]>([]);
   #tagItemsVersion = signal(0);
-  #filters = signal<ClipboardFilter[]>([]);
-  #bookmarks = signal<BookmarkEntry[]>([]);
+  #filters = signal<FilterItem[]>([]);
+  #bookmarks = signal<BookmarkItem[]>([]);
   #toasts = signal<ToastData[]>([]);
 
   /** The settings row. */
-  get settings(): Settings {
+  get settings(): SettingsEntry {
     return this.#settings();
   }
-  set settings(value: Settings) {
+  set settings(value: SettingsEntry) {
     this.#settings.set(value);
   }
 
@@ -240,10 +244,10 @@ export class SharedState {
   }
 
   /** The clipboard history, newest first. */
-  get entries(): ClipperEntry[] {
+  get entries(): ClipboardEventJson[] {
     return this.#entries();
   }
-  set entries(value: ClipperEntry[]) {
+  set entries(value: ClipboardEventJson[]) {
     this.#entries.set(value);
   }
 
@@ -280,10 +284,10 @@ export class SharedState {
   }
 
   /** The tags, newest first. */
-  get tags(): TagEntry[] {
+  get tags(): TagItem[] {
     return this.#tags();
   }
-  set tags(value: TagEntry[]) {
+  set tags(value: TagItem[]) {
     this.#tags.set(value);
   }
 
@@ -304,18 +308,18 @@ export class SharedState {
   }
 
   /** The clipboard regex filters, newest first. */
-  get filters(): ClipboardFilter[] {
+  get filters(): FilterItem[] {
     return this.#filters();
   }
-  set filters(value: ClipboardFilter[]) {
+  set filters(value: FilterItem[]) {
     this.#filters.set(value);
   }
 
   /** The bookmarks, newest first. */
-  get bookmarks(): BookmarkEntry[] {
+  get bookmarks(): BookmarkItem[] {
     return this.#bookmarks();
   }
-  set bookmarks(value: BookmarkEntry[]) {
+  set bookmarks(value: BookmarkItem[]) {
     this.#bookmarks.set(value);
   }
 

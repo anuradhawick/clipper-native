@@ -4,7 +4,7 @@
 //
 // The header is a three-column grid (the widget nav bar's pattern): actions
 // left, the title or the 600px search field centered, actions right.
-import type { JSX } from "nsh";
+import { JSX } from "nsh";
 import { Text, View } from "nsh";
 import { FabButton } from "../../../components/fab";
 import { SearchField } from "../../../components/search-field";

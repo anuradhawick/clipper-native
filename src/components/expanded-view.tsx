@@ -2,7 +2,7 @@
 // window, the header (the title, the meta row, the close button) and the
 // scrollable body. The clipboard, note and bookmark dialogs are its callers.
 import { Text, View, Scroll } from "nsh";
-import type { JSX } from "nsh";
+import { JSX } from "nsh";
 import { FabButton } from "./fab";
 
 export interface ExpandedViewProps {

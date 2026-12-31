@@ -5,9 +5,10 @@
 // The row's props are thunks: a List cell is recycled for another entry, so
 // every read of the entry goes through the thunk inside a binding.
 import { computed, Text, Scroll, Image } from "nsh";
+import type { ClipboardEventJson } from "clipper-native";
 import { Menu, MenuItem } from "nsh/base";
 import { currentWindow } from "nsh/desktop";
-import { app, actions, windowStateOf, type ClipperEntry } from "../state";
+import { app, actions, windowStateOf } from "../state";
 import { TagSwatches } from "./tag-swatches";
 import { FabButton } from "./fab";
 import { MaterialIcon } from "./material-icon";
@@ -21,7 +22,7 @@ const ITEM_HEIGHT = 120; // the virtualized row height
 
 export interface ClipboardItemProps {
   /** The entry, as a thunk (the List row's item). */
-  entry: () => ClipperEntry;
+  entry: () => ClipboardEventJson;
 }
 
 export function ClipboardItem(props: ClipboardItemProps) {

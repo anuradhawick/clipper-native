@@ -2,9 +2,10 @@
 // line, and the filter rows (or the empty hint). Matching clipboard entries
 // are ignored when they match one of these regular expressions.
 import { signal, Text, View } from "nsh";
+import type { FilterItem } from "clipper-native";
 import { currentWindow } from "nsh/desktop";
 import { Input } from "nsh/base";
-import { app, actions, type ClipboardFilter } from "../../../state";
+import { app, actions } from "../../../state";
 import { FabButton } from "../../../components/fab";
 import { MaterialIcon } from "../../../components/material-icon";
 import { Hint } from "../../../components/hint";
@@ -112,7 +113,7 @@ export function FiltersCard() {
             <View style={{ flexDirection: "column", gap: 8 }}>
               <Each
                 of={app.shared.filters}
-                key={(filter: ClipboardFilter) => filter.id}
+                key={(filter: FilterItem) => filter.id}
               >
                 {(filter) => (
                   <View

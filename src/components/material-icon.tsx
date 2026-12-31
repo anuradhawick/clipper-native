@@ -3,7 +3,7 @@
 // first frame); the icon's name is the ligature text, shaped with `liga` on.
 import materialIcons from "../fonts/material-icons.woff2";
 import { Text } from "nsh";
-import type { TextStyle } from "nsh";
+import { TextStyle } from "nsh";
 
 export interface MaterialIconProps {
   /** The icon's name — the ligature the font substitutes (attach_file, notes, …). */

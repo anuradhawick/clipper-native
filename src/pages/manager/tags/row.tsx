@@ -2,16 +2,17 @@
 // name, the color's label and the edit / delete buttons. The row stays dumb
 // (callbacks) and the page owns the edit dialog and the delete confirmation.
 import { Text, View } from "nsh";
-import { app, TAG_COLORS, type TagEntry } from "../../../state";
+import type { TagItem } from "clipper-native";
+import { app, TAG_COLORS } from "../../../state";
 import { TAG_SWATCH_RGB } from "../../../components/tag-swatches";
 import { FabButton } from "../../../components/fab";
 import { Hint } from "../../../components/hint";
 
 export interface TagItemProps {
   /** The tag, as a thunk (the grid cell's item). */
-  tag: () => TagEntry;
-  onEdit: (tag: TagEntry) => void;
-  onDelete: (tag: TagEntry) => void;
+  tag: () => TagItem;
+  onEdit: (tag: TagItem) => void;
+  onDelete: (tag: TagItem) => void;
 }
 
 export function TagItem(props: TagItemProps) {

@@ -2,8 +2,8 @@
 // favicon-bearing entries.
 
 import { Bookmarks } from "clipper-native";
+import type { BookmarkItem } from "clipper-native";
 import { app } from "../signals";
-import type { BookmarkEntry } from "../types";
 
 export const bookmarkActions = {
   readBookmarks(): void {

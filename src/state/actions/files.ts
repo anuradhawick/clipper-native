@@ -2,7 +2,6 @@
 
 import { Files } from "clipper-native";
 import { app } from "../signals";
-import type { FileEntry } from "../types";
 
 export const fileActions = {
   async handleFileDrop(uris: string[]): Promise<void> {
@@ -12,9 +11,9 @@ export const fileActions = {
   },
 
   refetchFiles(): void {
-    // The rows cross the boundary natively now (the module returns a
-    // FileEntry[]); the state's FileType union narrows the generated one.
-    app.shared.files = Files.getEntries() as FileEntry[];
+    // The rows cross the boundary natively now; the module returns
+    // FileEntry[].
+    app.shared.files = Files.getEntries();
   },
 
   deleteFile(file: string): void {

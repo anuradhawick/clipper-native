@@ -2,13 +2,14 @@
 // new-tag form (the name + the color + the add button) and the tag cards
 // grid.
 import { signal } from "nsh";
+import type { TagItem } from "clipper-native";
 import { currentWindow } from "nsh/desktop";
 import { Text, View, Scroll } from "nsh";
 import { Input } from "nsh/base";
-import { app, actions, TAG_COLORS, type TagEntry } from "../../../state";
+import { app, actions, TAG_COLORS } from "../../../state";
 import { FabButton } from "../../../components/fab";
 import { ColorSwatchPicker } from "../../../components/color-swatch-picker";
-import { TagItem } from "./row";
+import { TagItem as TagItemRow } from "./row";
 import { CARD_BASE } from "../../../components/classes";
 
 export function TagsPage() {
@@ -22,11 +23,11 @@ export function TagsPage() {
     newKind.set(TAG_COLORS[0].value);
   };
 
-  const editTag = (tag: TagEntry): void => {
+  const editTag = (tag: TagItem): void => {
     app.manager.tagEdit = tag;
   };
 
-  const deleteTag = (tag: TagEntry): void => {
+  const deleteTag = (tag: TagItem): void => {
     actions.confirm(win.id, {
       title: "Delete Tag",
       message: `Delete "${tag.tag}" and remove it from tagged items?`,
@@ -149,7 +150,11 @@ export function TagsPage() {
               >
                 <Each of={app.shared.tags}>
                   {(tag) => (
-                    <TagItem tag={tag} onEdit={editTag} onDelete={deleteTag} />
+                    <TagItemRow
+                      tag={tag}
+                      onEdit={editTag}
+                      onDelete={deleteTag}
+                    />
                   )}
                 </Each>
               </View>

@@ -5,7 +5,7 @@
 // layer (setTheme) — no dependence on when a component body re-runs; the
 // hover/active opacity is the state feedback a plain view lacked.
 import { Button } from "nsh/base";
-import type { JSX, ViewStyle } from "nsh";
+import { JSX, ViewStyle } from "nsh";
 import { MaterialIcon } from "./material-icon";
 import { Hint } from "./hint";
 import { Badge } from "./badge";

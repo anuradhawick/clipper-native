@@ -2,7 +2,7 @@
 
 import { dismissToast } from "../toasts";
 import { windowStateOf } from "../signals";
-import type { ConfirmData } from "../types";
+import { ConfirmData } from "../types";
 
 export const uiActions = {
   confirm(winId: string, data: ConfirmData): void {

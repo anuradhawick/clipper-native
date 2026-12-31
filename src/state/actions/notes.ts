@@ -1,8 +1,8 @@
 // The notes: the CRUD over the notes table.
 
 import { Notes } from "clipper-native";
+import type { NoteItem } from "clipper-native";
 import { app } from "../signals";
-import type { NoteItem } from "../types";
 
 export const noteActions = {
   async readNotes(): Promise<void> {

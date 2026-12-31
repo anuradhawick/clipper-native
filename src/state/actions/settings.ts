@@ -1,7 +1,7 @@
 // The settings row and the database file.
 
 import { Db, Settings as SettingsModule } from "clipper-native";
-import type { Settings } from "../types";
+import type { SettingsEntry } from "clipper-native";
 import {
   autolaunchEnabled,
   normalizeShortcut,
@@ -9,7 +9,7 @@ import {
 } from "../desktop";
 
 export const settingsActions = {
-  updateSettings(settings: Settings): void {
+  updateSettings(settings: SettingsEntry): void {
     // The autolaunch toggle goes to the system; the mirror patch happens
     // there, before the row is written. The row write emits settings_changed,
     // which updates the mirror.
@@ -17,10 +17,10 @@ export const settingsActions = {
     SettingsModule.update(settings);
   },
 
-  readSettings(): Settings {
+  readSettings(): SettingsEntry {
     // The row's autolaunch field is a placeholder (the system owns the real
     // state); the mirror carries it. The shortcut spelling is normalized.
-    const settings = SettingsModule.read() as Settings;
+    const settings = SettingsModule.read();
     return {
       ...settings,
       autolaunch: autolaunchEnabled(),

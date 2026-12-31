@@ -1,8 +1,8 @@
 // The clipboard regex filters.
 
 import { Filters } from "clipper-native";
+import type { FilterItem } from "clipper-native";
 import { app } from "../signals";
-import type { ClipboardFilter } from "../types";
 
 /** Trims and validates a filter regex; throws on empty or invalid. */
 const normalizeRegex = (filterRegex: string): string => {
@@ -26,7 +26,7 @@ export const filterActions = {
     app.shared.filters = Filters.readEntries();
   },
 
-  createClipboardFilter(filterRegex: string): ClipboardFilter {
+  createClipboardFilter(filterRegex: string): FilterItem {
     const normalizedRegex = normalizeRegex(filterRegex);
     const savedFilter = Filters.createEntry(
       crypto.randomUUID(),
@@ -36,7 +36,7 @@ export const filterActions = {
     return savedFilter;
   },
 
-  updateClipboardFilter(id: string, filterRegex: string): ClipboardFilter {
+  updateClipboardFilter(id: string, filterRegex: string): FilterItem {
     const normalizedRegex = normalizeRegex(filterRegex);
     const updatedFilter = Filters.updateEntry(id, normalizedRegex);
     app.shared.filters = app.shared.filters.map((filter) =>

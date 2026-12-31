@@ -5,9 +5,10 @@
 // The row's props are thunks: a List cell is recycled for another note, so
 // every read goes through the thunk inside a binding.
 import { computed, linkedSignal, Text, View, Scroll } from "nsh";
+import type { NoteItem } from "clipper-native";
 import { Editor, Menu, MenuItem } from "nsh/base";
 import { currentWindow } from "nsh/desktop";
-import { app, actions, windowStateOf, type NoteItem } from "../state";
+import { app, actions, windowStateOf } from "../state";
 import { TagSwatches } from "./tag-swatches";
 import { FabButton } from "./fab";
 import { MaterialIcon } from "./material-icon";

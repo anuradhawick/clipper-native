@@ -5,17 +5,15 @@
 // The rows are the shared ones: ClipboardItem and NoteItem from
 // src/components/, the manager's BookmarkItem.
 import { computed, signal } from "nsh";
+import type {
+  BookmarkItem,
+  ClipboardEventJson,
+  NoteItem,
+  TagItem,
+  TaggedItem,
+} from "clipper-native";
 import { Text, View, Scroll } from "nsh";
-import {
-  app,
-  TAG_COLORS,
-  type BookmarkEntry,
-  type ClipperEntry,
-  type NoteItem,
-  type TagEntry,
-  type TaggedItem,
-  type TaggedItemKind,
-} from "../../../state";
+import { app, TAG_COLORS } from "../../../state";
 import {
   matchesBookmark,
   matchesClipperEntry,
@@ -27,18 +25,18 @@ import { ColorSwatchPicker } from "../../../components/color-swatch-picker";
 import { FabButton } from "../../../components/fab";
 import { PageHeader } from "../components/page-header";
 import { useSearchableList } from "../components/use-searchable-list";
-import { BookmarkItem } from "../bookmarks/row";
+import { BookmarkItem as BookmarkItemRow } from "../bookmarks/row";
 
 /** One tagged item: the row's data plus its tags and its newest tagging
  * time. */
 interface TaggedManagerItem {
-  kind: TaggedItemKind;
-  item: ClipperEntry | BookmarkEntry | NoteItem;
-  tags: TagEntry[];
+  kind: string;
+  item: ClipboardEventJson | BookmarkItem | NoteItem;
+  tags: TagItem[];
   latestTaggedAt: string;
 }
 
-const getItemKey = (itemKind: TaggedItemKind, itemId: string): string =>
+const getItemKey = (itemKind: string, itemId: string): string =>
   `${itemKind}:${itemId}`;
 
 export function TaggedItemsPage() {
@@ -90,7 +88,7 @@ export function TaggedItemsPage() {
 
       const tags = assignments
         .map((assignment) => tagsById.get(assignment.tag_id))
-        .filter((tag): tag is TagEntry => Boolean(tag));
+        .filter((tag): tag is TagItem => Boolean(tag));
       const latestTaggedAt = assignments.reduce(
         (latest, assignment) =>
           assignment.timestamp > latest ? assignment.timestamp : latest,
@@ -243,11 +241,15 @@ export function TaggedItemsPage() {
                 switch (item.kind) {
                   case "clipboard":
                     return (
-                      <ClipboardItem entry={() => item.item as ClipperEntry} />
+                      <ClipboardItem
+                        entry={() => item.item as ClipboardEventJson}
+                      />
                     );
                   case "bookmark":
                     return (
-                      <BookmarkItem entry={() => item.item as BookmarkEntry} />
+                      <BookmarkItemRow
+                        entry={() => item.item as BookmarkItem}
+                      />
                     );
                   case "note":
                     return <NoteItemRow note={() => item.item as NoteItem} />;
@@ -293,9 +295,12 @@ function matchesSearch(item: TaggedManagerItem, query: string): boolean {
 
   switch (item.kind) {
     case "clipboard":
-      return matchesClipperEntry(item.item as ClipperEntry, normalizedQuery);
+      return matchesClipperEntry(
+        item.item as ClipboardEventJson,
+        normalizedQuery,
+      );
     case "bookmark":
-      return matchesBookmark(item.item as BookmarkEntry, normalizedQuery);
+      return matchesBookmark(item.item as BookmarkItem, normalizedQuery);
     case "note":
       return matchesNote(item.item as NoteItem, normalizedQuery);
   }

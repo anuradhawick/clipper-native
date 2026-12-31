@@ -2,10 +2,11 @@
 // search and the clear-all action. The rows are the manager's BookmarkItem
 // (the widget window has no bookmarks page).
 import { currentWindow } from "nsh/desktop";
+import type { BookmarkItem } from "clipper-native";
 import { List, Text, View } from "nsh";
-import { app, actions, type BookmarkEntry } from "../../../state";
+import { app, actions } from "../../../state";
 import { matchesBookmark } from "../../../utils/search";
-import { BookmarkItem } from "./row";
+import { BookmarkItem as BookmarkItemRow } from "./row";
 import { FabButton } from "../../../components/fab";
 import { PageHeader } from "../components/page-header";
 import { useSearchableList } from "../components/use-searchable-list";
@@ -53,7 +54,7 @@ export function BookmarksPage() {
       <List
         style={{ flex: 1, minWidth: 0, minHeight: 0 }}
         each={list.filtered()}
-        keyExtractor={(entry: BookmarkEntry) => entry.id}
+        keyExtractor={(entry: BookmarkItem) => entry.id}
         estimatedItemSize={ITEM_HEIGHT}
         empty={
           <View class="m-1">
@@ -61,7 +62,7 @@ export function BookmarksPage() {
           </View>
         }
       >
-        {(entry) => <BookmarkItem entry={entry} />}
+        {(entry) => <BookmarkItemRow entry={entry} />}
       </List>
     </View>
   );

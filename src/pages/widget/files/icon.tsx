@@ -4,10 +4,11 @@
 // closeOnPressOutside={false}: right-clicking another cell closes this one
 // and opens that one in one click, the row-list habit).
 import { Text, View } from "nsh";
-import type { PressEvent } from "nsh";
+import type { FileEntry } from "clipper-native";
+import { PressEvent } from "nsh";
 import { ContextMenu, MenuItem } from "nsh/base";
 import { openPath, currentWindow } from "nsh/desktop";
-import { app, actions, type FileEntry } from "../../../state";
+import { app, actions } from "../../../state";
 import { Hint } from "../../../components/hint";
 import { MaterialIcon } from "../../../components/material-icon";
 import { POPUP_CLASS, MENU_ITEM_CLASS } from "../../../components/classes";

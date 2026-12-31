@@ -3,7 +3,7 @@
 // swatches, clear of the action columns), the content slot and the two
 // action columns.
 import { View } from "nsh";
-import type { JSX } from "nsh";
+import { JSX } from "nsh";
 import { CARD_BASE } from "./classes";
 
 export interface RowCardProps {

@@ -5,7 +5,7 @@
 // layer over the window with a press-to-close backdrop and a centered card.
 // The other modals (the expanded item views) are full-window views already.
 import { View } from "nsh";
-import type { JSX } from "nsh";
+import { JSX } from "nsh";
 
 export interface CenteredOverlayProps {
   /** Whether the overlay is shown. */

@@ -7,16 +7,25 @@
 // subscription's stop function is held for the app's life.
 
 import { Clipper, Events } from "clipper-native";
+import type {
+  ClipboardEventJson,
+  FileEntry,
+  SettingsEntry,
+} from "clipper-native";
 import { app } from "./signals";
 import { actions } from "./actions";
 import { showError } from "./toasts";
-import { applyColorPreference, applyLighting } from "../utils/themes";
+import {
+  applyColorPreference,
+  applyLighting,
+  type ColorPreference,
+  type LightingPreference,
+} from "../utils/themes";
 import {
   autolaunchEnabled,
   normalizeShortcut,
   syncGlobalShortcut,
 } from "./desktop";
-import type { ClipperEntry, FileEntry, Settings } from "./types";
 
 // The startup-error dedupe: errors received while the startup reads run are
 // collected, and the one-time startup-error read is suppressed if an identical
@@ -32,9 +41,9 @@ const key = (payload: { code?: string; message?: string }) =>
 const stops: (() => void)[] = [];
 
 /** Applies the theme and refetches the lists at the new history sizes. */
-export const applySettings = (settings: Settings): void => {
-  applyColorPreference(settings.color);
-  applyLighting(settings.lighting);
+export const applySettings = (settings: SettingsEntry): void => {
+  applyColorPreference(settings.color as ColorPreference);
+  applyLighting(settings.lighting as LightingPreference);
   void actions.refetchEntries();
   actions.readBookmarks();
 };
@@ -42,7 +51,7 @@ export const applySettings = (settings: Settings): void => {
 export function wireEvents(): void {
   stops.push(
     Events.onClipboardEntryAdded((entry) => {
-      app.shared.entries = [entry as ClipperEntry, ...app.shared.entries].slice(
+      app.shared.entries = [entry, ...app.shared.entries].slice(
         0,
         app.shared.settings.clipboardHistorySize,
       );
@@ -98,11 +107,10 @@ export function wireEvents(): void {
   // The window's drag props announce dropped files; merge them into the grid.
   stops.push(
     Events.onFilesAddedPaths((files) => {
-      const newFiles = files as FileEntry[];
       const existingFilesWithoutNewFiles = app.shared.files.filter(
-        (file) => !newFiles.some((newFile) => newFile.file === file.file),
+        (file) => !files.some((newFile) => newFile.file === file.file),
       );
-      app.shared.files = [...existingFilesWithoutNewFiles, ...newFiles];
+      app.shared.files = [...existingFilesWithoutNewFiles, ...files];
     }),
   );
 
@@ -110,11 +118,10 @@ export function wireEvents(): void {
   // new history size; the mirror is normalized before it lands.
   stops.push(
     Events.onSettingsChanged((settings) => {
-      const row = settings as Settings;
-      const normalized: Settings = {
-        ...row,
+      const normalized: SettingsEntry = {
+        ...settings,
         autolaunch: autolaunchEnabled(),
-        globalShortcut: normalizeShortcut(row.globalShortcut ?? null),
+        globalShortcut: normalizeShortcut(settings.globalShortcut ?? null),
       };
       applySettings(normalized);
       syncGlobalShortcut(normalized.globalShortcut ?? null);

@@ -6,14 +6,10 @@
 // The row's props are thunks: a List cell is recycled for another entry, so
 // every read of the entry goes through the thunk inside a binding.
 import { Text, View, Scroll, Image, openUrl } from "nsh";
+import type { BookmarkItem } from "clipper-native";
 import { currentWindow } from "nsh/desktop";
 import { ContextMenu, Menu, MenuItem } from "nsh/base";
-import {
-  app,
-  actions,
-  windowStateOf,
-  type BookmarkEntry,
-} from "../../../state";
+import { app, actions, windowStateOf } from "../../../state";
 import { TagSwatches } from "../../../components/tag-swatches";
 import { FabButton } from "../../../components/fab";
 import { MaterialIcon } from "../../../components/material-icon";
@@ -50,7 +46,7 @@ export function bookmarkImageSrc(bytes: Uint8Array | null): string {
 
 export interface BookmarkItemProps {
   /** The bookmark, as a thunk (the List row's item). */
-  entry: () => BookmarkEntry;
+  entry: () => BookmarkItem;
 }
 
 export function BookmarkItem(props: BookmarkItemProps) {

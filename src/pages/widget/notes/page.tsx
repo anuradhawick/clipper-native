@@ -2,8 +2,9 @@
 // editor while the route is notes-new). The search query filters the notes;
 // the list virtualizes at 120px rows.
 import { computed } from "nsh";
+import type { NoteItem } from "clipper-native";
 import { List, Text, View, Scroll } from "nsh";
-import { app, type NoteItem } from "../../../state";
+import { app } from "../../../state";
 import { matchesNote } from "../../../utils/search";
 import { NoteItem as NoteItemRow } from "../../../components/note-item";
 import { NewNote } from "../../../components/new-note";

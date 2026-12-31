@@ -1,8 +1,8 @@
 // The tags and their item assignments.
 
 import { Tags } from "clipper-native";
+import type { TagItem, TaggedItem } from "clipper-native";
 import { app } from "../signals";
-import type { TagEntry, TaggedItem, TaggedItemKind } from "../types";
 
 export const tagActions = {
   readTags(): void {
@@ -13,11 +13,11 @@ export const tagActions = {
     app.shared.taggedItems = Tags.readItems() as TaggedItem[];
   },
 
-  readItemTags(itemKind: TaggedItemKind, itemId: string): TagEntry[] {
+  readItemTags(itemKind: string, itemId: string): TagItem[] {
     return Tags.readItemTags(itemKind, itemId);
   },
 
-  async createTag(tag: string, kind = "slate"): Promise<TagEntry | undefined> {
+  async createTag(tag: string, kind = "slate"): Promise<TagItem | undefined> {
     const trimmedTag = tag.trim();
     if (!trimmedTag) {
       return undefined;
@@ -46,11 +46,7 @@ export const tagActions = {
     app.shared.tags = app.shared.tags.filter((item) => item.id !== id);
   },
 
-  setItemTags(
-    itemKind: TaggedItemKind,
-    itemId: string,
-    tagIds: string[],
-  ): void {
+  setItemTags(itemKind: string, itemId: string, tagIds: string[]): void {
     Tags.setItemTags(itemKind, itemId, tagIds);
   },
 };

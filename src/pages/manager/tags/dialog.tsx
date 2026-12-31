@@ -5,9 +5,10 @@
 // The dialog reads the shared `app.manager.tagEdit` signal; the manager shell mounts
 // it once.
 import { linkedSignal } from "nsh";
+import type { TagItem } from "clipper-native";
 import { Text, View } from "nsh";
 import { Dialog, Input } from "nsh/base";
-import { app, actions, TAG_COLORS, type TagEntry } from "../../../state";
+import { app, actions, TAG_COLORS } from "../../../state";
 import { TAG_SWATCH_RGB } from "../../../components/tag-swatches";
 import { TextButton } from "../../../components/text-button";
 import { Hint } from "../../../components/hint";

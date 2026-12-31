@@ -2,8 +2,9 @@
 // list. The search query filters the text entries; the list virtualizes at
 // 120px rows.
 import { computed } from "nsh";
+import type { ClipboardEventJson } from "clipper-native";
 import { List } from "nsh";
-import { app, type ClipperEntry } from "../../../state";
+import { app } from "../../../state";
 import { matchesClipperEntry } from "../../../utils/search";
 import { ClipboardItem } from "../../../components/clipboard-item";
 import { Text, View } from "nsh";
@@ -15,7 +16,7 @@ export function ClipboardPage() {
   const filtered = computed(() => {
     const query = app.widget.search;
     return query
-      ? app.shared.entries.filter((entry: ClipperEntry) =>
+      ? app.shared.entries.filter((entry: ClipboardEventJson) =>
           matchesClipperEntry(entry, query),
         )
       : app.shared.entries;
@@ -26,7 +27,7 @@ export function ClipboardPage() {
       <List
         style={{ flex: 1, minWidth: 0, minHeight: 0 }}
         each={filtered()}
-        keyExtractor={(entry: ClipperEntry) => entry.id}
+        keyExtractor={(entry: ClipboardEventJson) => entry.id}
         estimatedItemSize={ITEM_HEIGHT}
         empty={
           <View class="m-1">

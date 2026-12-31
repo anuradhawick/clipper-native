@@ -8,7 +8,7 @@
 // through `GlobalShortcut.register` on every settings change, so the spelling
 // is normalized where it enters state.
 import { Text, View } from "nsh";
-import type { MouseEvent, PressEvent, ViewRef } from "nsh";
+import { MouseEvent, PressEvent, ViewRef } from "nsh";
 import { Select, Checkbox, ShortcutInput } from "nsh/base";
 import { app } from "../../../state";
 import { MaterialIcon } from "../../../components/material-icon";

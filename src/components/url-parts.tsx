@@ -6,7 +6,7 @@ import { ContextMenu, MenuItem } from "nsh/base";
 import { actions } from "../state";
 import { MaterialIcon } from "./material-icon";
 import { MENU_ITEM_CLASS, POPUP_CLASS } from "./classes";
-import type { TextPart } from "../utils/text";
+import { TextPart } from "../utils/text";
 
 export interface UrlPartsProps {
   /** The text's parts (plain text + URL spans), as Each sees them. */

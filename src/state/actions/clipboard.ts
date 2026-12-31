@@ -2,16 +2,17 @@
 // watcher control.
 
 import { Clipboard } from "clipper-native";
+import type { ClipboardEventJson } from "clipper-native";
 import { openPath } from "nsh/desktop";
 import { app } from "../signals";
-import type { ClipperEntry } from "../types";
+
 import { bookmarkActions } from "./bookmarks";
 
 export const clipboardActions = {
   async refetchEntries(): Promise<void> {
     const entries = Clipboard.readEntries(
       app.shared.settings.clipboardHistorySize,
-    ) as ClipperEntry[];
+    ) as ClipboardEventJson[];
     app.shared.entries = entries;
   },
 

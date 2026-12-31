@@ -2,7 +2,7 @@
 // Proceed / Save): a neutral that reads the same in both schemes, like the
 // rest of the app's fixed-color surfaces.
 import { View } from "nsh";
-import type { JSX, ViewStyle } from "nsh";
+import { JSX, ViewStyle } from "nsh";
 
 export interface TextButtonProps {
   onPress?: () => void;

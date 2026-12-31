@@ -3,9 +3,10 @@
 // the way out. Shared by the widget and the manager windows; it renders
 // only in the window whose row asked for it (`expandedEntrySource`).
 import { computed, Image } from "nsh";
+import type { ClipboardEventJson } from "clipper-native";
 import { Text, View } from "nsh";
 import { currentWindow } from "nsh/desktop";
-import { app, type ClipperEntry } from "../state";
+import { app } from "../state";
 import { TagSwatches } from "./tag-swatches";
 import { ExpandedView } from "./expanded-view";
 import { UrlParts } from "./url-parts";

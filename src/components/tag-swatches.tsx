@@ -3,7 +3,7 @@
 // whenever the assignment version or the tag metadata changes.
 import { computed, Text } from "nsh";
 import { View } from "nsh";
-import { app, actions, type TaggedItemKind } from "../state";
+import { app, actions } from "../state";
 import { Hint } from "./hint";
 
 // The swatch colors (the 500-level Tailwind hues).
@@ -17,7 +17,7 @@ export const TAG_SWATCH_RGB: Record<string, string> = {
 };
 
 export interface TagSwatchesProps {
-  itemKind: TaggedItemKind;
+  itemKind: string;
   /** The item's id, as a thunk: a List cell recycled for another item keeps
    * this component's body, so the id must be read inside the computed. */
   itemId: () => string;

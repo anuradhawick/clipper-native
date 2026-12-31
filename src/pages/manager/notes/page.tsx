@@ -3,8 +3,9 @@
 // new-note and the clear-all actions. The rows are the shared NoteItem and
 // the shared NewNote form.
 import { currentWindow } from "nsh/desktop";
+import type { NoteItem } from "clipper-native";
 import { List, Text, View, Scroll } from "nsh";
-import { app, actions, type NoteItem } from "../../../state";
+import { app, actions } from "../../../state";
 import { matchesNote } from "../../../utils/search";
 import { NoteItem as NoteItemRow } from "../../../components/note-item";
 import { NewNote } from "../../../components/new-note";

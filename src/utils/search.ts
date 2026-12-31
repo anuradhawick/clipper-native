@@ -2,12 +2,16 @@
 // the query (a case-insensitive substring) against the item's text. The
 // tagged-items page composes them behind its tag-text check.
 
-import type { BookmarkEntry, ClipperEntry, NoteItem } from "../state";
 import { asPlainText } from "./text";
+import type {
+  BookmarkItem,
+  ClipboardEventJson,
+  NoteItem,
+} from "clipper-native";
 
 /** A clipboard entry matches when its text does; an image never matches. */
 export const matchesClipperEntry = (
-  entry: ClipperEntry,
+  entry: ClipboardEventJson,
   query: string,
 ): boolean => {
   if (!query) {
@@ -29,7 +33,7 @@ export const matchesNote = (note: NoteItem, query: string): boolean => {
 };
 
 export const matchesBookmark = (
-  bookmark: BookmarkEntry,
+  bookmark: BookmarkItem,
   query: string,
 ): boolean => {
   if (!query) {
