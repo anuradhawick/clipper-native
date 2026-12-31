@@ -105,6 +105,16 @@ curl -fsSL https://huacnlee.github.io/cargo/install.sh | sh     # Windows: irm h
   drags that never hold a button never begin a move-drag either, so automated
   input alone will not move the window. `level`/`workspaces` remain silently
   ignored by the backend.
+- **Hide/show and position (Wayland):** the engine's `hide()` unmaps the
+  window and `show()` re-maps it at the desktop's placement, so a moved
+  position does not survive hide/show — the compositor owns the frame, and
+  the app cannot capture the moved position to re-apply it: `state().bounds`
+  reports (0,0) on this backend and `onBoundsChange` never fires (probes),
+  and `setBounds`/`setPlacement` do not move a mapped window. Minimizing
+  keeps the frame but this backend cannot un-minimize it app-side (verified:
+  minimized stays minimized through `show()`, `restore()` and `focus()`), so
+  hiding stays `hide()`. The moved position therefore follows the desktop
+  across hide/show; moving the widget is the nav-bar drag's job.
 
 - **Runtime contract:** a sync native module fn runs with no reactive runtime
   entered, so owner-scoped APIs (`spawn`, `set_interval`, the ambient
