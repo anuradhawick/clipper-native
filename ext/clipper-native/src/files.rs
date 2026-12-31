@@ -12,6 +12,7 @@ use crate::{db, events};
 
 /// One dropped file; its JSON uses camelCase `clipperPath`/`fileType` keys.
 #[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
 struct FileEntry {
     file: String,
     clipper_path: String,
