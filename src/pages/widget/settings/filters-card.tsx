@@ -2,17 +2,18 @@
 // line, and the filter rows (or the empty hint). Matching clipboard entries
 // are ignored when they match one of these regular expressions.
 import { signal, Text, View } from "nsh";
+import { currentWindow } from "nsh/desktop";
 import { Input } from "nsh/base";
 import { app, actions, type ClipboardFilter } from "../../../state";
 import { FabButton } from "../../../components/fab";
 import { MaterialIcon } from "../../../components/material-icon";
 import { Hint } from "../../../components/hint";
-import { CARD_CLASS, InlineConfirm } from "./parts";
+import { CARD_CLASS } from "./parts";
 
 export function FiltersCard() {
+  const win = currentWindow();
   const filterDraft = signal("");
   const filterError = signal("");
-  const promptedFiltersDelete = signal(false);
 
   const setClipboardFilterDraft = (value: string): void => {
     filterDraft.set(value);
@@ -31,11 +32,6 @@ export function FiltersCard() {
     }
   };
 
-  const clearClipboardFilters = (): void => {
-    promptedFiltersDelete.set(false);
-    actions.clearClipboardFilters();
-  };
-
   return (
     <View class={CARD_CLASS} style={{ flexDirection: "column", gap: 12 }}>
       <View
@@ -49,13 +45,18 @@ export function FiltersCard() {
         <Text style={{ marginBottom: 4 }}>Clipboard Filters</Text>
         <If when={app.shared.filters.length > 0}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-            <InlineConfirm
-              prompted={promptedFiltersDelete}
+            <FabButton
               icon="delete_sweep"
               tooltip="Clear all filters"
               accessibilityLabel="Clear all clipboard filters"
-              onCancel={() => promptedFiltersDelete.set(false)}
-              onProceed={clearClipboardFilters}
+              onPress={() =>
+                actions.confirm(win.id, {
+                  title: "Clear Clipboard Filters",
+                  message:
+                    "Are you sure you want to clear all clipboard filters?",
+                  onConfirm: () => actions.clearClipboardFilters(),
+                })
+              }
             />
           </View>
         </If>
