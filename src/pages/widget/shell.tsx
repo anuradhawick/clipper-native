@@ -33,9 +33,16 @@ export function Widget() {
       }}
       // The OS file drag props:
       // the overlay shows while files are dragged over, the drop copies them.
-      onFileDragEnter={() => (app.widget.dragOverlay = true)}
-      onFileDragLeave={() => (app.widget.dragOverlay = false)}
+      onFileDragEnter={() => {
+        console.log("Enter");
+        app.widget.dragOverlay = true;
+      }}
+      onFileDragLeave={() => {
+        console.log("Leave");
+        app.widget.dragOverlay = false;
+      }}
       onFileDrop={(event) => {
+        console.log("Dropped", event);
         app.widget.dragOverlay = false;
         void actions.handleFileDrop(event.uris);
       }}

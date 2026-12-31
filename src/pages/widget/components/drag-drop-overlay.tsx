@@ -1,7 +1,10 @@
 // The full-window drop hint
 // shown while OS files are dragged over the window. It stays mounted and
 // its visibility is an opacity: mounting and unmounting it per drag event
-// churns the window's layout (the flicker a drag showed).
+// churns the window's layout (the flicker a drag showed). It never takes
+// pointer input: taking it while the drag is over the window changes the
+// widget under the pointer, and the native path answers that with a leave
+// on the destination — the oscillation a drag showed.
 import { Text, View } from "nsh";
 import { app } from "../../../state";
 
@@ -16,7 +19,7 @@ export function DragDropOverlay() {
         bottom: 0,
         zIndex: 50,
         opacity: app.widget.dragOverlay ? 1 : 0,
-        pointerEvents: app.widget.dragOverlay ? "auto" : "none",
+        pointerEvents: "none",
         alignItems: "center",
         justifyContent: "center",
         backgroundColor: "rgb(31 41 55 / 0.5)", // gray-800/50

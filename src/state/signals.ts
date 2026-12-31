@@ -59,6 +59,7 @@ export class WidgetState extends WindowDialogs {
   #page = signal<Page>("clipboard");
   #search = signal("");
   #dragOverlay = signal(false);
+  #dragClearTimer: number | undefined;
   #newNoteEntry = signal("");
   #expandedEntry = signal<ClipperEntry | null>(null);
   #expandedEntrySource = signal<string | null>(null);
@@ -85,8 +86,16 @@ export class WidgetState extends WindowDialogs {
   get dragOverlay(): boolean {
     return this.#dragOverlay();
   }
+  // The native drag path sends leave before enter when the pointer's target
+  // changes: a leave is honoured on the next turn and an enter cancels the
+  // pending clear, so that ordering cannot kill the feedback mid-drag.
   set dragOverlay(value: boolean) {
-    this.#dragOverlay.set(value);
+    clearTimeout(this.#dragClearTimer);
+    if (value) {
+      this.#dragOverlay.set(true);
+      return;
+    }
+    this.#dragClearTimer = setTimeout(() => this.#dragOverlay.set(false), 0);
   }
 
   /** The new-note editor's prefill. */
