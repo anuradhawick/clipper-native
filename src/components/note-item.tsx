@@ -60,14 +60,13 @@ export function NoteItem(props: NoteItemProps) {
 
   const saveNote = (): void => {
     editable.set(false);
-    void actions.updateNote(note().id, draft());
+    actions.updateNote(note().id, draft());
   };
 
-  // The expanded view renders in this window only: stamp which window asked
-  // for it, then the note.
+  // The expanded view renders in this window only: the item and the window
+  // id that asked for it, as one value.
   const openExpandedView = (): void => {
-    app.widget.expandedNoteSource = win.id;
-    app.widget.expandedNote = note();
+    app.widget.expandedNote = { note: note(), source: win.id };
   };
 
   const openTagDialog = (): void => {

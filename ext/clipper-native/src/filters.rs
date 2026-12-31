@@ -9,6 +9,7 @@ use rusqlite::params;
 
 use crate::db;
 use crate::error::{AppError, guard};
+use crate::events;
 
 /// One filter row; the wire keys stay snake_case.
 #[derive(JsObject)]
@@ -29,7 +30,8 @@ fn create(id: String, filter_regex: String) -> Result<(), AppError> {
         )?;
         Ok(())
     })?;
-    notify_filters_updated()?;
+    refresh_watcher_filters()?;
+    events::emit_filters_updated();
     Ok(())
 }
 
@@ -42,7 +44,8 @@ fn update(id: String, filter_regex: String) -> Result<(), AppError> {
         )?;
         Ok(())
     })?;
-    notify_filters_updated()?;
+    refresh_watcher_filters()?;
+    events::emit_filters_updated();
     Ok(())
 }
 
@@ -52,7 +55,8 @@ fn delete(id: String) -> Result<(), AppError> {
         conn.execute("DELETE FROM filters WHERE id = ?", params![id])?;
         Ok(())
     })?;
-    notify_filters_updated()?;
+    refresh_watcher_filters()?;
+    events::emit_filters_updated();
     Ok(())
 }
 
@@ -62,7 +66,8 @@ fn delete_all_filters() -> Result<(), AppError> {
         conn.execute("DELETE FROM filters", [])?;
         Ok(())
     })?;
-    notify_filters_updated()?;
+    refresh_watcher_filters()?;
+    events::emit_filters_updated();
     Ok(())
 }
 
@@ -124,8 +129,9 @@ fn compile_filter_regexes(filters: Vec<FilterItem>) -> Vec<Regex> {
         .collect()
 }
 
-/// Recompiles the watcher's filters from the database.
-fn notify_filters_updated() -> Result<(), AppError> {
+/// Recompiles the watcher's filters from the database (separate from the
+/// `filters_updated` event, which refetches the UI's list).
+fn refresh_watcher_filters() -> Result<(), AppError> {
     match compile_all() {
         Ok(regexes) => {
             crate::clipboard::set_filters(regexes);

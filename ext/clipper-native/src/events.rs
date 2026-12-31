@@ -38,12 +38,14 @@ use crate::settings::SettingsEntry;
 const CLIPBOARD_ENTRY_ADDED: &str = "clipboard_entry_added";
 const CLIPBOARD_STATUS_CHANGED: &str = "clipboard_status_changed";
 const CLIPBOARD_UPDATED: &str = "clipboard_updated";
+const FILTERS_UPDATED: &str = "filters_updated";
 const NOTES_UPDATED: &str = "notes_updated";
 const TAGS_UPDATED: &str = "tags_updated";
 const TAG_ITEMS_UPDATED: &str = "tag_items_updated";
 const BOOKMARKS_UPDATED: &str = "bookmarks_updated";
 const BOOKMARK_ENTRY_ADDED: &str = "bookmark_entry_added";
 const FILES_ADDED_PATHS: &str = "files_added_paths";
+const FILES_UPDATED: &str = "files_updated";
 const SETTINGS_CHANGED: &str = "settings_changed";
 const BACKEND_ERROR: &str = "backend_error";
 
@@ -121,6 +123,11 @@ impl Events {
         subscribe(CLIPBOARD_UPDATED, listener)
     }
 
+    /// Filters changed: refetch the list.
+    pub fn on_filters_updated(listener: Callback<(), ()>) -> Stop {
+        subscribe(FILTERS_UPDATED, listener)
+    }
+
     /// Notes changed: refetch the list.
     pub fn on_notes_updated(listener: Callback<(), ()>) -> Stop {
         subscribe(NOTES_UPDATED, listener)
@@ -151,6 +158,11 @@ impl Events {
         subscribe(FILES_ADDED_PATHS, listener)
     }
 
+    /// Managed storage changed: refetch the list.
+    pub fn on_files_updated(listener: Callback<(), ()>) -> Stop {
+        subscribe(FILES_UPDATED, listener)
+    }
+
     /// Settings changed: the saved row.
     pub fn on_settings_changed(listener: Callback<SettingsEntry, ()>) -> Stop {
         subscribe(SETTINGS_CHANGED, listener)
@@ -175,6 +187,11 @@ pub fn emit_clipboard_status_changed(running: bool) {
 /// Persisted clipboard history changed.
 pub fn emit_clipboard_updated() {
     emit(CLIPBOARD_UPDATED, ());
+}
+
+/// The filters changed.
+pub fn emit_filters_updated() {
+    emit(FILTERS_UPDATED, ());
 }
 
 /// Notes changed.
@@ -205,6 +222,11 @@ pub fn emit_bookmark_entry_added(bookmark: BookmarkItem) {
 /// Dropped files were copied into managed storage.
 pub fn emit_files_added_paths(files: Vec<FileEntry>) {
     emit(FILES_ADDED_PATHS, files);
+}
+
+/// Managed storage changed.
+pub fn emit_files_updated() {
+    emit(FILES_UPDATED, ());
 }
 
 /// The saved settings changed.

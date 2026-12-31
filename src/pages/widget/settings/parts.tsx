@@ -10,12 +10,11 @@ import { CARD_BASE } from "../../../components/classes";
 // The settings sections are the app's .wrapper cards.
 export const CARD_CLASS = `${CARD_BASE} m-1 mt-0 flex relative p-2`;
 
-/** Patches the settings row: the mirror first (the controlled controls read
- * it while the handler runs), then the row write (which emits
- * settings_changed, landing silently). */
+/** Patches the settings row: the funnel lands the mirror (the controlled
+ * controls read it) and the row write (which emits settings_changed,
+ * re-applying idempotently). */
 export const patchSettings = (patch: Partial<SettingsEntry>): void => {
   const next = { ...app.shared.settings, ...patch };
-  app.shared.settings = next;
   actions.updateSettings(next);
 };
 

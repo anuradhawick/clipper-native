@@ -60,6 +60,12 @@ fn notify_clipboard_updated() {
     events::emit_clipboard_updated();
 }
 
+// The deletes also clean up the tag items: announce that too, or the UI's
+// assignment list keeps the removed entries until an unrelated tag change.
+fn notify_tag_items_updated() {
+    events::emit_tag_items_updated();
+}
+
 /// Reads the newest `count` entries, newest first.
 pub fn read_entries(count: u32) -> Result<Vec<ClipboardEvent>, AppError> {
     let events = db::with_db(|conn| {
@@ -103,6 +109,7 @@ pub fn delete_one(id: String) -> Result<(), AppError> {
         Ok(())
     })?;
     notify_clipboard_updated();
+    notify_tag_items_updated();
     Ok(())
 }
 
@@ -116,6 +123,7 @@ pub fn delete_all() -> Result<(), AppError> {
         Ok(())
     })?;
     notify_clipboard_updated();
+    notify_tag_items_updated();
     Ok(())
 }
 

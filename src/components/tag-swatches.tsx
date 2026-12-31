@@ -1,9 +1,9 @@
 // The row of color dots showing the
-// tags assigned to one item. A computed re-reads the item's assignments
-// whenever the assignment version or the tag metadata changes.
+// tags assigned to one item: the item's assignments from the shared mirror
+// (refreshed by the tag-items events) joined with the tag metadata.
 import { computed, Text } from "nsh";
 import { View } from "nsh";
-import { app, actions } from "../state";
+import { app } from "../state";
 import { Hint } from "./hint";
 
 // The swatch colors (the 500-level Tailwind hues).
@@ -24,12 +24,17 @@ export interface TagSwatchesProps {
 }
 
 export function TagSwatches(props: TagSwatchesProps) {
-  // Re-runs when assignments change (the version bump) or the tag metadata
-  // changes, then reads this item's assignments.
+  // Re-runs when the item's assignments or the tag metadata changes.
   const assigned = computed(() => {
-    app.shared.tagItemsVersion;
-    app.shared.tags;
-    return actions.readItemTags(props.itemKind, props.itemId());
+    const tagIds = app.shared.taggedItems
+      .filter(
+        (item) =>
+          item.item_kind === props.itemKind && item.item_id === props.itemId(),
+      )
+      .map((item) => item.tag_id);
+    return app.shared.tags
+      .filter((tag) => tagIds.includes(tag.id))
+      .sort((a, b) => a.tag.localeCompare(b.tag));
   });
 
   return (

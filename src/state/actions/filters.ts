@@ -1,4 +1,5 @@
-// The clipboard regex filters.
+// The clipboard regex filters. Mutations go to Rust and the mirror updates
+// from the `filters_updated` event — no local patches here.
 
 import { Filters } from "clipper-native";
 import type { FilterItem } from "clipper-native";
@@ -27,33 +28,21 @@ export const filterActions = {
   },
 
   createClipboardFilter(filterRegex: string): FilterItem {
-    const normalizedRegex = normalizeRegex(filterRegex);
-    const savedFilter = Filters.createEntry(
+    return Filters.createEntry(
       crypto.randomUUID(),
-      normalizedRegex,
+      normalizeRegex(filterRegex),
     );
-    app.shared.filters = [savedFilter, ...app.shared.filters];
-    return savedFilter;
   },
 
-  updateClipboardFilter(id: string, filterRegex: string): FilterItem {
-    const normalizedRegex = normalizeRegex(filterRegex);
-    const updatedFilter = Filters.updateEntry(id, normalizedRegex);
-    app.shared.filters = app.shared.filters.map((filter) =>
-      filter.id === id ? updatedFilter : filter,
-    );
-    return updatedFilter;
+  updateClipboardFilter(id: string, filterRegex: string): void {
+    Filters.updateEntry(id, normalizeRegex(filterRegex));
   },
 
   deleteClipboardFilter(id: string): void {
     Filters.deleteOne(id);
-    app.shared.filters = app.shared.filters.filter(
-      (filter) => filter.id !== id,
-    );
   },
 
   clearClipboardFilters(): void {
     Filters.deleteAll();
-    app.shared.filters = [];
   },
 };

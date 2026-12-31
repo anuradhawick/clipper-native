@@ -1,21 +1,20 @@
-// The notes: the CRUD over the notes table.
+// The notes: the CRUD over the notes table. Mutations go to Rust and the
+// mirror updates from the `notes_updated` event — no local patches here.
 
 import { Notes } from "clipper-native";
-import type { NoteItem } from "clipper-native";
 import { app } from "../signals";
 
 export const noteActions = {
-  async readNotes(): Promise<void> {
+  readNotes(): void {
     app.shared.notes = Notes.readEntries();
   },
 
-  async createNote(entry: string): Promise<void> {
+  createNote(entry: string): void {
     // Whitespace-only notes are not saved.
     if (entry.trim().length === 0) {
       return;
     }
-    const savedItem = Notes.createEntry(crypto.randomUUID(), entry);
-    app.shared.notes = [savedItem, ...app.shared.notes];
+    Notes.createEntry(crypto.randomUUID(), entry);
   },
 
   copyNote(id: string): void {
@@ -24,23 +23,18 @@ export const noteActions = {
 
   deleteNote(id: string): void {
     Notes.deleteOne(id);
-    app.shared.notes = app.shared.notes.filter((item) => item.id !== id);
   },
 
   deleteAllNotes(): void {
     Notes.deleteAll();
-    app.shared.notes = [];
   },
 
-  async updateNote(id: string, entry: string): Promise<void> {
+  updateNote(id: string, entry: string): void {
     // A whitespace-only note is deleted; the rest is stored untrimmed.
     if (entry.trim().length === 0) {
       noteActions.deleteNote(id);
       return;
     }
-    const savedItem = Notes.updateEntry(id, entry);
-    app.shared.notes = app.shared.notes.map((note) =>
-      note.id !== id ? note : savedItem,
-    );
+    Notes.updateEntry(id, entry);
   },
 };

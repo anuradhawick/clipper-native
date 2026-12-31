@@ -45,11 +45,10 @@ export function ClipboardItem(props: ClipboardItemProps) {
     return processBytes(current.entry);
   });
 
-  // The expanded view renders in this window only: stamp which window asked
-  // for it, then the entry.
+  // The expanded view renders in this window only: the item and the window
+  // id that asked for it, as one value.
   const openExpandedView = (): void => {
-    app.widget.expandedEntrySource = win.id;
-    app.widget.expandedEntry = entry();
+    app.widget.expandedEntry = { entry: entry(), source: win.id };
   };
 
   const openTagDialog = (): void => {

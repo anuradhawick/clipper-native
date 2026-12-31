@@ -1,50 +1,21 @@
-// The Rust → JS event wiring: each event updates its mirror in `live` or
-// `state`. A write from a listener callback stores the value and schedules no
-// re-render; the views read through bindings that do.
-//
-// The bus is typed end to end: the listeners receive the native payloads (the
-// generated `clipper-native` declarations are the contract), and each
-// subscription's stop function is held for the app's life.
+// The Rust → JS event wiring: the one writer of the data mirrors (besides
+// the startup reads). Each event updates its own mirror — the payloads cross
+// natively, and the subscriptions' stop functions are held for the app's
+// life.
 
 import { Clipper, Events } from "clipper-native";
-import type { ClipboardEvent, FileEntry, SettingsEntry } from "clipper-native";
 import { app } from "./signals";
 import { actions } from "./actions";
 import { showError } from "./toasts";
-import {
-  applyColorPreference,
-  applyLighting,
-  type ColorPreference,
-  type LightingPreference,
-} from "../utils/themes";
-import {
-  autolaunchEnabled,
-  normalizeShortcut,
-  syncGlobalShortcut,
-} from "./desktop";
-
-// The startup-error dedupe: errors received while the startup reads run are
-// collected, and the one-time startup-error read is suppressed if an identical
-// one already arrived.
-const receivedDuringStartup = new Set<string>();
-let readingStartup = true;
-let startupErrorKey: string | undefined;
-const key = (payload: { code?: string; message?: string }) =>
-  JSON.stringify(payload);
+import { applySettings, normalizeSettings } from "./actions/settings";
 
 // The subscriptions: the framework stops a subscription when its stop function
 // is collected, so nothing lets these go until the app does.
 const stops: (() => void)[] = [];
 
-/** Applies the theme and refetches the lists at the new history sizes. */
-export const applySettings = (settings: SettingsEntry): void => {
-  applyColorPreference(settings.color as ColorPreference);
-  applyLighting(settings.lighting as LightingPreference);
-  void actions.refetchEntries();
-  actions.readBookmarks();
-};
-
 export function wireEvents(): void {
+  // A captured entry: the row already crosses natively, so prepend it
+  // instead of refetching.
   stops.push(
     Events.onClipboardEntryAdded((entry) => {
       app.shared.entries = [entry, ...app.shared.entries].slice(
@@ -62,13 +33,19 @@ export function wireEvents(): void {
 
   stops.push(
     Events.onClipboardUpdated(() => {
-      void actions.refetchEntries();
+      actions.refetchEntries();
+    }),
+  );
+
+  stops.push(
+    Events.onFiltersUpdated(() => {
+      actions.readClipboardFilters();
     }),
   );
 
   stops.push(
     Events.onNotesUpdated(() => {
-      void actions.readNotes();
+      actions.readNotes();
     }),
   );
 
@@ -80,7 +57,6 @@ export function wireEvents(): void {
 
   stops.push(
     Events.onTagItemsUpdated(() => {
-      app.shared.tagItemsVersion = app.shared.tagItemsVersion + 1;
       actions.readTaggedItems();
     }),
   );
@@ -91,6 +67,8 @@ export function wireEvents(): void {
     }),
   );
 
+  // A captured or refreshed bookmark: the row already crosses natively;
+  // replace any stale row for the same id.
   stops.push(
     Events.onBookmarkEntryAdded((entry) => {
       app.shared.bookmarks = [
@@ -110,40 +88,32 @@ export function wireEvents(): void {
     }),
   );
 
-  // Every settings emission applies the theme and refetches the lists at the
-  // new history size; the mirror is normalized before it lands.
+  stops.push(
+    Events.onFilesUpdated(() => {
+      actions.refetchFiles();
+    }),
+  );
+
+  // Every settings emission: the funnel applies theme, shortcut and mirror.
   stops.push(
     Events.onSettingsChanged((settings) => {
-      const normalized: SettingsEntry = {
-        ...settings,
-        autolaunch: autolaunchEnabled(),
-        globalShortcut: normalizeShortcut(settings.globalShortcut ?? null),
-      };
-      applySettings(normalized);
-      syncGlobalShortcut(normalized.globalShortcut ?? null);
-      app.shared.settings = normalized;
+      applySettings(normalizeSettings(settings));
     }),
   );
 
   stops.push(
     Events.onBackendError((error) => {
-      const errorKey = key(error);
-      if (errorKey === startupErrorKey) return;
-      if (readingStartup) receivedDuringStartup.add(errorKey);
       showError(error);
     }),
   );
 }
 
-/** The startup error, read once after the listeners are up. */
+/** The startup error, read once after the listeners are up: a startup
+ * failure also emitted backend_error (delivered through the channel), and
+ * the toasts' dedupe drops the repeat. */
 export function settleStartupErrors(): void {
   const startupError = Clipper.readStartupError();
   if (startupError) {
-    startupErrorKey = key(startupError);
-    if (!receivedDuringStartup.has(startupErrorKey)) {
-      showError(startupError);
-    }
+    showError(startupError);
   }
-  readingStartup = false;
-  receivedDuringStartup.clear();
 }

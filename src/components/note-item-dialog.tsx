@@ -1,8 +1,8 @@
 // The expanded note — a fixed
 // fullscreen overlay over the window; the close button is the way out, as
 // in the clipboard's expanded view. Shared by the widget and the manager
-// windows; it renders only in the window whose row asked for it
-// (`expandedNoteSource`).
+// windows; it renders only in the window whose row asked for it (the
+// note's `source`).
 import { computed } from "nsh";
 import { Text } from "nsh";
 import { currentWindow } from "nsh/desktop";
@@ -21,34 +21,31 @@ export function NoteItemDialog() {
 
   // The expanded note's text parts (empty while nothing is expanded).
   const parts = computed(() => {
-    const note = app.widget.expandedNote;
+    const note = app.widget.expandedNote?.note;
     return note ? processText(note.entry) : [];
   });
 
+  // This window's row opened it (the note's `source` is the window id).
   return (
-    <If
-      when={
-        app.widget.expandedNote !== null &&
-        app.widget.expandedNoteSource === win.id
-      }
-    >
+    <If when={app.widget.expandedNote?.source === win.id}>
       <ExpandedView
         title="Note"
         accessibilityLabel="Close expanded note"
         onClose={() => (app.widget.expandedNote = null)}
         meta={
           <>
-            <If when={app.widget.expandedNote?.updated_time}>
+            <If when={app.widget.expandedNote?.note.updated_time}>
               <Text>
-                Updated: {formatDate(app.widget.expandedNote?.updated_time)}
+                Updated:{" "}
+                {formatDate(app.widget.expandedNote?.note.updated_time)}
               </Text>
             </If>
             <Text>
-              Created: {formatDate(app.widget.expandedNote?.created_time)}
+              Created: {formatDate(app.widget.expandedNote?.note.created_time)}
             </Text>
             <TagSwatches
               itemKind="note"
-              itemId={() => app.widget.expandedNote?.id ?? ""}
+              itemId={() => app.widget.expandedNote?.note.id ?? ""}
             />
           </>
         }

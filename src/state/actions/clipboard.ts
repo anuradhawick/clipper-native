@@ -1,19 +1,18 @@
 // The clipboard history: the watcher's polls, the entries' reads and the
-// watcher control.
+// watcher control. Mutations go to Rust and the mirror updates from the
+// events they announce — no local patches here.
 
 import { Clipboard } from "clipper-native";
-import type { ClipboardEvent } from "clipper-native";
 import { openPath } from "nsh/desktop";
 import { app } from "../signals";
 
 import { bookmarkActions } from "./bookmarks";
 
 export const clipboardActions = {
-  async refetchEntries(): Promise<void> {
-    const entries = Clipboard.readEntries(
+  refetchEntries(): void {
+    app.shared.entries = Clipboard.readEntries(
       app.shared.settings.clipboardHistorySize,
     );
-    app.shared.entries = entries;
   },
 
   copy(id: string): void {
@@ -34,12 +33,10 @@ export const clipboardActions = {
   },
 
   pause(): void {
-    app.shared.running = false;
     Clipboard.pauseWatcher();
   },
 
   resume(): void {
-    app.shared.running = true;
     Clipboard.resumeWatcher();
   },
 
@@ -53,12 +50,10 @@ export const clipboardActions = {
   },
 
   clear(): void {
-    app.shared.entries = [];
     Clipboard.deleteAll();
   },
 
   delete(id: string): void {
-    app.shared.entries = app.shared.entries.filter((e) => e.id != id);
     Clipboard.deleteOne(id);
   },
 

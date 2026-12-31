@@ -104,6 +104,7 @@ fn delete_all_files() -> Result<(), AppError> {
         std::fs::remove_dir_all(&files_path)?;
     }
     std::fs::create_dir_all(&files_path)?;
+    events::emit_files_updated();
     Ok(())
 }
 
@@ -114,6 +115,7 @@ fn delete_file(file: String) -> Result<(), AppError> {
     } else {
         std::fs::remove_file(&clipper_path)?;
     }
+    events::emit_files_updated();
     Ok(())
 }
 

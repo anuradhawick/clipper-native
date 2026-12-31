@@ -1,8 +1,8 @@
 // The bookmarks: the rows, their extraction from the clipboard text and the
-// favicon-bearing entries.
+// favicon-bearing entries. Mutations go to Rust and the mirror updates from
+// the events they announce — no local patches here.
 
 import { Bookmarks } from "clipper-native";
-import type { BookmarkItem } from "clipper-native";
 import { app } from "../signals";
 
 export const bookmarkActions = {
@@ -17,14 +17,10 @@ export const bookmarkActions = {
 
   deleteBookmark(id: string): void {
     Bookmarks.deleteOne(id);
-    app.shared.bookmarks = app.shared.bookmarks.filter(
-      (bookmark) => bookmark.id !== id,
-    );
   },
 
   clearBookmarks(): void {
     Bookmarks.deleteAll();
-    app.shared.bookmarks = [];
   },
 
   extractBookmarks(text: string): void {

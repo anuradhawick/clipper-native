@@ -31,6 +31,12 @@ fn notify_bookmarks_updated() {
     events::emit_bookmarks_updated();
 }
 
+// The deletes also clean up the tag items: announce that too, or the UI's
+// assignment list keeps the removed entries until an unrelated tag change.
+fn notify_tag_items_updated() {
+    events::emit_tag_items_updated();
+}
+
 /// Inserts or refreshes the bookmark, trims the history to the limit and
 /// cleans up the tag items of trimmed ones — one transaction.
 pub fn create(bookmark: &BookmarkItem) -> Result<(), AppError> {
@@ -119,6 +125,7 @@ pub fn delete(id: &str) -> Result<(), AppError> {
         Ok(())
     })?;
     notify_bookmarks_updated();
+    notify_tag_items_updated();
     Ok(())
 }
 
@@ -132,6 +139,7 @@ pub fn delete_all_bookmarks() -> Result<(), AppError> {
         Ok(())
     })?;
     notify_bookmarks_updated();
+    notify_tag_items_updated();
     Ok(())
 }
 

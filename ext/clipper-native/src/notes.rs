@@ -23,6 +23,12 @@ fn notify_notes_updated() {
     events::emit_notes_updated();
 }
 
+// The deletes also clean up the tag items: announce that too, or the UI's
+// assignment list keeps the removed entries until an unrelated tag change.
+fn notify_tag_items_updated() {
+    events::emit_tag_items_updated();
+}
+
 fn create(id: String, entry: String) -> Result<(), AppError> {
     log::info!("Creating note: {}", id);
     db::with_db(|conn| {
@@ -62,6 +68,7 @@ fn delete(id: String) -> Result<(), AppError> {
         Ok(())
     })?;
     notify_notes_updated();
+    notify_tag_items_updated();
     Ok(())
 }
 
@@ -75,6 +82,7 @@ fn delete_all_notes() -> Result<(), AppError> {
         Ok(())
     })?;
     notify_notes_updated();
+    notify_tag_items_updated();
     Ok(())
 }
 

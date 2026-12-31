@@ -121,7 +121,7 @@ impl From<&AppError> for BackendErrorPayload {
 /// Reports `error` on the `backend_error` event channel and returns it, so a
 /// module function's `Err` both reaches the UI's toasts and rejects on the
 /// JS side.
-pub fn report(error: AppError) -> AppError {
+fn report(error: AppError) -> AppError {
     events::emit_backend_error(BackendErrorPayload::from(&error));
     log::error!("{}", error);
     error

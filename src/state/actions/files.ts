@@ -1,4 +1,5 @@
-// The dropped files in managed storage.
+// The dropped files in managed storage. Dropped files land through the
+// `files_added_paths` event; deletes are Rust-only.
 
 import { Files } from "clipper-native";
 import { app } from "../signals";
@@ -11,19 +12,15 @@ export const fileActions = {
   },
 
   refetchFiles(): void {
-    // The rows cross the boundary natively now; the module returns
-    // FileEntry[].
     app.shared.files = Files.getEntries();
   },
 
   deleteFile(file: string): void {
     Files.deleteOne(file);
-    app.shared.files = app.shared.files.filter((f) => f.file !== file);
   },
 
   deleteAllFiles(): void {
     Files.deleteStoragePath();
-    app.shared.files = [];
   },
 
   getFilesPath(): string {

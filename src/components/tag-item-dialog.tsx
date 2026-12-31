@@ -15,18 +15,22 @@ import { ColorSwatchPicker } from "./color-swatch-picker";
 
 export function TagItemDialog() {
   const win = currentWindow();
-  // Opening the dialog for an item loads its tags and resets the draft.
-  // The linked signals re-seat whenever
-  // windowStateOf(win.id).tagDialog changes — the sanctioned way to follow a value (a signal
-  // written in an effect makes the graph run again from inside a run).
+  // Opening the dialog for an item seeds its tags (from the shared mirror,
+  // which the tag-items events keep fresh) and resets the draft. The linked
+  // signals re-seat whenever windowStateOf(win.id).tagDialog changes — the
+  // sanctioned way to follow a value (a signal written in an effect makes
+  // the graph run again from inside a run).
   const selectedTagIds = linkedSignal(() => {
     const data = windowStateOf(win.id).tagDialog;
     if (!data) {
       return [];
     }
-    return actions
-      .readItemTags(data.itemKind, data.itemId)
-      .map((tag) => tag.id);
+    return app.shared.taggedItems
+      .filter(
+        (item) =>
+          item.item_kind === data.itemKind && item.item_id === data.itemId,
+      )
+      .map((item) => item.tag_id);
   });
   const newTag = linkedSignal(() => {
     windowStateOf(win.id).tagDialog;
