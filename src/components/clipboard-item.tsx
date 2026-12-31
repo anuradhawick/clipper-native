@@ -5,7 +5,8 @@
 // The row's props are thunks: a List cell is recycled for another entry, so
 // every read of the entry goes through the thunk inside a binding.
 import { computed, Text, Scroll, Image } from "nsh";
-import type { ClipboardEventJson } from "clipper-native";
+import { imageSrc } from "../utils/images";
+import type { ClipboardEvent } from "clipper-native";
 import { Menu, MenuItem } from "nsh/base";
 import { currentWindow } from "nsh/desktop";
 import { app, actions, windowStateOf } from "../state";
@@ -22,7 +23,7 @@ const ITEM_HEIGHT = 120; // the virtualized row height
 
 export interface ClipboardItemProps {
   /** The entry, as a thunk (the List row's item). */
-  entry: () => ClipboardEventJson;
+  entry: () => ClipboardEvent;
 }
 
 export function ClipboardItem(props: ClipboardItemProps) {
@@ -38,10 +39,10 @@ export function ClipboardItem(props: ClipboardItemProps) {
   // The text entry's parts (plain text + URL spans). Empty for images.
   const parts = computed(() => {
     const current = entry();
-    if (current.kind !== "Text") {
+    if (current.kind !== "text") {
       return [];
     }
-    return processBytes(current.entry as Uint8Array);
+    return processBytes(current.entry);
   });
 
   // The expanded view renders in this window only: stamp which window asked
@@ -59,7 +60,7 @@ export function ClipboardItem(props: ClipboardItemProps) {
   };
 
   const saveAsNote = (): void => {
-    app.widget.newNoteEntry = asPlainText(entry().entry as Uint8Array);
+    app.widget.newNoteEntry = asPlainText(entry().entry);
     if (win.id === "main") {
       app.widget.page = "notes-new";
     } else {
@@ -87,7 +88,7 @@ export function ClipboardItem(props: ClipboardItemProps) {
             accessibilityLabel="Expand clipboard item"
           />
           <If
-            when={entry().kind === "Text"}
+            when={entry().kind === "text"}
             else={
               <FabButton
                 icon="open_in_new"
@@ -139,11 +140,11 @@ export function ClipboardItem(props: ClipboardItemProps) {
     >
       {/* the content */}
       <If
-        when={entry().kind === "Text"}
+        when={entry().kind === "text"}
         else={
           <Scroll style={{ flex: 1, minWidth: 0, minHeight: 0 }}>
             <Image
-              src={`data:image/png;base64,${entry().entry}`}
+              src={imageSrc(entry().entry)}
               style={{
                 width: "100%",
                 maxHeight: "100%",

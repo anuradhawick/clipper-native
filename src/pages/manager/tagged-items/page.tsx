@@ -7,7 +7,7 @@
 import { computed, signal } from "nsh";
 import type {
   BookmarkItem,
-  ClipboardEventJson,
+  ClipboardEvent,
   NoteItem,
   TagItem,
   TaggedItem,
@@ -31,7 +31,7 @@ import { BookmarkItem as BookmarkItemRow } from "../bookmarks/row";
  * time. */
 interface TaggedManagerItem {
   kind: string;
-  item: ClipboardEventJson | BookmarkItem | NoteItem;
+  item: ClipboardEvent | BookmarkItem | NoteItem;
   tags: TagItem[];
   latestTaggedAt: string;
 }
@@ -242,7 +242,7 @@ export function TaggedItemsPage() {
                   case "clipboard":
                     return (
                       <ClipboardItem
-                        entry={() => item.item as ClipboardEventJson}
+                        entry={() => item.item as ClipboardEvent}
                       />
                     );
                   case "bookmark":
@@ -295,10 +295,7 @@ function matchesSearch(item: TaggedManagerItem, query: string): boolean {
 
   switch (item.kind) {
     case "clipboard":
-      return matchesClipperEntry(
-        item.item as ClipboardEventJson,
-        normalizedQuery,
-      );
+      return matchesClipperEntry(item.item as ClipboardEvent, normalizedQuery);
     case "bookmark":
       return matchesBookmark(item.item as BookmarkItem, normalizedQuery);
     case "note":

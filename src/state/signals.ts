@@ -12,7 +12,7 @@
 import { computed, signal } from "nsh";
 import type {
   BookmarkItem,
-  ClipboardEventJson,
+  ClipboardEvent,
   FileEntry,
   FilterItem,
   NoteItem,
@@ -63,7 +63,7 @@ export class WidgetState extends WindowDialogs {
   #dragOverlay = signal(false);
   #dragClearTimer: number | undefined;
   #newNoteEntry = signal("");
-  #expandedEntry = signal<ClipboardEventJson | null>(null);
+  #expandedEntry = signal<ClipboardEvent | null>(null);
   #expandedEntrySource = signal<string | null>(null);
   #expandedNote = signal<NoteItem | null>(null);
   #expandedNoteSource = signal<string | null>(null);
@@ -109,10 +109,10 @@ export class WidgetState extends WindowDialogs {
   }
 
   /** The expanded clipboard item dialog's entry, or null. */
-  get expandedEntry(): ClipboardEventJson | null {
+  get expandedEntry(): ClipboardEvent | null {
     return this.#expandedEntry();
   }
-  set expandedEntry(value: ClipboardEventJson | null) {
+  set expandedEntry(value: ClipboardEvent | null) {
     this.#expandedEntry.set(value);
   }
 
@@ -208,7 +208,7 @@ export class SharedState {
     () => this.#settings().lighting as LightingPreference,
   );
 
-  #entries = signal<ClipboardEventJson[]>([]);
+  #entries = signal<ClipboardEvent[]>([]);
   #running = signal(false);
   #notes = signal<NoteItem[]>([]);
   #files = signal<FileEntry[]>([]);
@@ -244,10 +244,10 @@ export class SharedState {
   }
 
   /** The clipboard history, newest first. */
-  get entries(): ClipboardEventJson[] {
+  get entries(): ClipboardEvent[] {
     return this.#entries();
   }
-  set entries(value: ClipboardEventJson[]) {
+  set entries(value: ClipboardEvent[]) {
     this.#entries.set(value);
   }
 

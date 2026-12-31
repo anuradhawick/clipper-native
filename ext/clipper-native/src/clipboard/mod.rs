@@ -14,8 +14,9 @@ use nsh_core::prelude::*;
 use crate::error::{AppError, guard};
 use crate::events;
 
-/// The entry's kind, as stored (`"text"`/`"image"`).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// The entry's kind, as stored (`"text"`/`"image"`); the derive renders the
+/// same spelling to TSX as a string union.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PropEnum)]
 pub enum ClipboardEventKind {
     Text,
     Image,
@@ -41,85 +42,15 @@ impl ClipboardEventKind {
     }
 }
 
-/// One clipboard history row.
-#[derive(Clone)]
+/// One clipboard history row — the row itself is what crosses to TSX (the
+/// `JsObject` derive marshals it natively): `entry` holds either kind's bytes
+/// (a `Uint8Array`), `kind` the `"text"`/`"image"` union.
+#[derive(Clone, JsObject)]
 pub struct ClipboardEvent {
     pub id: String,
     pub entry: Vec<u8>,
     pub kind: ClipboardEventKind,
     pub timestamp: String,
-}
-
-impl ClipboardEvent {
-    pub fn json(&self) -> ClipboardEventJson {
-        let entry = match self.kind {
-            ClipboardEventKind::Text => EntryJson::Text(self.entry.clone()),
-            ClipboardEventKind::Image => {
-                use base64::Engine;
-                EntryJson::Image(base64::engine::general_purpose::STANDARD.encode(&self.entry))
-            }
-        };
-        ClipboardEventJson {
-            id: self.id.clone(),
-            entry,
-            kind: match self.kind {
-                ClipboardEventKind::Text => "Text".into(),
-                ClipboardEventKind::Image => "Image".into(),
-            },
-            timestamp: self.timestamp.clone(),
-        }
-    }
-}
-
-/// The event payload: text entries carry their bytes (a `Uint8Array`), image
-/// entries their PNG as a base64 string. The same shape crosses the module
-/// path and the event bus (both native now).
-#[derive(Clone, JsObject)]
-pub struct ClipboardEventJson {
-    id: String,
-    entry: EntryJson,
-    kind: String,
-    timestamp: String,
-}
-
-#[derive(Clone)]
-enum EntryJson {
-    Text(Vec<u8>),
-    Image(String),
-}
-
-// The untagged union crosses natively as `Uint8Array | string`: the bytes by
-// type, the base64 as a string.
-impl nsh_core::element::JsValue for EntryJson {
-    fn ts_type(_types: &mut nsh_core::element::TsTypes) -> String {
-        "Uint8Array | string".into()
-    }
-
-    fn from_js(value: nsh_core::element::JsIn<'_>) -> Result<Self, nsh_core::element::PropError> {
-        if let Some(bytes) = value.as_bytes() {
-            Ok(Self::Text(bytes))
-        } else if let Some(text) = value.as_string() {
-            Ok(Self::Image(text))
-        } else {
-            Err(value.expected("a Uint8Array or a string"))
-        }
-    }
-
-    fn to_js<'a>(
-        &self,
-        host: &'a dyn nsh_core::element::JsHost,
-    ) -> Result<nsh_core::element::JsOwned<'a>, nsh_core::element::PropError> {
-        match self {
-            Self::Text(bytes) => Ok(nsh_core::element::JsOwned::new(
-                host,
-                host.new_bytes(bytes)?,
-            )),
-            Self::Image(text) => Ok(nsh_core::element::JsOwned::new(
-                host,
-                host.new_string(text)?,
-            )),
-        }
-    }
 }
 
 /// The clipboard module: the watcher's controls and the history's reads and
@@ -170,10 +101,9 @@ impl Clipboard {
         guard(Ok(watcher::read_status()))
     }
 
-    /// The newest `count` clipboard entries, newest first: text entries carry
-    /// their bytes as a `Uint8Array`, image entries their PNG as a base64
-    /// string.
-    pub fn read_entries(count: u32) -> Result<Vec<ClipboardEventJson>, AppError> {
+    /// The newest `count` clipboard entries, newest first: each entry's bytes
+    /// cross as a `Uint8Array`.
+    pub fn read_entries(count: u32) -> Result<Vec<ClipboardEvent>, AppError> {
         guard(repo::read_entries(count))
     }
 

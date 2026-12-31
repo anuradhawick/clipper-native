@@ -3,7 +3,8 @@
 // the way out. Shared by the widget and the manager windows; it renders
 // only in the window whose row asked for it (`expandedEntrySource`).
 import { computed, Image } from "nsh";
-import type { ClipboardEventJson } from "clipper-native";
+import { imageSrc } from "../utils/images";
+import type { ClipboardEvent } from "clipper-native";
 import { Text, View } from "nsh";
 import { currentWindow } from "nsh/desktop";
 import { app } from "../state";
@@ -23,10 +24,10 @@ export function ClipboardItemDialog() {
   // nothing is expanded).
   const parts = computed(() => {
     const entry = app.widget.expandedEntry;
-    if (!entry || entry.kind !== "Text") {
+    if (!entry || entry.kind !== "text") {
       return [];
     }
-    return processBytes(entry.entry as Uint8Array);
+    return processBytes(entry.entry);
   });
 
   return (
@@ -52,12 +53,12 @@ export function ClipboardItemDialog() {
           </>
         }
       >
-        <If when={app.widget.expandedEntry?.kind === "Text"}>
+        <If when={app.widget.expandedEntry?.kind === "text"}>
           <Text class="font-mono" style={{ fontSize: 14, lineHeight: 24 }}>
             <UrlParts parts={parts} />
           </Text>
         </If>
-        <If when={app.widget.expandedEntry?.kind === "Image"}>
+        <If when={app.widget.expandedEntry?.kind === "image"}>
           <View
             style={{
               flexDirection: "row",
@@ -67,7 +68,7 @@ export function ClipboardItemDialog() {
             }}
           >
             <Image
-              src={`data:image/png;base64,${app.widget.expandedEntry?.entry}`}
+              src={imageSrc(app.widget.expandedEntry?.entry)}
               style={{ maxWidth: "100%", objectFit: "contain" }}
               accessibilityLabel="Expanded clipboard image"
             />

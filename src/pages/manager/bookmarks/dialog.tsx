@@ -6,7 +6,7 @@ import { app } from "../../../state";
 import { TagSwatches } from "../../../components/tag-swatches";
 import { ExpandedView } from "../../../components/expanded-view";
 import { formatDate } from "../../../utils/format";
-import { bookmarkImageSrc } from "./row";
+import { imageSrc } from "../../../utils/images";
 
 export function BookmarkItemDialog() {
   return (
@@ -43,9 +43,7 @@ export function BookmarkItemDialog() {
           <If when={(app.manager.expandedBookmark?.image?.length ?? 0) > 0}>
             <View style={{ alignItems: "center" }}>
               <Image
-                src={bookmarkImageSrc(
-                  app.manager.expandedBookmark?.image ?? null,
-                )}
+                src={imageSrc(app.manager.expandedBookmark?.image ?? null)}
                 style={{ maxWidth: "100%", objectFit: "contain" }}
                 accessibilityLabel="Expanded bookmark preview"
               />

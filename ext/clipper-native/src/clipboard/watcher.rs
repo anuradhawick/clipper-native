@@ -265,7 +265,7 @@ pub fn poll_once() -> String {
 
 /// Pushes the new entry to the UI without waiting for a refetch.
 fn announce_entry(entry: &ClipboardEvent) {
-    events::emit_clipboard_entry_added(entry.json());
+    events::emit_clipboard_entry_added(entry.clone());
 }
 
 /// Seeds the change detection from the current clipboard and loads the saved

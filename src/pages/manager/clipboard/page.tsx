@@ -2,7 +2,7 @@
 // list with its search and the clear-all action. The rows are the shared
 // ClipboardItem.
 import { currentWindow } from "nsh/desktop";
-import type { ClipboardEventJson } from "clipper-native";
+import type { ClipboardEvent } from "clipper-native";
 import { List, Text, View } from "nsh";
 import { app, actions } from "../../../state";
 import { matchesClipperEntry } from "../../../utils/search";
@@ -54,7 +54,7 @@ export function ClipboardPage() {
       <List
         style={{ flex: 1, minWidth: 0, minHeight: 0 }}
         each={list.filtered()}
-        keyExtractor={(entry: ClipboardEventJson) => entry.id}
+        keyExtractor={(entry: ClipboardEvent) => entry.id}
         estimatedItemSize={ITEM_HEIGHT}
         empty={
           <View class="px-2 py-1">

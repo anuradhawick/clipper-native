@@ -7,11 +7,7 @@
 // subscription's stop function is held for the app's life.
 
 import { Clipper, Events } from "clipper-native";
-import type {
-  ClipboardEventJson,
-  FileEntry,
-  SettingsEntry,
-} from "clipper-native";
+import type { ClipboardEvent, FileEntry, SettingsEntry } from "clipper-native";
 import { app } from "./signals";
 import { actions } from "./actions";
 import { showError } from "./toasts";

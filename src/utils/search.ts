@@ -3,26 +3,20 @@
 // tagged-items page composes them behind its tag-text check.
 
 import { asPlainText } from "./text";
-import type {
-  BookmarkItem,
-  ClipboardEventJson,
-  NoteItem,
-} from "clipper-native";
+import type { BookmarkItem, ClipboardEvent, NoteItem } from "clipper-native";
 
 /** A clipboard entry matches when its text does; an image never matches. */
 export const matchesClipperEntry = (
-  entry: ClipboardEventJson,
+  entry: ClipboardEvent,
   query: string,
 ): boolean => {
   if (!query) {
     return true;
   }
-  if (entry.kind !== "Text") {
+  if (entry.kind !== "text") {
     return false;
   }
-  return asPlainText(entry.entry as Uint8Array)
-    .toLowerCase()
-    .includes(query.toLowerCase());
+  return asPlainText(entry.entry).toLowerCase().includes(query.toLowerCase());
 };
 
 export const matchesNote = (note: NoteItem, query: string): boolean => {

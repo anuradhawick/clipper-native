@@ -28,7 +28,7 @@ use nsh_core::element::{Callback, CallbackArgs};
 use nsh_core::prelude::*;
 
 use crate::bookmarks::BookmarkItem;
-use crate::clipboard::ClipboardEventJson;
+use crate::clipboard::ClipboardEvent;
 use crate::error::BackendErrorPayload;
 use crate::files::FileEntry;
 use crate::settings::SettingsEntry;
@@ -106,9 +106,8 @@ pub struct Events;
 #[module]
 impl Events {
     /// A clipboard entry was captured: its `{id, entry, kind, timestamp}`,
-    /// natively (text entries carry their bytes, image entries their PNG as a
-    /// base64 string).
-    pub fn on_clipboard_entry_added(listener: Callback<ClipboardEventJson, ()>) -> Stop {
+    /// natively (the entry's bytes cross as a `Uint8Array`).
+    pub fn on_clipboard_entry_added(listener: Callback<ClipboardEvent, ()>) -> Stop {
         subscribe(CLIPBOARD_ENTRY_ADDED, listener)
     }
 
@@ -164,7 +163,7 @@ impl Events {
 }
 
 /// Pushes the new clipboard entry to the UI without waiting for a refetch.
-pub fn emit_clipboard_entry_added(entry: ClipboardEventJson) {
+pub fn emit_clipboard_entry_added(entry: ClipboardEvent) {
     emit(CLIPBOARD_ENTRY_ADDED, entry);
 }
 

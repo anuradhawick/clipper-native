@@ -15,34 +15,10 @@ import { FabButton } from "../../../components/fab";
 import { MaterialIcon } from "../../../components/material-icon";
 import { RowCard } from "../../../components/row-card";
 import { formatDate } from "../../../utils/format";
+import { imageSrc } from "../../../utils/images";
 import { POPUP_CLASS, MENU_ITEM_CLASS } from "../../../components/classes";
 
 const ITEM_HEIGHT = 140; // the virtualized row height
-
-/** The bookmark's image bytes as a data URI (the nsh `<Image>` takes the
- * data URI directly). The MIME is sniffed from the magic bytes — the
- * fetched favicon could be a PNG, a JPEG, a GIF or an ICO. */
-export function bookmarkImageSrc(bytes: Uint8Array | null): string {
-  if (!bytes || bytes.length === 0) {
-    return "";
-  }
-  let mime = "image/png";
-  if (bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8) {
-    mime = "image/jpeg";
-  } else if (bytes.length > 3 && bytes[0] === 0x47 && bytes[1] === 0x49) {
-    mime = "image/gif";
-  } else if (bytes.length > 4 && bytes[0] === 0x00 && bytes[1] === 0x00) {
-    mime = "image/x-icon";
-  }
-  // Chunked: the bytes spread into fromCharCode a chunk at a time (a large
-  // favicon would overflow the call stack in one go).
-  let binary = "";
-  const CHUNK = 0x8000;
-  for (let i = 0; i < bytes.length; i += CHUNK) {
-    binary += String.fromCharCode(...bytes.slice(i, i + CHUNK));
-  }
-  return `data:${mime};base64,${btoa(binary)}`;
-}
 
 export interface BookmarkItemProps {
   /** The bookmark, as a thunk (the List row's item). */
@@ -169,7 +145,7 @@ export function BookmarkItem(props: BookmarkItemProps) {
               }}
             >
               <Image
-                src={bookmarkImageSrc(entry().image)}
+                src={imageSrc(entry().image)}
                 style={{
                   maxWidth: 180,
                   height: "auto",
