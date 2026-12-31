@@ -5,7 +5,6 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use jiff::Timestamp;
 use nsh_core::prelude::*;
 use rusqlite::params;
-use serde::Serialize;
 
 use crate::error::AppError;
 use crate::{db, events};
@@ -19,7 +18,7 @@ pub fn set_history_limit(history_limit: u32) {
 }
 
 /// One bookmark row; `image` is the favicon's bytes.
-#[derive(Serialize, JsObject, Clone)]
+#[derive(JsObject, Clone)]
 pub struct BookmarkItem {
     pub id: String,
     pub url: String,

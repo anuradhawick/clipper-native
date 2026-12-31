@@ -5,15 +5,12 @@
 use nsh_core::prelude::*;
 use std::path::{Path, PathBuf};
 
-use serde::Serialize;
-
 use crate::error::{AppError, guard};
 use crate::{db, events};
 
 /// One dropped file: it crosses to TSX natively (a `JsObject`, camelCase
 /// keys) and as JSON on the event channel.
-#[derive(Clone, Serialize, JsObject)]
-#[serde(rename_all = "camelCase")]
+#[derive(Clone, JsObject)]
 pub struct FileEntry {
     file: String,
     clipper_path: String,

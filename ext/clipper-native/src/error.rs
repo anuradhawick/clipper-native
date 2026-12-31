@@ -3,7 +3,6 @@
 //! module function fails.
 
 use nsh_core::prelude::*;
-use serde::Serialize;
 use std::sync::OnceLock;
 
 use crate::events;
@@ -73,12 +72,6 @@ impl From<regex::Error> for AppError {
     }
 }
 
-impl From<serde_json::Error> for AppError {
-    fn from(error: serde_json::Error) -> Self {
-        AppError::ValidationError(error.to_string())
-    }
-}
-
 impl From<arboard::Error> for AppError {
     fn from(error: arboard::Error) -> Self {
         AppError::IoError(error.to_string())
@@ -110,8 +103,7 @@ impl From<jiff::Error> for AppError {
 }
 
 /// The `{code, message}` payload of the `backend_error` event.
-#[derive(Debug, Serialize, JsObject, Clone)]
-#[serde(rename_all = "camelCase")]
+#[derive(Debug, JsObject, Clone)]
 pub struct BackendErrorPayload {
     pub code: String,
     pub message: String,

@@ -10,7 +10,6 @@ pub use watcher::{
 };
 
 use nsh_core::prelude::*;
-use serde::Serialize;
 
 use crate::error::{AppError, guard};
 use crate::events;
@@ -75,7 +74,7 @@ impl ClipboardEvent {
 /// The event payload: text entries carry their bytes (a `Uint8Array`), image
 /// entries their PNG as a base64 string. The same shape crosses the module
 /// path and the event bus (both native now).
-#[derive(Clone, Serialize, JsObject)]
+#[derive(Clone, JsObject)]
 pub struct ClipboardEventJson {
     id: String,
     entry: EntryJson,
@@ -83,8 +82,7 @@ pub struct ClipboardEventJson {
     timestamp: String,
 }
 
-#[derive(Clone, Serialize)]
-#[serde(untagged)]
+#[derive(Clone)]
 enum EntryJson {
     Text(Vec<u8>),
     Image(String),

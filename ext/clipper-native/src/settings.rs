@@ -4,7 +4,6 @@
 
 use nsh_core::prelude::*;
 use rusqlite::params;
-use serde::Serialize;
 
 use crate::error::{AppError, guard};
 use crate::{bookmarks, clipboard, db, events};
@@ -21,8 +20,7 @@ pub fn default_global_shortcut() -> &'static str {
 }
 
 /// The settings row; the wire keys are camelCase.
-#[derive(Debug, Serialize, JsObject, Clone)]
-#[serde(rename_all = "camelCase")]
+#[derive(Debug, JsObject, Clone)]
 pub struct SettingsEntry {
     pub color: String,
     pub lighting: String,
