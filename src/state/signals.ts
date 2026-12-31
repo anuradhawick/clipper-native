@@ -28,9 +28,34 @@ import type {
 import { defaultSettings } from "./types";
 import type { ColorPreference, LightingPreference } from "../utils/themes";
 
+// The per-window dialogs both window states carry: the tag dialog and the
+// action confirmation. They are this window's own — the dialog shows in the
+// window whose row asked for it.
+export class WindowDialogs {
+  #tagDialog = signal<TagDialogData | null>(null);
+  #confirm = signal<ConfirmData | null>(null);
+
+  /** The open tag dialog's item, or null — this window's own: the dialog
+   * shows in the window whose row asked for it. */
+  get tagDialog(): TagDialogData | null {
+    return this.#tagDialog();
+  }
+  set tagDialog(value: TagDialogData | null) {
+    this.#tagDialog.set(value);
+  }
+
+  /** The open action-confirmation dialog, or null — this window's own. */
+  get confirm(): ConfirmData | null {
+    return this.#confirm();
+  }
+  set confirm(value: ConfirmData | null) {
+    this.#confirm.set(value);
+  }
+}
+
 // The widget window's view state: which page routes, the nav-bar search,
 // the drop overlay and the expanded-item dialogs it shows.
-export class WidgetState {
+export class WidgetState extends WindowDialogs {
   #page = signal<Page>("clipboard");
   #search = signal("");
   #dragOverlay = signal(false);
@@ -39,8 +64,6 @@ export class WidgetState {
   #expandedEntrySource = signal<string | null>(null);
   #expandedNote = signal<NoteItem | null>(null);
   #expandedNoteSource = signal<string | null>(null);
-  #tagDialog = signal<TagDialogData | null>(null);
-  #confirm = signal<ConfirmData | null>(null);
 
   /** The routed page. */
   get page(): Page {
@@ -108,34 +131,15 @@ export class WidgetState {
   set expandedNoteSource(value: string | null) {
     this.#expandedNoteSource.set(value);
   }
-
-  /** The open tag dialog's item, or null — this window's own: the dialog
-   * shows in the window whose row asked for it. */
-  get tagDialog(): TagDialogData | null {
-    return this.#tagDialog();
-  }
-  set tagDialog(value: TagDialogData | null) {
-    this.#tagDialog.set(value);
-  }
-
-  /** The open action-confirmation dialog, or null — this window's own. */
-  get confirm(): ConfirmData | null {
-    return this.#confirm();
-  }
-  set confirm(value: ConfirmData | null) {
-    this.#confirm.set(value);
-  }
 }
 
 // The manager window's view state: its routing, its QR viewer window and
 // the expanded bookmark / tag-edit dialogs it shows.
-export class ManagerState {
+export class ManagerState extends WindowDialogs {
   #managerPage = signal<ManagerPage>("clipboard");
   #qrUrl = signal("");
   #expandedBookmark = signal<BookmarkEntry | null>(null);
   #tagEdit = signal<TagEntry | null>(null);
-  #tagDialog = signal<TagDialogData | null>(null);
-  #confirm = signal<ConfirmData | null>(null);
 
   /** The manager window's page (the widget shows its own page from
    * `WidgetState.page`; the two windows route independently). */
@@ -170,23 +174,6 @@ export class ManagerState {
   }
   set tagEdit(value: TagEntry | null) {
     this.#tagEdit.set(value);
-  }
-
-  /** The open tag dialog's item, or null — this window's own: the dialog
-   * shows in the window whose row asked for it. */
-  get tagDialog(): TagDialogData | null {
-    return this.#tagDialog();
-  }
-  set tagDialog(value: TagDialogData | null) {
-    this.#tagDialog.set(value);
-  }
-
-  /** The open action-confirmation dialog, or null — this window's own. */
-  get confirm(): ConfirmData | null {
-    return this.#confirm();
-  }
-  set confirm(value: ConfirmData | null) {
-    this.#confirm.set(value);
   }
 }
 
@@ -359,6 +346,6 @@ export const app: AppState = new AppState();
 
 // The window-state class of the window with this id: the widget's for the
 // main window, the manager's for every other (the QR viewer window opens no
-// dialog of its own).
-export const windowStateOf = (winId: string): WidgetState | ManagerState =>
+// dialog of its own). The two share the dialog pair (`WindowDialogs`).
+export const windowStateOf = (winId: string): WindowDialogs =>
   winId === "main" ? app.widget : app.manager;

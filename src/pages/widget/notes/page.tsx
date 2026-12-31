@@ -4,20 +4,19 @@
 import { computed } from "nsh";
 import { List, Text, View, Scroll } from "nsh";
 import { app, type NoteItem } from "../../../state";
+import { matchesNote } from "../../../utils/search";
 import { NoteItem as NoteItemRow } from "../../../components/note-item";
 import { NewNote } from "../../../components/new-note";
 
 const ITEM_HEIGHT = 120; // the virtualized row height
 
 export function NotesPage() {
+  // The nav bar's single search signal, filtered here.
   const filtered = computed(() => {
     const query = app.widget.search;
-    if (!query) {
-      return app.shared.notes;
-    }
-    return app.shared.notes.filter((note: NoteItem) =>
-      matchesSearch(note, query),
-    );
+    return query
+      ? app.shared.notes.filter((note: NoteItem) => matchesNote(note, query))
+      : app.shared.notes;
   });
 
   return (
@@ -57,12 +56,4 @@ export function NotesPage() {
       </If>
     </View>
   );
-}
-
-// The search predicate.
-function matchesSearch(note: NoteItem, query: string): boolean {
-  if (!query) {
-    return true;
-  }
-  return note.entry.toLowerCase().includes(query.toLowerCase());
 }

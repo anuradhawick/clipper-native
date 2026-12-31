@@ -9,16 +9,12 @@ import { View } from "nsh";
 import { app, actions } from "../../state";
 import { clipperBgStyle } from "../../utils/themes";
 import { NavBar } from "./components/nav-bar";
-import { DragDropOverlay } from "./components/drag-drop-overlay";
 import { ClipboardPage } from "./clipboard/page";
 import { NotesPage } from "./notes/page";
 import { FilesPage } from "./files/page";
 import { SettingsPage } from "./settings/page";
-import { ClipboardItemDialog } from "../../components/clipboard-item-dialog";
-import { NoteItemDialog } from "../../components/note-item-dialog";
-import { Toasts } from "../../components/toasts";
-import { ActionConfirmation } from "../../components/action-confirmation";
-import { TagItemDialog } from "../../components/tag-item-dialog";
+import { DragDropOverlay } from "./components/drag-drop-overlay";
+import { WindowOverlays } from "../../components/window-overlays";
 
 const MAIN_WINDOW_WIDTH = 800;
 const MAIN_WINDOW_HEIGHT = 400;
@@ -74,14 +70,11 @@ export function Widget() {
         </If>
       </View>
 
-      {/* the app-wide overlays: the drag hint, the error toasts, the dialogs
-          and the expanded-item views (all fixed over the window) */}
+      {/* the app-wide overlays: the drag hint, then the window's overlay set
+          (the toasts, the dialogs and the expanded-item views — all fixed
+          over the window) */}
       <DragDropOverlay />
-      <Toasts />
-      <ActionConfirmation />
-      <TagItemDialog />
-      <ClipboardItemDialog />
-      <NoteItemDialog />
+      <WindowOverlays />
     </View>
   );
 }

@@ -1,39 +1,20 @@
 // The bookmark list with its
 // search and the clear-all action. The rows are the manager's BookmarkItem
 // (the widget window has no bookmarks page).
-import { computed, signal } from "nsh";
 import { currentWindow } from "nsh/desktop";
 import { List, Text, View } from "nsh";
 import { app, actions, type BookmarkEntry } from "../../../state";
+import { matchesBookmark } from "../../../utils/search";
 import { BookmarkItem } from "./row";
 import { FabButton } from "../../../components/fab";
 import { PageHeader } from "../components/page-header";
+import { useSearchableList } from "../components/use-searchable-list";
 
 const ITEM_HEIGHT = 140; // the virtualized row height
 
 export function BookmarksPage() {
   const win = currentWindow();
-  const showSearch = signal(false);
-  const searchQuery = signal("");
-
-  const toggleSearch = (): void => {
-    const shouldShow = !showSearch();
-    showSearch.set(shouldShow);
-    if (!shouldShow) {
-      searchQuery.set("");
-    }
-  };
-
-  // The page's computed over the bookmarks.
-  const filtered = computed(() => {
-    const query = searchQuery();
-    if (!query) {
-      return app.shared.bookmarks;
-    }
-    return app.shared.bookmarks.filter((entry: BookmarkEntry) =>
-      matchesSearch(entry, query),
-    );
-  });
+  const list = useSearchableList(() => app.shared.bookmarks, matchesBookmark);
 
   const clearBookmarks = (): void => {
     actions.confirm(win.id, {
@@ -56,10 +37,10 @@ export function BookmarksPage() {
       <PageHeader
         title="Bookmarks"
         placeholder="Search bookmarks"
-        showSearch={showSearch}
-        searchQuery={searchQuery}
-        onSearchQuery={(value) => searchQuery.set(value)}
-        onToggleSearch={toggleSearch}
+        showSearch={list.showSearch}
+        searchQuery={list.searchQuery}
+        onSearchQuery={(value) => list.searchQuery.set(value)}
+        onToggleSearch={list.toggleSearch}
         actions={
           <FabButton
             icon="delete_sweep"
@@ -71,7 +52,7 @@ export function BookmarksPage() {
 
       <List
         style={{ flex: 1, minWidth: 0, minHeight: 0 }}
-        each={filtered()}
+        each={list.filtered()}
         keyExtractor={(entry: BookmarkEntry) => entry.id}
         estimatedItemSize={ITEM_HEIGHT}
         empty={
@@ -83,17 +64,5 @@ export function BookmarksPage() {
         {(entry) => <BookmarkItem entry={entry} />}
       </List>
     </View>
-  );
-}
-
-// The search predicate.
-function matchesSearch(entry: BookmarkEntry, query: string): boolean {
-  if (!query) {
-    return true;
-  }
-  const normalizedQuery = query.toLowerCase();
-  return (
-    entry.url.toLowerCase().includes(normalizedQuery) ||
-    entry.text.toLowerCase().includes(normalizedQuery)
   );
 }

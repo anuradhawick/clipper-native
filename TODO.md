@@ -222,58 +222,58 @@ check before packaging; handler-body line-count scan vs `56b2286`; empty-handler
 scan; prettier + cargo fmt; the running instance matches HEAD at the end).
 
 ### S1 — one source for the repeated class strings (−5 copies)
-- [ ] `src/components/classes.ts`: `POPUP_CLASS` (neutral) / `POPUP_CLASS_ACCENT`
+- [x] `src/components/classes.ts`: `POPUP_CLASS` (neutral) / `POPUP_CLASS_ACCENT`
       (the nav-bar's accent-token variant), `MENU_ITEM_CLASS` (the row hover recipe
       that appears verbatim in clipboard-item, note-item, bookmarks/row,
       files/icon and the nav-bar's accent variant), `CHIP_CLASS` (tag dialog),
       `CARD_BASE` ("rounded-lg border border-solid bg-slate-50/30 shadow-lg",
       written 6 times) + the composed card variants. nav-bar.tsx keeps exporting
       its two (settings imports them) as re-exports of the source.
-- [ ] `Badge` component: the red count pill is written twice with the same inline
+- [x] `Badge` component: the red count pill is written twice with the same inline
       style (fab.tsx's badge, nav-pane.tsx's paused-watcher badge).
 
 ### S2 — the row/dialog primitives (−3 skeletons, −4 part renderers, −3 dialogs)
-- [ ] `RowCard` + `RowFooter` + `RowActions`: the skeleton shared by
+- [x] `RowCard` + `RowFooter` + `RowActions`: the skeleton shared by
       clipboard-item, note-item and bookmarks/row (fixed-height outer, card class,
       absolute footer clearing the 108px action column, the two 50px action
       columns). The rows keep their own content/actions as children/slots.
-- [ ] `UrlParts`: the `Each of={parts()}` → Text / ContextMenu(open-in-browser +
+- [x] `UrlParts`: the `Each of={parts()}` → Text / ContextMenu(open-in-browser +
       QR) renderer is written four times (clipboard-item, note-item,
       clipboard-item-dialog, note-item-dialog). One component, props: parts.
-- [ ] `ExpandedView`: the three fullscreen expanded dialogs
+- [x] `ExpandedView`: the three fullscreen expanded dialogs
       (clipboard-item-dialog 142, note-item-dialog 124, bookmarks/dialog 113) are
       one shell: header (title, meta row with TagSwatches, close Fab) + body.
       Props: title, meta (ReactNode), onClose, children.
-- [ ] `ColorSwatchPicker`: the dot picker is written three times (tag-item-dialog,
+- [x] `ColorSwatchPicker`: the dot picker is written three times (tag-item-dialog,
       tags/page, tagged-items/page — the last with an outline instead of a
       boxShadow ring). One component: values, selected, onPick.
-- [ ] `SearchField`: nav-bar's 300px field and page-header's 600px field are the
+- [x] `SearchField`: nav-bar's 300px field and page-header's 600px field are the
       same shape (rounded box, transparent Input, clear button, focus-on-open
       effect). One component with a width prop.
 
 ### S3 — pages and state lose their twins
-- [ ] `src/utils/search.ts`: the three `matchesSearch` copies (widget clipboard
+- [x] `src/utils/search.ts`: the three `matchesSearch` copies (widget clipboard
       page, manager clipboard page, tagged-items page's clipboard case) become one
       `matchesClipperEntry` + per-kind predicates.
-- [ ] The three manager list pages (clipboard, bookmarks, notes) share the same
+- [x] The three manager list pages (clipboard, bookmarks, notes) share the same
       boilerplate (showSearch/searchQuery signals, toggleSearch, filtered
       computed, page shell styles, PageHeader, List + empty state). A
       `useSearchableList` hook (or a small `SearchablePage` wrapper) drops each
       page to its data + predicate.
-- [ ] `WindowDialogs` base class: `tagDialog`/`confirm` signals are written twice
+- [x] `WindowDialogs` base class: `tagDialog`/`confirm` signals are written twice
       (WidgetState, ManagerState). A base class holds them; `windowStateOf`
       returns the base type where only those two are read.
-- [ ] Both shells mount the same five overlays (Toasts, ActionConfirmation,
+- [x] Both shells mount the same five overlays (Toasts, ActionConfirmation,
       TagItemDialog, ClipboardItemDialog, NoteItemDialog) → one `WindowOverlays`
       component; the shells add their window-specific dialogs.
-- [ ] settings/page.tsx (650 lines, the largest file): split into the five cards
+- [x] settings/page.tsx (650 lines, the largest file): split into the five cards
       it already draws (theme, lighting, filters, advanced, danger zone) under
       `pages/widget/settings/`; the two history Selects become one data-driven
       row (the lighting selector's option array is the pattern); the filter
       block's inline "Are you sure?" reuses the file's own `InlineConfirm`;
       `patchSettings(partial)` replaces the two copy-pasted
       `app.shared.settings = {...}; actions.updateSettings({...})` pairs.
-- [ ] `src/utils/text.ts`: `processBytes` = decode + `processText` (the two
+- [x] `src/utils/text.ts`: `processBytes` = decode + `processText` (the two
       bodies are identical); replace the stateful `/g` `urlRegex.test()` with a
       fresh-regex test per part (the current code works only by the text/url
       alternation of `split` — a latent trap).

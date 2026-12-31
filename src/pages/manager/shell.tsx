@@ -13,13 +13,9 @@ import { NotesPage } from "./notes/page";
 import { BookmarksPage } from "./bookmarks/page";
 import { TaggedItemsPage } from "./tagged-items/page";
 import { TagsPage } from "./tags/page";
-import { Toasts } from "../../components/toasts";
-import { ActionConfirmation } from "../../components/action-confirmation";
-import { TagItemDialog } from "../../components/tag-item-dialog";
-import { ClipboardItemDialog } from "../../components/clipboard-item-dialog";
-import { NoteItemDialog } from "../../components/note-item-dialog";
 import { TagEditDialog } from "./tags/dialog";
 import { BookmarkItemDialog } from "./bookmarks/dialog";
+import { WindowOverlays } from "../../components/window-overlays";
 
 export function ManagerShell() {
   return (
@@ -80,14 +76,11 @@ export function ManagerShell() {
         </View>
       </View>
 
-      {/* the app-wide overlays: each window mounts its own set, and the
-          expanded-item views render only in the window whose row asked for
-          them (the source-window signals in the state) */}
-      <Toasts />
-      <ActionConfirmation />
-      <TagItemDialog />
-      <ClipboardItemDialog />
-      <NoteItemDialog />
+      {/* the app-wide overlays: the window's overlay set (the toasts, the
+          dialogs and the expanded-item views — each renders only in the
+          window whose row asked for it), then the manager's own (the
+          tag-edit and bookmark dialogs) */}
+      <WindowOverlays />
       <TagEditDialog />
       <BookmarkItemDialog />
     </View>

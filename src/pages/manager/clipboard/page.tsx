@@ -1,40 +1,20 @@
 // The clipboard history
 // list with its search and the clear-all action. The rows are the shared
 // ClipboardItem.
-import { computed, signal } from "nsh";
 import { currentWindow } from "nsh/desktop";
 import { List, Text, View } from "nsh";
 import { app, actions, type ClipperEntry } from "../../../state";
-import { asPlainText } from "../../../utils/text";
+import { matchesClipperEntry } from "../../../utils/search";
 import { ClipboardItem } from "../../../components/clipboard-item";
 import { FabButton } from "../../../components/fab";
 import { PageHeader } from "../components/page-header";
+import { useSearchableList } from "../components/use-searchable-list";
 
 const ITEM_HEIGHT = 120; // the virtualized row height
 
 export function ClipboardPage() {
   const win = currentWindow();
-  const showSearch = signal(false);
-  const searchQuery = signal("");
-
-  const toggleSearch = (): void => {
-    const shouldShow = !showSearch();
-    showSearch.set(shouldShow);
-    if (!shouldShow) {
-      searchQuery.set("");
-    }
-  };
-
-  // The page's computed over the history.
-  const filtered = computed(() => {
-    const query = searchQuery();
-    if (!query) {
-      return app.shared.entries;
-    }
-    return app.shared.entries.filter((entry: ClipperEntry) =>
-      matchesSearch(entry, query),
-    );
-  });
+  const list = useSearchableList(() => app.shared.entries, matchesClipperEntry);
 
   const clearClipboardHistory = (): void => {
     actions.confirm(win.id, {
@@ -57,10 +37,10 @@ export function ClipboardPage() {
       <PageHeader
         title="Clipboard"
         placeholder="Search clipboard"
-        showSearch={showSearch}
-        searchQuery={searchQuery}
-        onSearchQuery={(value) => searchQuery.set(value)}
-        onToggleSearch={toggleSearch}
+        showSearch={list.showSearch}
+        searchQuery={list.searchQuery}
+        onSearchQuery={(value) => list.searchQuery.set(value)}
+        onToggleSearch={list.toggleSearch}
         actions={
           <FabButton
             icon="delete_sweep"
@@ -72,7 +52,7 @@ export function ClipboardPage() {
 
       <List
         style={{ flex: 1, minWidth: 0, minHeight: 0 }}
-        each={filtered()}
+        each={list.filtered()}
         keyExtractor={(entry: ClipperEntry) => entry.id}
         estimatedItemSize={ITEM_HEIGHT}
         empty={
@@ -85,17 +65,4 @@ export function ClipboardPage() {
       </List>
     </View>
   );
-}
-
-// The search predicate.
-function matchesSearch(entry: ClipperEntry, query: string): boolean {
-  if (!query) {
-    return true;
-  }
-  if (entry.kind !== "Text") {
-    return false;
-  }
-  return asPlainText(entry.entry as number[])
-    .toLowerCase()
-    .includes(query.toLowerCase());
 }

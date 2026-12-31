@@ -1,10 +1,10 @@
-// The clipboard history list.
-// The search query filters the text entries; the list virtualizes at
+// The clipboard history
+// list. The search query filters the text entries; the list virtualizes at
 // 120px rows.
 import { computed } from "nsh";
 import { List } from "nsh";
 import { app, type ClipperEntry } from "../../../state";
-import { asPlainText } from "../../../utils/text";
+import { matchesClipperEntry } from "../../../utils/search";
 import { ClipboardItem } from "../../../components/clipboard-item";
 import { Text, View } from "nsh";
 
@@ -14,12 +14,11 @@ export function ClipboardPage() {
   // The nav bar's single search signal, filtered here.
   const filtered = computed(() => {
     const query = app.widget.search;
-    if (!query) {
-      return app.shared.entries;
-    }
-    return app.shared.entries.filter((entry: ClipperEntry) =>
-      matchesSearch(entry, query),
-    );
+    return query
+      ? app.shared.entries.filter((entry: ClipperEntry) =>
+          matchesClipperEntry(entry, query),
+        )
+      : app.shared.entries;
   });
 
   return (
@@ -39,17 +38,4 @@ export function ClipboardPage() {
       </List>
     </View>
   );
-}
-
-// The search predicate.
-function matchesSearch(entry: ClipperEntry, query: string): boolean {
-  if (!query) {
-    return true;
-  }
-  if (entry.kind !== "Text") {
-    return false;
-  }
-  return asPlainText(entry.entry as number[])
-    .toLowerCase()
-    .includes(query.toLowerCase());
 }

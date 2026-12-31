@@ -16,12 +16,17 @@ import {
   type TaggedItem,
   type TaggedItemKind,
 } from "../../../state";
-import { asPlainText } from "../../../utils/text";
+import {
+  matchesBookmark,
+  matchesClipperEntry,
+  matchesNote,
+} from "../../../utils/search";
 import { ClipboardItem } from "../../../components/clipboard-item";
 import { NoteItem as NoteItemRow } from "../../../components/note-item";
 import { ColorSwatchPicker } from "../../../components/color-swatch-picker";
 import { FabButton } from "../../../components/fab";
 import { PageHeader } from "../components/page-header";
+import { useSearchableList } from "../components/use-searchable-list";
 import { BookmarkItem } from "../bookmarks/row";
 
 /** One tagged item: the row's data plus its tags and its newest tagging
@@ -37,17 +42,7 @@ const getItemKey = (itemKind: TaggedItemKind, itemId: string): string =>
   `${itemKind}:${itemId}`;
 
 export function TaggedItemsPage() {
-  const showSearch = signal(false);
-  const searchQuery = signal("");
   const selectedColorValues = signal<string[]>([]);
-
-  const toggleSearch = (): void => {
-    const shouldShow = !showSearch();
-    showSearch.set(shouldShow);
-    if (!shouldShow) {
-      searchQuery.set("");
-    }
-  };
 
   const toggleColor = (kind: string): void => {
     selectedColorValues.update((selectedColors) =>
@@ -139,11 +134,14 @@ export function TaggedItemsPage() {
 
     return items
       .filter((item) => matchesColorFilter(item, selectedColorValues()))
-      .filter((item) => matchesSearch(item, searchQuery()))
       .sort((left, right) =>
         right.latestTaggedAt.localeCompare(left.latestTaggedAt),
       );
   });
+
+  // The search field's state and the query filter, as the other manager
+  // list pages wear them.
+  const list = useSearchableList(taggedItems, matchesSearch);
 
   const hasTaggedAssignments = computed(
     () => app.shared.taggedItems.length > 0,
@@ -173,10 +171,10 @@ export function TaggedItemsPage() {
       <PageHeader
         title="Tagged Items"
         placeholder="Search tagged items"
-        showSearch={showSearch}
-        searchQuery={searchQuery}
-        onSearchQuery={(value) => searchQuery.set(value)}
-        onToggleSearch={toggleSearch}
+        showSearch={list.showSearch}
+        searchQuery={list.searchQuery}
+        onSearchQuery={(value) => list.searchQuery.set(value)}
+        onToggleSearch={list.toggleSearch}
       />
 
       {/* the color filter row */}
@@ -226,7 +224,7 @@ export function TaggedItemsPage() {
 
       {/* the rows */}
       <If
-        when={taggedItems().length > 0}
+        when={list.filtered().length > 0}
         else={
           <View class="m-1">
             <Text>
@@ -239,7 +237,7 @@ export function TaggedItemsPage() {
       >
         <Scroll style={{ flex: 1, minWidth: 0, minHeight: 0 }}>
           <View style={{ flexDirection: "column", paddingVertical: 4 }}>
-            <Each of={taggedItems()}>
+            <Each of={list.filtered()}>
               {(taggedItem) => {
                 const item = taggedItem();
                 switch (item.kind) {
@@ -277,6 +275,8 @@ function matchesColorFilter(
   return selectedColors.every((selectedColor) => itemColors.has(selectedColor));
 }
 
+// The search predicate: the tag text first, then the item's own text by
+// kind — the shared per-kind predicates.
 function matchesSearch(item: TaggedManagerItem, query: string): boolean {
   const normalizedQuery = query.trim().toLowerCase();
   if (!normalizedQuery) {
@@ -292,26 +292,12 @@ function matchesSearch(item: TaggedManagerItem, query: string): boolean {
   }
 
   switch (item.kind) {
-    case "clipboard": {
-      const entry = item.item as ClipperEntry;
-      if (entry.kind !== "Text") {
-        return false;
-      }
-      return asPlainText(entry.entry as number[])
-        .toLowerCase()
-        .includes(normalizedQuery);
-    }
-    case "bookmark": {
-      const entry = item.item as BookmarkEntry;
-      return (
-        entry.url.toLowerCase().includes(normalizedQuery) ||
-        entry.text.toLowerCase().includes(normalizedQuery)
-      );
-    }
-    case "note": {
-      const entry = item.item as NoteItem;
-      return entry.entry.toLowerCase().includes(normalizedQuery);
-    }
+    case "clipboard":
+      return matchesClipperEntry(item.item as ClipperEntry, normalizedQuery);
+    case "bookmark":
+      return matchesBookmark(item.item as BookmarkEntry, normalizedQuery);
+    case "note":
+      return matchesNote(item.item as NoteItem, normalizedQuery);
   }
 
   return false;
