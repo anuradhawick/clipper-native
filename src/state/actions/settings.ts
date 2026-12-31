@@ -14,13 +14,13 @@ export const settingsActions = {
     // there, before the row is written. The row write emits settings_changed,
     // which updates the mirror.
     setAutolaunch(settings.autolaunch);
-    SettingsModule.update(JSON.stringify(settings));
+    SettingsModule.update(settings);
   },
 
   readSettings(): Settings {
     // The row's autolaunch field is a placeholder (the system owns the real
     // state); the mirror carries it. The shortcut spelling is normalized.
-    const settings = JSON.parse(SettingsModule.read()) as Settings;
+    const settings = SettingsModule.read() as Settings;
     return {
       ...settings,
       autolaunch: autolaunchEnabled(),

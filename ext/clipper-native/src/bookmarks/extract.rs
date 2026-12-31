@@ -236,7 +236,7 @@ pub async fn extract_and_save(text: String) {
 
 /// Re-fetches a bookmark's metadata and refreshes it; unlike the watcher's
 /// hop, a fetch failure here reaches the UI as an error.
-pub async fn update_entry(id: String) -> Result<String, AppError> {
+pub async fn update_entry(id: String) -> Result<BookmarkItem, AppError> {
     log::info!("Updating bookmark: {}", id);
     let existing = repo::get(&id)?;
 
@@ -258,5 +258,5 @@ pub async fn update_entry(id: String) -> Result<String, AppError> {
         events::emit(events::names::BOOKMARK_ENTRY_ADDED, &json);
     }
 
-    serde_json::to_string(&updated).map_err(Into::into)
+    Ok(updated)
 }

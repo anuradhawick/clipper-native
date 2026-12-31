@@ -3,30 +3,33 @@
 //! per-item queries).
 
 use jiff::Timestamp;
+use nsh_core::prelude::*;
 use rusqlite::params;
-use serde::Serialize;
 use uuid::Uuid;
 
 use crate::error::AppError;
 use crate::{db, events};
 
 /// One tag row; `kind` holds the color name.
-#[derive(Serialize)]
-struct TagItem {
-    id: String,
-    tag: String,
-    kind: String,
-    timestamp: String,
+#[derive(JsObject)]
+pub struct TagItem {
+    pub id: String,
+    pub tag: String,
+    pub kind: String,
+    pub timestamp: String,
 }
 
-/// One tag assignment; its JSON keeps the snake_case keys.
-#[derive(Serialize)]
-struct TaggedItem {
-    id: String,
-    tag_id: String,
-    item_kind: String,
-    item_id: String,
-    timestamp: String,
+/// One tag assignment; the wire keys stay snake_case.
+#[derive(JsObject)]
+pub struct TaggedItem {
+    pub id: String,
+    #[prop(rename = "tag_id")]
+    pub tag_id: String,
+    #[prop(rename = "item_kind")]
+    pub item_kind: String,
+    #[prop(rename = "item_id")]
+    pub item_id: String,
+    pub timestamp: String,
 }
 
 fn notify_tags_updated() {
@@ -91,7 +94,7 @@ pub fn set_item_tags(
     item_kind: String,
     item_id: String,
     tag_ids: Vec<String>,
-) -> Result<String, AppError> {
+) -> Result<Vec<TagItem>, AppError> {
     validate_tagged_item_kind(&item_kind)?;
     log::info!(
         "Setting tags for tagged item: {} {} {:?}",
@@ -127,14 +130,14 @@ pub fn set_item_tags(
     })?;
 
     notify_tag_items_updated();
-    read_item_tags_json(&item_kind, &item_id)
+    read_item_tags(&item_kind, &item_id)
 }
 
 pub fn assign_item_tag(
     tag_id: String,
     item_kind: String,
     item_id: String,
-) -> Result<String, AppError> {
+) -> Result<TaggedItem, AppError> {
     validate_tagged_item_kind(&item_kind)?;
     log::info!(
         "Assigning tag to item: {} {} {}",
@@ -176,7 +179,6 @@ pub fn assign_item_tag(
         )
         .map_err(Into::into)
     })
-    .map(|item| serde_json::to_string(&item).unwrap_or_default())
 }
 
 pub fn remove_item_tag(tag_id: String, item_kind: String, item_id: String) -> Result<(), AppError> {
@@ -198,7 +200,7 @@ pub fn remove_item_tag(tag_id: String, item_kind: String, item_id: String) -> Re
     Ok(())
 }
 
-fn read_item_tags(item_kind: &str, item_id: &str) -> Result<Vec<TagItem>, AppError> {
+pub fn read_item_tags(item_kind: &str, item_id: &str) -> Result<Vec<TagItem>, AppError> {
     log::info!("Reading item tags: {} {}", item_kind, item_id);
     db::with_db(|conn| {
         let mut statement = conn.prepare(
@@ -224,13 +226,9 @@ fn read_item_tags(item_kind: &str, item_id: &str) -> Result<Vec<TagItem>, AppErr
     })
 }
 
-pub fn read_item_tags_json(item_kind: &str, item_id: &str) -> Result<String, AppError> {
-    Ok(serde_json::to_string(&read_item_tags(item_kind, item_id)?)?)
-}
-
-pub fn read_tagged_items() -> Result<String, AppError> {
+pub fn read_tagged_items() -> Result<Vec<TaggedItem>, AppError> {
     log::info!("Reading tagged items");
-    let json = db::with_db(|conn| {
+    let items = db::with_db(|conn| {
         let mut statement = conn.prepare("SELECT * FROM tag_items ORDER BY timestamp DESC")?;
         let rows = statement.query_map([], |row| {
             Ok(TaggedItem {
@@ -246,14 +244,14 @@ pub fn read_tagged_items() -> Result<String, AppError> {
         for item in rows {
             items.push(item?);
         }
-        Ok(serde_json::to_string(&items)?)
+        Ok(items)
     })?;
-    Ok(json)
+    Ok(items)
 }
 
-pub fn read() -> Result<String, AppError> {
+pub fn read() -> Result<Vec<TagItem>, AppError> {
     log::info!("Reading tags");
-    let json = db::with_db(|conn| {
+    let items = db::with_db(|conn| {
         let mut statement = conn.prepare("SELECT * FROM tags ORDER BY timestamp DESC")?;
         let rows = statement.query_map([], |row| {
             Ok(TagItem {
@@ -268,14 +266,14 @@ pub fn read() -> Result<String, AppError> {
         for item in rows {
             items.push(item?);
         }
-        Ok(serde_json::to_string(&items)?)
+        Ok(items)
     })?;
-    Ok(json)
+    Ok(items)
 }
 
-pub fn get_json(id: &str) -> Result<String, AppError> {
+pub fn get(id: &str) -> Result<TagItem, AppError> {
     log::info!("Getting tag: {}", id);
-    let json = db::with_db(|conn| {
+    db::with_db(|conn| {
         conn.query_row("SELECT * FROM tags WHERE id = ?", params![id], |row| {
             Ok(TagItem {
                 id: row.get("id")?,
@@ -286,6 +284,4 @@ pub fn get_json(id: &str) -> Result<String, AppError> {
         })
         .map_err(Into::into)
     })
-    .map(|item| serde_json::to_string(&item).unwrap_or_default())?;
-    Ok(json)
 }

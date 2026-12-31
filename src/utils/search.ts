@@ -16,7 +16,7 @@ export const matchesClipperEntry = (
   if (entry.kind !== "Text") {
     return false;
   }
-  return asPlainText(entry.entry as number[])
+  return asPlainText(entry.entry as Uint8Array)
     .toLowerCase()
     .includes(query.toLowerCase());
 };

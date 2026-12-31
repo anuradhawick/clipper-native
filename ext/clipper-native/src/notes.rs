@@ -4,19 +4,19 @@
 use jiff::Timestamp;
 use nsh_core::prelude::*;
 use rusqlite::params;
-use serde::Serialize;
 
 use crate::error::{AppError, guard};
 use crate::{db, events};
 
-/// One note; its JSON keeps the snake_case `created_time`/`updated_time`
-/// keys.
-#[derive(Serialize)]
-struct NoteItem {
-    id: String,
-    entry: String,
-    created_time: String,
-    updated_time: String,
+/// One note; the wire keys stay snake_case (`created_time`/`updated_time`).
+#[derive(JsObject)]
+pub struct NoteItem {
+    pub id: String,
+    pub entry: String,
+    #[prop(rename = "created_time")]
+    pub created_time: String,
+    #[prop(rename = "updated_time")]
+    pub updated_time: String,
 }
 
 fn notify_notes_updated() {
@@ -78,9 +78,9 @@ fn delete_all_notes() -> Result<(), AppError> {
     Ok(())
 }
 
-fn read() -> Result<String, AppError> {
+fn read() -> Result<Vec<NoteItem>, AppError> {
     log::info!("Reading notes");
-    let json = db::with_db(|conn| {
+    let notes = db::with_db(|conn| {
         let mut statement = conn.prepare("SELECT * FROM notes ORDER BY created_time DESC")?;
         let rows = statement.query_map([], |row| {
             Ok(NoteItem {
@@ -95,9 +95,9 @@ fn read() -> Result<String, AppError> {
         for note in rows {
             notes.push(note?);
         }
-        Ok(serde_json::to_string(&notes)?)
+        Ok(notes)
     })?;
-    Ok(json)
+    Ok(notes)
 }
 
 fn get(id: &str) -> Result<NoteItem, AppError> {
@@ -113,10 +113,6 @@ fn get(id: &str) -> Result<NoteItem, AppError> {
         })
         .map_err(Into::into)
     })
-}
-
-fn get_json(id: &str) -> Result<String, AppError> {
-    Ok(serde_json::to_string(&get(id)?)?)
 }
 
 /// Copies a note's text to the system clipboard, syncing the watcher so it
@@ -139,20 +135,19 @@ pub struct Notes;
 
 #[module]
 impl Notes {
-    /// Creates a note and returns it (`{id, entry, created_time,
-    /// updated_time}` JSON).
-    pub fn create_entry(id: String, entry: String) -> Result<String, AppError> {
+    /// Creates a note and returns it.
+    pub fn create_entry(id: String, entry: String) -> Result<NoteItem, AppError> {
         guard((|| {
             create(id.clone(), entry)?;
-            get_json(&id)
+            get(&id)
         })())
     }
 
     /// Updates a note's text and returns it.
-    pub fn update_entry(id: String, entry: String) -> Result<String, AppError> {
+    pub fn update_entry(id: String, entry: String) -> Result<NoteItem, AppError> {
         guard((|| {
             update(id.clone(), entry)?;
-            get_json(&id)
+            get(&id)
         })())
     }
 
@@ -166,8 +161,8 @@ impl Notes {
         guard(delete_all_notes())
     }
 
-    /// Every note, newest first, as a JSON array.
-    pub fn read_entries() -> Result<String, AppError> {
+    /// Every note, newest first.
+    pub fn read_entries() -> Result<Vec<NoteItem>, AppError> {
         guard(read())
     }
 

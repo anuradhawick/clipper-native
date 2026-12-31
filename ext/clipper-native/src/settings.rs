@@ -4,7 +4,7 @@
 
 use nsh_core::prelude::*;
 use rusqlite::params;
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 
 use crate::error::{AppError, guard};
 use crate::{bookmarks, clipboard, db, events};
@@ -20,8 +20,8 @@ pub fn default_global_shortcut() -> &'static str {
     "ctrl+alt+c"
 }
 
-/// The settings row; its JSON uses camelCase keys.
-#[derive(Debug, Serialize, Deserialize, Clone)]
+/// The settings row; the wire keys are camelCase.
+#[derive(Debug, Serialize, JsObject, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct SettingsEntry {
     pub color: String,
@@ -50,9 +50,9 @@ pub fn seed() -> Result<(), AppError> {
     })
 }
 
-fn read() -> Result<String, AppError> {
+fn read() -> Result<SettingsEntry, AppError> {
     log::info!("Reading settings");
-    let json = db::with_db(|conn| {
+    db::with_db(|conn| {
         conn.query_row("SELECT * FROM settings LIMIT 1", [], |row| {
             Ok(SettingsEntry {
                 color: row.get("color")?,
@@ -68,8 +68,6 @@ fn read() -> Result<String, AppError> {
         })
         .map_err(Into::into)
     })
-    .and_then(|settings| serde_json::to_string(&settings).map_err(Into::into))?;
-    Ok(json)
 }
 
 fn update(settings: SettingsEntry) -> Result<(), AppError> {
@@ -109,17 +107,13 @@ pub struct Settings;
 
 #[module]
 impl Settings {
-    /// Saves the settings (its `{color, lighting, …}` JSON) and announces
-    /// them (`settings_changed`).
-    pub fn update(settings: String) -> Result<(), AppError> {
-        guard((|| {
-            let settings: SettingsEntry = serde_json::from_str(&settings)?;
-            update(settings)
-        })())
+    /// Saves the settings and announces them (`settings_changed`).
+    pub fn update(settings: SettingsEntry) -> Result<(), AppError> {
+        guard(update(settings))
     }
 
-    /// The saved settings, as JSON.
-    pub fn read() -> Result<String, AppError> {
+    /// The saved settings.
+    pub fn read() -> Result<SettingsEntry, AppError> {
         guard(read())
     }
 }

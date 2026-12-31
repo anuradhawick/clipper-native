@@ -6,17 +6,15 @@ import type { TagEntry, TaggedItem, TaggedItemKind } from "../types";
 
 export const tagActions = {
   readTags(): void {
-    const tags = JSON.parse(Tags.readEntries()) as TagEntry[];
-    app.shared.tags = tags;
+    app.shared.tags = Tags.readEntries();
   },
 
   readTaggedItems(): void {
-    const taggedItems = JSON.parse(Tags.readItems()) as TaggedItem[];
-    app.shared.taggedItems = taggedItems;
+    app.shared.taggedItems = Tags.readItems() as TaggedItem[];
   },
 
   readItemTags(itemKind: TaggedItemKind, itemId: string): TagEntry[] {
-    return JSON.parse(Tags.readItemTags(itemKind, itemId)) as TagEntry[];
+    return Tags.readItemTags(itemKind, itemId);
   },
 
   async createTag(tag: string, kind = "slate"): Promise<TagEntry | undefined> {
@@ -24,9 +22,7 @@ export const tagActions = {
     if (!trimmedTag) {
       return undefined;
     }
-    const savedTag = JSON.parse(
-      Tags.createEntry(crypto.randomUUID(), trimmedTag, kind),
-    ) as TagEntry;
+    const savedTag = Tags.createEntry(crypto.randomUUID(), trimmedTag, kind);
     app.shared.tags = [
       savedTag,
       ...app.shared.tags.filter((item) => item.id !== savedTag.id),
@@ -39,9 +35,7 @@ export const tagActions = {
     if (!trimmedTag) {
       return;
     }
-    const savedTag = JSON.parse(
-      Tags.updateEntry(id, trimmedTag, kind),
-    ) as TagEntry;
+    const savedTag = Tags.updateEntry(id, trimmedTag, kind);
     app.shared.tags = app.shared.tags.map((item) =>
       item.id === id ? savedTag : item,
     );

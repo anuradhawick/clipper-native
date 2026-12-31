@@ -2,6 +2,7 @@
 //! surfaced to TSX as a `backend_error` event (`{code, message}`) whenever a
 //! module function fails.
 
+use nsh_core::prelude::*;
 use serde::Serialize;
 use std::sync::OnceLock;
 
@@ -109,7 +110,7 @@ impl From<jiff::Error> for AppError {
 }
 
 /// The `{code, message}` payload of the `backend_error` event.
-#[derive(Debug, Serialize, Clone)]
+#[derive(Debug, Serialize, JsObject, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct BackendErrorPayload {
     pub code: String,

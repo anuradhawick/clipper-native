@@ -26,7 +26,7 @@ const ITEM_HEIGHT = 140; // the virtualized row height
 /** The bookmark's image bytes as a data URI (the nsh `<Image>` takes the
  * data URI directly). The MIME is sniffed from the magic bytes — the
  * fetched favicon could be a PNG, a JPEG, a GIF or an ICO. */
-export function bookmarkImageSrc(bytes: number[] | null): string {
+export function bookmarkImageSrc(bytes: Uint8Array | null): string {
   if (!bytes || bytes.length === 0) {
     return "";
   }

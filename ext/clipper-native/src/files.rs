@@ -87,7 +87,11 @@ fn files_json(files_path: &Path) -> Result<Vec<FileEntry>, AppError> {
         files.push(FileEntry {
             file: file.to_string(),
             clipper_path: path.to_string_lossy().to_string(),
-            file_type: if path.is_dir() { "Directory".into() } else { "File".into() },
+            file_type: if path.is_dir() {
+                "Directory".into()
+            } else {
+                "File".into()
+            },
         });
     }
     Ok(files)

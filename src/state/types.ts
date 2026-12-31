@@ -1,5 +1,6 @@
-// The data shapes the Rust modules exchange as JSON, the page unions and the
-// tag palette.
+// The app-facing data shapes: rows cross the Rust boundary natively on the
+// module path (the generated `clipper-native` declarations are the contract)
+// and as JSON strings on the event bus; the page unions and the tag palette.
 
 import type { ColorPreference, LightingPreference } from "../utils/themes";
 
@@ -7,8 +8,8 @@ export type ClipperEntryKind = "Text" | "Image";
 
 export interface ClipperEntry {
   id: string;
-  /** Text entries: the bytes as a number array; image entries: the PNG as a base64 string. */
-  entry: number[] | string;
+  /** Text entries: their bytes; image entries: the PNG as a base64 string. */
+  entry: Uint8Array | string;
   kind: ClipperEntryKind;
   timestamp: string;
 }
@@ -38,12 +39,12 @@ export interface TaggedItem {
   timestamp: string;
 }
 
-/** A bookmark row; `image` is the favicon's bytes as a number array. */
+/** A bookmark row; `image` is the favicon's bytes. */
 export interface BookmarkEntry {
   id: string;
   url: string;
   text: string;
-  image: number[] | null;
+  image: Uint8Array | null;
   timestamp: string;
 }
 

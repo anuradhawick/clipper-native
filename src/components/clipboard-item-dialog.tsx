@@ -25,7 +25,7 @@ export function ClipboardItemDialog() {
     if (!entry || entry.kind !== "Text") {
       return [];
     }
-    return processBytes(entry.entry as number[]);
+    return processBytes(entry.entry as Uint8Array);
   });
 
   return (

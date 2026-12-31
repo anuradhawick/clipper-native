@@ -9,8 +9,8 @@ import { bookmarkActions } from "./bookmarks";
 
 export const clipboardActions = {
   async refetchEntries(): Promise<void> {
-    const entries = JSON.parse(
-      Clipboard.readEntries(app.shared.settings.clipboardHistorySize),
+    const entries = Clipboard.readEntries(
+      app.shared.settings.clipboardHistorySize,
     ) as ClipperEntry[];
     app.shared.entries = entries;
   },

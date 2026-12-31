@@ -19,8 +19,8 @@ export const processText = (text: string): TextPart[] =>
     type: isUrl(part) ? "url" : "text",
   }));
 
-export const processBytes = (bytes: Array<number>): TextPart[] =>
-  processText(new TextDecoder().decode(Uint8Array.from(bytes)));
+export const processBytes = (bytes: Uint8Array): TextPart[] =>
+  processText(new TextDecoder().decode(bytes));
 
-export const asPlainText = (bytes: Array<number>): string =>
-  new TextDecoder().decode(Uint8Array.from(bytes));
+export const asPlainText = (bytes: Uint8Array): string =>
+  new TextDecoder().decode(bytes);

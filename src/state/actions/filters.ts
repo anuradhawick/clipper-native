@@ -23,24 +23,22 @@ const normalizeRegex = (filterRegex: string): string => {
 
 export const filterActions = {
   readClipboardFilters(): void {
-    const filters = JSON.parse(Filters.readEntries()) as ClipboardFilter[];
-    app.shared.filters = filters;
+    app.shared.filters = Filters.readEntries();
   },
 
   createClipboardFilter(filterRegex: string): ClipboardFilter {
     const normalizedRegex = normalizeRegex(filterRegex);
-    const savedFilter = JSON.parse(
-      Filters.createEntry(crypto.randomUUID(), normalizedRegex),
-    ) as ClipboardFilter;
+    const savedFilter = Filters.createEntry(
+      crypto.randomUUID(),
+      normalizedRegex,
+    );
     app.shared.filters = [savedFilter, ...app.shared.filters];
     return savedFilter;
   },
 
   updateClipboardFilter(id: string, filterRegex: string): ClipboardFilter {
     const normalizedRegex = normalizeRegex(filterRegex);
-    const updatedFilter = JSON.parse(
-      Filters.updateEntry(id, normalizedRegex),
-    ) as ClipboardFilter;
+    const updatedFilter = Filters.updateEntry(id, normalizedRegex);
     app.shared.filters = app.shared.filters.map((filter) =>
       filter.id === id ? updatedFilter : filter,
     );

@@ -7,8 +7,7 @@ import type { BookmarkEntry } from "../types";
 
 export const bookmarkActions = {
   readBookmarks(): void {
-    const bookmarks = JSON.parse(Bookmarks.readEntries()) as BookmarkEntry[];
-    app.shared.bookmarks = bookmarks;
+    app.shared.bookmarks = Bookmarks.readEntries();
   },
 
   async updateBookmark(id: string): Promise<void> {

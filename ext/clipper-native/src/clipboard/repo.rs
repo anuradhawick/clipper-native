@@ -6,7 +6,7 @@ use std::io::Write;
 
 use rusqlite::params;
 
-use super::{ClipboardEvent, ClipboardEventKind};
+use super::{ClipboardEvent, ClipboardEventJson, ClipboardEventKind};
 use crate::error::AppError;
 use crate::{db, events};
 
@@ -60,10 +60,9 @@ fn notify_clipboard_updated() {
     events::emit(events::names::CLIPBOARD_UPDATED, "");
 }
 
-/// Reads the newest `count` entries, newest first, as a JSON array of
-/// `{id, entry, kind, timestamp}`.
-pub fn read_entries(count: u32) -> Result<String, AppError> {
-    let json = db::with_db(|conn| {
+/// Reads the newest `count` entries, newest first.
+pub fn read_entries(count: u32) -> Result<Vec<ClipboardEventJson>, AppError> {
+    let events = db::with_db(|conn| {
         let mut statement =
             conn.prepare("SELECT * FROM clipboard ORDER BY timestamp DESC LIMIT ?")?;
         let rows = statement.query_map(params![count], |row| {
@@ -89,9 +88,9 @@ pub fn read_entries(count: u32) -> Result<String, AppError> {
             );
         }
         log::info!("Read clipboard entries: {}", events.len());
-        Ok(serde_json::to_string(&events)?)
+        Ok(events)
     })?;
-    Ok(json)
+    Ok(events)
 }
 
 pub fn delete_one(id: String) -> Result<(), AppError> {

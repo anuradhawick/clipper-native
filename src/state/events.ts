@@ -33,7 +33,14 @@ export const applySettings = (settings: Settings): void => {
 
 export function wireEvents(): void {
   Events.on("clipboard_entry_added", (payload: string) => {
-    const entry = JSON.parse(payload) as ClipperEntry;
+    // The bus carries the entry as JSON: text bytes arrive as a number array,
+    // the app state holds one canonical shape (a Uint8Array).
+    const raw = JSON.parse(payload) as ClipperEntry;
+    const entry: ClipperEntry = {
+      ...raw,
+      entry:
+        typeof raw.entry === "string" ? raw.entry : Uint8Array.from(raw.entry),
+    };
     app.shared.entries = [entry, ...app.shared.entries].slice(
       0,
       app.shared.settings.clipboardHistorySize,
@@ -66,7 +73,13 @@ export function wireEvents(): void {
   });
 
   Events.on("bookmark_entry_added", (payload: string) => {
-    const entry = JSON.parse(payload) as BookmarkEntry;
+    // The bus carries the favicon as a JSON number array; the app state holds
+    // one canonical shape (a Uint8Array).
+    const raw = JSON.parse(payload) as BookmarkEntry;
+    const entry: BookmarkEntry = {
+      ...raw,
+      image: raw.image ? Uint8Array.from(raw.image) : null,
+    };
     app.shared.bookmarks = [
       entry,
       ...app.shared.bookmarks.filter((e) => e.id !== entry.id),
@@ -109,19 +122,9 @@ export function wireEvents(): void {
 export function settleStartupErrors(): void {
   const startupError = Clipper.readStartupError();
   if (startupError) {
-    startupErrorKey = key(
-      JSON.parse(startupError) as {
-        code?: string;
-        message?: string;
-      },
-    );
+    startupErrorKey = key(startupError);
     if (!receivedDuringStartup.has(startupErrorKey)) {
-      showError(
-        JSON.parse(startupError) as {
-          code?: string;
-          message?: string;
-        },
-      );
+      showError(startupError);
     }
   }
   readingStartup = false;

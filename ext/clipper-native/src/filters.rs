@@ -6,17 +6,18 @@ use jiff::Timestamp;
 use nsh_core::prelude::*;
 use regex::Regex;
 use rusqlite::params;
-use serde::{Deserialize, Serialize};
 
 use crate::db;
 use crate::error::{AppError, guard};
 
-/// One filter row.
-#[derive(Serialize, Deserialize)]
-struct FilterItem {
-    id: String,
-    filter_regex: String,
-    created_date: String,
+/// One filter row; the wire keys stay snake_case.
+#[derive(JsObject)]
+pub struct FilterItem {
+    pub id: String,
+    #[prop(rename = "filter_regex")]
+    pub filter_regex: String,
+    #[prop(rename = "created_date")]
+    pub created_date: String,
 }
 
 fn create(id: String, filter_regex: String) -> Result<(), AppError> {
@@ -65,9 +66,9 @@ fn delete_all_filters() -> Result<(), AppError> {
     Ok(())
 }
 
-fn read() -> Result<String, AppError> {
+fn read() -> Result<Vec<FilterItem>, AppError> {
     log::info!("Reading filters");
-    let json = db::with_db(|conn| {
+    let filters = db::with_db(|conn| {
         let mut statement = conn.prepare("SELECT * FROM filters ORDER BY created_date DESC")?;
         let rows = statement.query_map([], |row| {
             Ok(FilterItem {
@@ -81,9 +82,9 @@ fn read() -> Result<String, AppError> {
         for filter in rows {
             filters.push(filter?);
         }
-        Ok(serde_json::to_string(&filters)?)
+        Ok(filters)
     })?;
-    Ok(json)
+    Ok(filters)
 }
 
 fn get(id: &str) -> Result<FilterItem, AppError> {
@@ -100,17 +101,10 @@ fn get(id: &str) -> Result<FilterItem, AppError> {
     })
 }
 
-fn get_json(id: &str) -> Result<String, AppError> {
-    Ok(serde_json::to_string(&get(id)?)?)
-}
-
 /// Compiles every saved filter, skipping the ones that do not compile (an
 /// invalid regex in the database never takes the watcher down).
 pub fn compile_all() -> Result<Vec<Regex>, AppError> {
-    let json = read()?;
-    let filters: Vec<FilterItem> = serde_json::from_str(&json)
-        .map_err(|error| crate::error::AppError::RuntimeError(error.to_string()))?;
-    Ok(compile_filter_regexes(filters))
+    Ok(compile_filter_regexes(read()?))
 }
 
 fn compile_filter_regexes(filters: Vec<FilterItem>) -> Vec<Regex> {
@@ -155,20 +149,20 @@ pub struct Filters;
 
 #[module]
 impl Filters {
-    /// Creates a filter and returns it (`{id, filter_regex, created_date}`
-    /// JSON); the watcher starts dropping matching clipboard text.
-    pub fn create_entry(id: String, filter_regex: String) -> Result<String, AppError> {
+    /// Creates a filter and returns it; the watcher starts dropping matching
+    /// clipboard text.
+    pub fn create_entry(id: String, filter_regex: String) -> Result<FilterItem, AppError> {
         guard((|| {
             create(id.clone(), filter_regex)?;
-            get_json(&id)
+            get(&id)
         })())
     }
 
     /// Updates a filter's regex and returns it.
-    pub fn update_entry(id: String, filter_regex: String) -> Result<String, AppError> {
+    pub fn update_entry(id: String, filter_regex: String) -> Result<FilterItem, AppError> {
         guard((|| {
             update(id.clone(), filter_regex)?;
-            get_json(&id)
+            get(&id)
         })())
     }
 
@@ -182,8 +176,8 @@ impl Filters {
         guard(delete_all_filters())
     }
 
-    /// Every filter, newest first, as a JSON array.
-    pub fn read_entries() -> Result<String, AppError> {
+    /// Every filter, newest first.
+    pub fn read_entries() -> Result<Vec<FilterItem>, AppError> {
         guard(read())
     }
 }

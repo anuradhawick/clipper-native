@@ -55,12 +55,8 @@ impl Clipper {
         startup()
     }
 
-    /// The saved startup error, if a startup failed: its `{code, message}`
-    /// JSON, or "".
-    pub fn read_startup_error() -> String {
-        match error::read_startup_error() {
-            Some(payload) => serde_json::to_string(payload).unwrap_or_default(),
-            None => String::new(),
-        }
+    /// The saved startup error, if a startup failed.
+    pub fn read_startup_error() -> Option<error::BackendErrorPayload> {
+        error::read_startup_error().cloned()
     }
 }

@@ -3,6 +3,7 @@
 use std::sync::atomic::{AtomicU32, Ordering};
 
 use jiff::Timestamp;
+use nsh_core::prelude::*;
 use rusqlite::params;
 use serde::Serialize;
 
@@ -18,7 +19,7 @@ pub fn set_history_limit(history_limit: u32) {
 }
 
 /// One bookmark row; `image` is the favicon's bytes.
-#[derive(Serialize, Clone)]
+#[derive(Serialize, JsObject, Clone)]
 pub struct BookmarkItem {
     pub id: String,
     pub url: String,
@@ -135,9 +136,9 @@ pub fn delete_all_bookmarks() -> Result<(), AppError> {
     Ok(())
 }
 
-pub fn read() -> Result<String, AppError> {
+pub fn read() -> Result<Vec<BookmarkItem>, AppError> {
     log::info!("Reading bookmarks");
-    let json = db::with_db(|conn| {
+    let bookmarks = db::with_db(|conn| {
         let mut statement = conn.prepare("SELECT * FROM bookmarks ORDER BY timestamp DESC")?;
         let rows = statement.query_map([], |row| {
             Ok(BookmarkItem {
@@ -153,7 +154,7 @@ pub fn read() -> Result<String, AppError> {
         for bookmark in rows {
             bookmarks.push(bookmark?);
         }
-        Ok(serde_json::to_string(&bookmarks)?)
+        Ok(bookmarks)
     })?;
-    Ok(json)
+    Ok(bookmarks)
 }

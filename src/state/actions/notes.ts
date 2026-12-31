@@ -6,8 +6,7 @@ import type { NoteItem } from "../types";
 
 export const noteActions = {
   async readNotes(): Promise<void> {
-    const notes = JSON.parse(Notes.readEntries()) as NoteItem[];
-    app.shared.notes = notes;
+    app.shared.notes = Notes.readEntries();
   },
 
   async createNote(entry: string): Promise<void> {
@@ -15,8 +14,7 @@ export const noteActions = {
     if (entry.trim().length === 0) {
       return;
     }
-    const item: NoteItem = { id: crypto.randomUUID(), entry };
-    const savedItem = JSON.parse(Notes.createEntry(item.id, entry)) as NoteItem;
+    const savedItem = Notes.createEntry(crypto.randomUUID(), entry);
     app.shared.notes = [savedItem, ...app.shared.notes];
   },
 
@@ -40,7 +38,7 @@ export const noteActions = {
       noteActions.deleteNote(id);
       return;
     }
-    const savedItem = JSON.parse(Notes.updateEntry(id, entry)) as NoteItem;
+    const savedItem = Notes.updateEntry(id, entry);
     app.shared.notes = app.shared.notes.map((note) =>
       note.id !== id ? note : savedItem,
     );

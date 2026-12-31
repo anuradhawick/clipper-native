@@ -40,7 +40,7 @@ export function ClipboardItem(props: ClipboardItemProps) {
     if (current.kind !== "Text") {
       return [];
     }
-    return processBytes(current.entry as number[]);
+    return processBytes(current.entry as Uint8Array);
   });
 
   // The expanded view renders in this window only: stamp which window asked
@@ -58,7 +58,7 @@ export function ClipboardItem(props: ClipboardItemProps) {
   };
 
   const saveAsNote = (): void => {
-    app.widget.newNoteEntry = asPlainText(entry().entry as number[]);
+    app.widget.newNoteEntry = asPlainText(entry().entry as Uint8Array);
     if (win.id === "main") {
       app.widget.page = "notes-new";
     } else {
