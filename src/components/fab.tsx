@@ -1,7 +1,11 @@
-// The round 40px icon button. The surface wears the theme's `primary`
-// token class, which the engine re-styles live from the cssVars layer
-// (setTheme) — no dependence on when a component body re-runs.
+// The round 40px icon button: the engine's Button owns its behaviour —
+// presses, the disabled refusal, keyboard activation and its role for screen
+// readers — and leaves its look to the app. The surface wears the theme's
+// `primary` token class, which the engine re-styles live from the cssVars
+// layer (setTheme) — no dependence on when a component body re-runs; the
+// hover/active opacity is the state feedback a plain view lacked.
 import { Text, View } from "nsh";
+import { Button } from "nsh/base";
 import type { JSX, ViewStyle } from "nsh";
 import { MaterialIcon } from "./material-icon";
 import { Hint } from "./hint";
@@ -27,20 +31,17 @@ export interface FabButtonProps {
 }
 
 export function FabButton(props: FabButtonProps) {
-  // The surface wears the theme's primary token class, not an inline
-  // clipper-bg gradient: the engine re-styles token classes live from the
-  // cssVars layer (setTheme), with no dependence on when a component body
-  // happens to re-run — a body-read style went stale on views mounted at
-  // startup while later-mounted ones followed, splitting the nav bar's
-  // colours.
   return (
-    <View
+    <Button
       class={`w-10 h-10 rounded-full cursor-pointer flex items-center justify-center shadow-lg bg-primary ${
         props.disabled ? "opacity-50 cursor-default" : ""
       } ${props.class ?? ""}`}
       style={
         props.disabled ? { ...props.style, cursor: "default" } : props.style
       }
+      hoverStyle={{ opacity: 0.8 }}
+      activeStyle={{ opacity: 0.6 }}
+      disabled={props.disabled}
       onPress={props.disabled ? undefined : props.onPress}
       tooltip={
         props.tooltip !== undefined ? (
@@ -77,6 +78,6 @@ export function FabButton(props: FabButtonProps) {
           </Text>
         </View>
       ) : null}
-    </View>
+    </Button>
   );
 }
