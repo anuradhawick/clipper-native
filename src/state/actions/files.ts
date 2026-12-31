@@ -12,8 +12,9 @@ export const fileActions = {
   },
 
   refetchFiles(): void {
-    const files = JSON.parse(Files.getEntries()) as FileEntry[];
-    app.shared.files = files;
+    // The rows cross the boundary natively now (the module returns a
+    // FileEntry[]); the state's FileType union narrows the generated one.
+    app.shared.files = Files.getEntries() as FileEntry[];
   },
 
   deleteFile(file: string): void {

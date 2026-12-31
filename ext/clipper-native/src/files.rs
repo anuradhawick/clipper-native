@@ -10,13 +10,14 @@ use serde::Serialize;
 use crate::error::{AppError, guard};
 use crate::{db, events};
 
-/// One dropped file; its JSON uses camelCase `clipperPath`/`fileType` keys.
-#[derive(Serialize)]
+/// One dropped file: it crosses to TSX natively (a `JsObject`, camelCase
+/// keys) and as JSON on the event channel.
+#[derive(Serialize, JsObject)]
 #[serde(rename_all = "camelCase")]
-struct FileEntry {
+pub struct FileEntry {
     file: String,
     clipper_path: String,
-    file_type: &'static str,
+    file_type: String,
 }
 
 /// A `file:` URL to a local path, percent-decoded (Linux hosts them as
@@ -62,12 +63,12 @@ fn percent_decode(path: &str) -> Result<String, AppError> {
     Ok(String::from_utf8(out)?)
 }
 
-fn get_files() -> Result<String, AppError> {
+fn get_files() -> Result<Vec<FileEntry>, AppError> {
     let files_path = db::files_dir()?;
     files_json(&files_path)
 }
 
-fn files_json(files_path: &Path) -> Result<String, AppError> {
+fn files_json(files_path: &Path) -> Result<Vec<FileEntry>, AppError> {
     let mut files: Vec<FileEntry> = vec![];
     for entry in std::fs::read_dir(files_path)? {
         let path = entry?.path();
@@ -86,10 +87,10 @@ fn files_json(files_path: &Path) -> Result<String, AppError> {
         files.push(FileEntry {
             file: file.to_string(),
             clipper_path: path.to_string_lossy().to_string(),
-            file_type: if path.is_dir() { "Directory" } else { "File" },
+            file_type: if path.is_dir() { "Directory".into() } else { "File".into() },
         });
     }
-    Ok(serde_json::to_string(&files)?)
+    Ok(files)
 }
 
 fn get_files_path() -> Result<String, AppError> {
@@ -138,14 +139,14 @@ fn copy_dropped(files_path: PathBuf, uris: &[String]) -> Result<Vec<FileEntry>, 
             added_paths.push(FileEntry {
                 file: file_name.to_string(),
                 clipper_path: dest.to_string_lossy().to_string(),
-                file_type: "Directory",
+                file_type: "Directory".into(),
             });
         } else {
             std::fs::copy(&source, &dest).map_err(AppError::from)?;
             added_paths.push(FileEntry {
                 file: file_name.to_string(),
                 clipper_path: dest.to_string_lossy().to_string(),
-                file_type: "File",
+                file_type: "File".into(),
             });
         }
     }
@@ -179,9 +180,8 @@ pub struct Files;
 
 #[module]
 impl Files {
-    /// Every file in managed storage, as a JSON array of
-    /// `{file, clipperPath, fileType}`.
-    pub fn get_entries() -> Result<String, AppError> {
+    /// Every file in managed storage, as the managed store lists it.
+    pub fn get_entries() -> Result<Vec<FileEntry>, AppError> {
         guard(get_files())
     }
 
