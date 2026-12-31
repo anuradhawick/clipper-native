@@ -14,3 +14,19 @@ fmt-rust:
 # prettier over the TypeScript sources.
 fmt-ts:
 	npx --no-install prettier --write "src/**/*.ts" "src/**/*.tsx" App.tsx
+
+# The install pair. install builds the deb from the current tree and installs
+# it with apt — the desktop entry, the icon and the /usr/bin/clipper launcher
+# come with the package, and apt resolves its Depends (libgtk-4-1). The app's
+# data (clipboard history, notes, files) lives in the user's config/data dirs,
+# shared with any dev run of the same app id; uninstall removes the package
+# and leaves that data alone.
+
+# Install the app the way an end user would: build the deb, install it.
+install:
+	nsh package --target linux --format deb
+	sudo apt-get install -y .nsh/out/clipper_*.deb
+
+# Remove the installed package.
+uninstall:
+	sudo apt-get remove -y clipper
