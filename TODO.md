@@ -212,3 +212,93 @@ Two reports after the first manual pass, both fixed:
 - [x] Note for future agent sessions: the agent shell exports `XDG_CONFIG_HOME`/`XDG_DATA_HOME` into the agent data dirs, so an agent-launched instance reads its autostart entry from `$XDG_CONFIG_HOME/autostart/<app-id>.desktop`, never the user's `~/.config/autostart/`. An autolaunch checkbox toggled under the agent therefore never reaches the user's real state — launch with `env -u XDG_CONFIG_HOME -u XDG_DATA_HOME` to reproduce what the user sees.
 - [ ] Observation for the manual pass: a stray tag-create row (input + swatches) can show at the bottom of the manager window; it is not in the AT-SPI tree nor the window list (popup-layer surface, the DEVELOPMENT.md documented quirk family). If it reproduces on the user's instance, capture when it appears.
 - [x] "Always on top on all workspaces" is not an app-side fix on GNOME Wayland. The main window already declares `level="floating"` + `workspaces="all"`, but the engine's Linux backend documents levels/workspaces as attributes GTK 4 cannot set and leaves them to the window manager (same no-op in the GPUI backend); on Wayland mutter alone owns stacking and workspace membership, and no protocol lets an app make its toplevel above-everything or sticky. The EWMH route (GDK_BACKEND=x11 + `xprop` `_NET_WM_STATE_ABOVE`/`_NET_WM_DESKTOP=0`) sets but does not hold: mutter rewrites the state on focus changes (observed). What works is WM-side: a GNOME Shell extension calling Mutter's internals (`make_above()`/`stick()`), e.g. graham00/gnome-shell-extension-gnome-window-rules or carlo9890/gnome-window-control, matched on the app id. **Decision: none of that — the user relies on the global shortcut (`ctrl+alt+c`, set in their DB) to toggle the widget; the extension route stays documented here in case that changes.**
+
+## Phase 17 — Simplification pass (readable, concise, idiomatic)
+
+A study of every TS/TSX file and the Rust surface (2026-12-31) found the app's
+duplication concentrated in six families. Each step below is one commit,
+behaviour-preserving unless flagged, verified with the standing guards (nsh
+check before packaging; handler-body line-count scan vs `56b2286`; empty-handler
+scan; prettier + cargo fmt; the running instance matches HEAD at the end).
+
+### S1 — one source for the repeated class strings (−5 copies)
+- [ ] `src/components/classes.ts`: `POPUP_CLASS` (neutral) / `POPUP_CLASS_ACCENT`
+      (the nav-bar's accent-token variant), `MENU_ITEM_CLASS` (the row hover recipe
+      that appears verbatim in clipboard-item, note-item, bookmarks/row,
+      files/icon and the nav-bar's accent variant), `CHIP_CLASS` (tag dialog),
+      `CARD_BASE` ("rounded-lg border border-solid bg-slate-50/30 shadow-lg",
+      written 6 times) + the composed card variants. nav-bar.tsx keeps exporting
+      its two (settings imports them) as re-exports of the source.
+- [ ] `Badge` component: the red count pill is written twice with the same inline
+      style (fab.tsx's badge, nav-pane.tsx's paused-watcher badge).
+
+### S2 — the row/dialog primitives (−3 skeletons, −4 part renderers, −3 dialogs)
+- [ ] `RowCard` + `RowFooter` + `RowActions`: the skeleton shared by
+      clipboard-item, note-item and bookmarks/row (fixed-height outer, card class,
+      absolute footer clearing the 108px action column, the two 50px action
+      columns). The rows keep their own content/actions as children/slots.
+- [ ] `UrlParts`: the `Each of={parts()}` → Text / ContextMenu(open-in-browser +
+      QR) renderer is written four times (clipboard-item, note-item,
+      clipboard-item-dialog, note-item-dialog). One component, props: parts.
+- [ ] `ExpandedView`: the three fullscreen expanded dialogs
+      (clipboard-item-dialog 142, note-item-dialog 124, bookmarks/dialog 113) are
+      one shell: header (title, meta row with TagSwatches, close Fab) + body.
+      Props: title, meta (ReactNode), onClose, children.
+- [ ] `ColorSwatchPicker`: the dot picker is written three times (tag-item-dialog,
+      tags/page, tagged-items/page — the last with an outline instead of a
+      boxShadow ring). One component: values, selected, onPick.
+- [ ] `SearchField`: nav-bar's 300px field and page-header's 600px field are the
+      same shape (rounded box, transparent Input, clear button, focus-on-open
+      effect). One component with a width prop.
+
+### S3 — pages and state lose their twins
+- [ ] `src/utils/search.ts`: the three `matchesSearch` copies (widget clipboard
+      page, manager clipboard page, tagged-items page's clipboard case) become one
+      `matchesClipperEntry` + per-kind predicates.
+- [ ] The three manager list pages (clipboard, bookmarks, notes) share the same
+      boilerplate (showSearch/searchQuery signals, toggleSearch, filtered
+      computed, page shell styles, PageHeader, List + empty state). A
+      `useSearchableList` hook (or a small `SearchablePage` wrapper) drops each
+      page to its data + predicate.
+- [ ] `WindowDialogs` base class: `tagDialog`/`confirm` signals are written twice
+      (WidgetState, ManagerState). A base class holds them; `windowStateOf`
+      returns the base type where only those two are read.
+- [ ] Both shells mount the same five overlays (Toasts, ActionConfirmation,
+      TagItemDialog, ClipboardItemDialog, NoteItemDialog) → one `WindowOverlays`
+      component; the shells add their window-specific dialogs.
+- [ ] settings/page.tsx (650 lines, the largest file): split into the five cards
+      it already draws (theme, lighting, filters, advanced, danger zone) under
+      `pages/widget/settings/`; the two history Selects become one data-driven
+      row (the lighting selector's option array is the pattern); the filter
+      block's inline "Are you sure?" reuses the file's own `InlineConfirm`;
+      `patchSettings(partial)` replaces the two copy-pasted
+      `app.shared.settings = {...}; actions.updateSettings({...})` pairs.
+- [ ] `src/utils/text.ts`: `processBytes` = decode + `processText` (the two
+      bodies are identical); replace the stateful `/g` `urlRegex.test()` with a
+      fresh-regex test per part (the current code works only by the text/url
+      alternation of `split` — a latent trap).
+
+### S4 — small consistencies
+- [ ] events.ts: the three startup-error-dedupe module lets
+      (`receivedDuringStartup`/`readingStartup`/`startupErrorKey`) become one
+      small structure with a clear lifecycle.
+- [ ] `bookmarkImageSrc` moves out of bookmarks/row.tsx into `src/utils/images.ts`
+      (it is a util, exported across folders).
+- [ ] Rust (flagged, optional): the ~15 `log::info!("Reading …")` lines across
+      filters/notes/tags/bookmarks/settings are noise; mutations keep their log.
+      Decide before touching.
+
+### S5 — docs
+- [ ] DEVELOPMENT.md: record the shared-primitives map (classes.ts, RowCard,
+      UrlParts, ExpandedView, ColorSwatchPicker, SearchField) so the next pass
+      extends them instead of re-forking them.
+
+### Explicitly not in scope
+- Wire-format field names crossing JS↔Rust JSON stay (snake_case where they are).
+- The `windowStateOf` routing, the `<If when>` gating and the per-window dialog
+  isolation stay — they are the reactivity contract, not duplication.
+- themes.ts's two gradient tables (`colors` vs `clipperBg`) genuinely disagree on
+  yellow; unifying them is a visual change, not a simplification — leave unless
+  the user wants it.
+- The parked files-page drag flicker/drop question and the position-across-hide
+  platform finding stay parked/documented.
