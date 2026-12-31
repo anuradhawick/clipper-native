@@ -29,7 +29,7 @@ export function ClipboardPage() {
         keyExtractor={(entry: ClipperEntry) => entry.id}
         estimatedItemSize={ITEM_HEIGHT}
         empty={
-          <View class="px-2 py-1">
+          <View class="m-1">
             <Text>Your clipboard entries will appear here! 📖</Text>
           </View>
         }

@@ -1,10 +1,13 @@
 // The manager window's nav — five
 // entries (clipboard, notes, bookmarks, tagged items, and Manage Tags pinned
 // to the bottom). The clipboard entry carries a "-" badge while the watcher
-// is paused. The entries wear the primary token class, not an inline style:
-// token classes restyle live with setTheme, while an inline style on a
+// is paused. The entries are the engine's Button: it owns the press, the
+// keyboard activation and the role for screen readers, and leaves the look to
+// the app — the primary token class, not an inline style, because token
+// classes restyle live with setTheme while an inline style on a
 // startup-mounted view keeps the theme it was created with.
 import { Text, View } from "nsh";
+import { Button } from "nsh/base";
 import { app, type ManagerPage } from "../../../state";
 import { MaterialIcon } from "../../../components/material-icon";
 import { Badge } from "../../../components/badge";
@@ -33,6 +36,29 @@ const ENTRIES: NavEntry[] = [
   { icon: "settings", label: "Manage Tags", page: "tags", bottom: true },
 ];
 
+// One nav entry: the press belongs to the engine's Button, the look to the
+// class — the same hover/active opacity the app's other pressable surfaces
+// wear. The icon wears its badge at its corner, in a relative box.
+function NavEntryButton(props: { entry: NavEntry }) {
+  const entry = props.entry;
+  const badge = entry.badge?.();
+
+  return (
+    <Button
+      class="m-1 flex cursor-pointer items-center gap-2 rounded-lg p-2 bg-primary"
+      hoverStyle={{ opacity: 0.8 }}
+      activeStyle={{ opacity: 0.6 }}
+      onPress={() => (app.manager.managerPage = entry.page)}
+    >
+      <View style={{ position: "relative" }}>
+        <MaterialIcon name={entry.icon} style={{ fontSize: 20 }} />
+        {badge !== undefined ? <Badge text={badge} /> : null}
+      </View>
+      <Text style={{ fontSize: 16 }}>{entry.label}</Text>
+    </Button>
+  );
+}
+
 export function NavPane() {
   return (
     <View style={{ width: "20%", padding: 4, boxSizing: "border-box" }}>
@@ -46,34 +72,12 @@ export function NavPane() {
         }}
       >
         <Each of={ENTRIES.filter((entry) => !entry.bottom)}>
-          {(entry) => {
-            const badge = entry().badge?.();
-            return (
-              <View
-                class="m-1 flex cursor-pointer items-center gap-2 rounded-lg p-2 bg-primary"
-                onPress={() => (app.manager.managerPage = entry().page)}
-              >
-                <View style={{ position: "relative" }}>
-                  <MaterialIcon name={entry().icon} style={{ fontSize: 20 }} />
-                  {badge !== undefined ? <Badge text={badge} /> : null}
-                </View>
-                <Text style={{ fontSize: 16 }}>{entry().label}</Text>
-              </View>
-            );
-          }}
+          {(entry) => <NavEntryButton entry={entry()} />}
         </Each>
         {/* the spacer that pins the Manage Tags entry to the bottom */}
         <View style={{ flex: 1 }} />
         <Each of={ENTRIES.filter((entry) => entry.bottom)}>
-          {(entry) => (
-            <View
-              class="m-1 flex cursor-pointer items-center gap-2 rounded-lg p-2 bg-primary"
-              onPress={() => (app.manager.managerPage = entry().page)}
-            >
-              <MaterialIcon name={entry().icon} style={{ fontSize: 20 }} />
-              <Text style={{ fontSize: 16 }}>{entry().label}</Text>
-            </View>
-          )}
+          {(entry) => <NavEntryButton entry={entry()} />}
         </Each>
       </View>
     </View>
