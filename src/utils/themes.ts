@@ -227,7 +227,7 @@ export const applyColorPreference = (color: ColorPreference): void => {
 
 /**
  * Applies the lighting preference. The system theme is not watched (a user
- * decision — TODO.md phase 9), so `system` resolves to light for now.
+ * decision), so `system` resolves to light for now.
  */
 export const applyLighting = (lighting: LightingPreference): void => {
   setColorScheme(lighting === "system" ? "light" : lighting);

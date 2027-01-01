@@ -1,10 +1,10 @@
 # Clipper Native
 
-A clipboard manager for Linux, built on [Native Shell](https://nsh.dev): clipboard
-history, notes, bookmarks and tags in one small native app, with a global shortcut
-that raises the widget from anywhere.
+A clipboard manager for Linux and macOS, built on [Native Shell](https://nsh.dev):
+clipboard history, notes, bookmarks and tags in one small native app, with a global
+shortcut that raises the widget from anywhere.
 
-<p align="center"><img src="assets/icon.png" width="96" alt="Clipper Native icon"></p>
+<p align="center"><img src="assets/icon.png" width="320" alt="Clipper Native icon"></p>
 
 ## Features
 
@@ -24,7 +24,8 @@ that raises the widget from anywhere.
 ## Install
 
 Releases carry a Debian package and an AppImage for Linux x86_64 (Ubuntu 24.04 or
-newer; the Linux runtime needs GTK 4.14+).
+newer; the Linux runtime needs GTK 4.14+) and an ad-hoc-signed app bundle for
+macOS on Apple silicon.
 
 ### Debian and Ubuntu
 
@@ -47,6 +48,14 @@ chmod +x clipper-x86_64.AppImage
 The AppImage carries the app and its runtime, but not GTK 4 — the system's own
 provides it.
 
+### macOS (Apple silicon)
+
+Download `clipper-macos-arm64.zip`, unzip it and move `clipper.app` to
+`/Applications`. The bundle is ad-hoc signed, so Gatekeeper blocks the first
+launch: right-click (or control-click) the app, choose **Open**, and confirm in
+the dialog. A Developer ID-signed, notarized bundle would open like any other
+app; that needs signing certificates, so the release workflow does not do it yet.
+
 ### From source
 
 See [Building from source](#building-from-source) below.
@@ -55,13 +64,15 @@ See [Building from source](#building-from-source) below.
 
 Requirements: the [nsh toolchain](https://nsh.dev/docs/installation) (0.11 or
 newer), a Rust toolchain (the app's own crate lives in `ext/`), and on Linux
-`libgtk-4-dev` and `clang`. Building the AppImage also needs
-[appimagetool](https://github.com/AppImage/appimagetool) on your `PATH`.
+`libgtk-4-dev` and `clang`; on macOS the Xcode command line tools. Building the
+AppImage also needs [appimagetool](https://github.com/AppImage/appimagetool) on
+your `PATH`.
 
 ```sh
 git clone <this repository> && cd clipper-nsh
 nsh package --target linux --format deb       # .nsh/out/clipper_<version>_amd64.deb
 nsh package --target linux --format appimage  # .nsh/out/clipper-x86_64.AppImage
+nsh package --target macos --sign -            # .nsh/out/clipper.app + clipper-macos.map
 ```
 
 `nsh package --target linux` without a `--format` writes the same app as a
@@ -76,8 +87,7 @@ nsh test       # the headless tests
 ```
 
 The port notes, the engine quirks this app works around, and the component
-contracts are in [DEVELOPMENT.md](DEVELOPMENT.md); the migration checklist is in
-[TODO.md](TODO.md).
+contracts are in [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## License
 

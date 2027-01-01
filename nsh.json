@@ -11,12 +11,17 @@
     "windows": true,
     "openUrl": true,
     "fs": {
-      "read": ["${dataDir}", "${cacheDir}"]
+      "read": [
+        "${dataDir}",
+        "${cacheDir}"
+      ]
     }
   },
   "dependencies": {
     "clipper-native": {
       "path": "ext/clipper-native"
-    }
+    },
+    "nsh-icon": "^0.2.6",
+    "nsh-icon-lucide": "^0.2.6"
   }
 }
