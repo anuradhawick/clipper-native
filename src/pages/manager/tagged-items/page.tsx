@@ -14,6 +14,7 @@ import type {
 } from "clipper-native";
 import { Text, View, Scroll } from "nsh";
 import { app, TAG_COLORS } from "../../../state";
+import type { WindowView } from "../../../state";
 import {
   matchesBookmark,
   matchesClipperEntry,
@@ -39,7 +40,13 @@ interface TaggedManagerItem {
 const getItemKey = (itemKind: string, itemId: string): string =>
   `${itemKind}:${itemId}`;
 
-export function TaggedItemsPage() {
+export interface TaggedItemsPageProps {
+  /** The window's view state (this page's own window). */
+  win: WindowView;
+}
+
+export function TaggedItemsPage(props: TaggedItemsPageProps) {
+  const win = props.win;
   const selectedColorValues = signal<string[]>([]);
 
   const toggleColor = (kind: string): void => {
@@ -242,17 +249,24 @@ export function TaggedItemsPage() {
                   case "clipboard":
                     return (
                       <ClipboardItem
+                        win={win}
                         entry={() => item.item as ClipboardEvent}
                       />
                     );
                   case "bookmark":
                     return (
                       <BookmarkItemRow
+                        win={win}
                         entry={() => item.item as BookmarkItem}
                       />
                     );
                   case "note":
-                    return <NoteItemRow note={() => item.item as NoteItem} />;
+                    return (
+                      <NoteItemRow
+                        win={win}
+                        note={() => item.item as NoteItem}
+                      />
+                    );
                   default:
                     return null;
                 }

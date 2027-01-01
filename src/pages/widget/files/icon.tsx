@@ -6,8 +6,9 @@ import { Text, View } from "nsh";
 import type { FileEntry } from "clipper-native";
 import { PressEvent } from "nsh";
 import { ContextMenu, MenuItem } from "nsh/base";
-import { openPath, currentWindow } from "nsh/desktop";
+import { openPath } from "nsh/desktop";
 import { app, actions } from "../../../state";
+import type { WindowView } from "../../../state";
 import { Hint } from "../../../components/hint";
 import { MaterialIcon } from "../../../components/material-icon";
 import { POPUP_CLASS, MENU_ITEM_CLASS } from "../../../components/classes";
@@ -16,12 +17,14 @@ type FileFormat =
   "Zip" | "Image" | "Video" | "Audio" | "Text" | "Pdf" | "Unknown";
 
 export interface FileIconProps {
+  /** The window's view state (this icon's own window). */
+  win: WindowView;
   /** The file, as a thunk. */
   item: () => FileEntry;
 }
 
 export function FileIcon(props: FileIconProps) {
-  const win = currentWindow();
+  const win = props.win;
   const item = props.item;
 
   // The file format from the extension.
@@ -53,11 +56,11 @@ export function FileIcon(props: FileIconProps) {
   };
 
   const deleteFile = (): void => {
-    actions.confirm(win.id, {
+    win.confirm = {
       title: `Delete ${item().fileType === "File" ? "File" : "Folder"}`,
       message: `Are you sure you want to delete "${item().file}"?`,
       onConfirm: () => actions.deleteFile(item().file),
-    });
+    };
   };
 
   const openContainingFolder = (): void => {

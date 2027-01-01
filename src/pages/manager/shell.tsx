@@ -1,9 +1,12 @@
 // The manager window's shell — the
 // clipper-bg gradient, the nav pane (2/10) and the routed page (8/10).
 //
-// The pages switch on the shared `app.manager.managerPage` signal (the state is
-// engine-wide, so the manager window and the widget window read the same
-// groups; each window routes its own pages and mounts its own overlay set).
+// The shell is the manager window's root: it resolves the window's view state
+// (`app.manager`) once and hands it to the nav pane, the routed page and the
+// overlays as the `win` prop, so everything below reads and writes this
+// window's own state explicitly. (The state is engine-wide, so the manager
+// window and the widget window share the data groups; each window routes its
+// own pages and mounts its own overlay set.)
 import { View } from "nsh";
 import { app } from "../../state";
 import { clipperBgStyle } from "../../utils/themes";
@@ -18,6 +21,8 @@ import { BookmarkItemDialog } from "./bookmarks/dialog";
 import { WindowOverlays } from "../../components/window-overlays";
 
 export function ManagerShell() {
+  const win = app.manager;
+
   return (
     <View
       class="text-foreground"
@@ -30,7 +35,7 @@ export function ManagerShell() {
       }}
     >
       {/* the nav pane: 2/10 of the window */}
-      <NavPane />
+      <NavPane win={win} />
 
       {/* the routed page: 8/10 */}
       <View
@@ -53,25 +58,20 @@ export function ManagerShell() {
             paddingTop: 4, // pt-1
           }}
         >
-          <If when={app.manager.managerPage === "clipboard"}>
-            <ClipboardPage />
+          <If when={win.page === "clipboard"}>
+            <ClipboardPage win={win} />
           </If>
-          <If
-            when={
-              app.manager.managerPage === "notes" ||
-              app.manager.managerPage === "notes-new"
-            }
-          >
-            <NotesPage />
+          <If when={win.page === "notes" || win.page === "notes-new"}>
+            <NotesPage win={win} />
           </If>
-          <If when={app.manager.managerPage === "bookmarks"}>
-            <BookmarksPage />
+          <If when={win.page === "bookmarks"}>
+            <BookmarksPage win={win} />
           </If>
-          <If when={app.manager.managerPage === "tagged-items"}>
-            <TaggedItemsPage />
+          <If when={win.page === "tagged-items"}>
+            <TaggedItemsPage win={win} />
           </If>
-          <If when={app.manager.managerPage === "tags"}>
-            <TagsPage />
+          <If when={win.page === "tags"}>
+            <TagsPage win={win} />
           </If>
         </View>
       </View>
@@ -80,9 +80,9 @@ export function ManagerShell() {
           dialogs and the expanded-item views — each renders only in the
           window whose row asked for it), then the manager's own (the
           tag-edit and bookmark dialogs) */}
-      <WindowOverlays />
-      <TagEditDialog />
-      <BookmarkItemDialog />
+      <WindowOverlays win={win} />
+      <TagEditDialog win={win} />
+      <BookmarkItemDialog win={win} />
     </View>
   );
 }

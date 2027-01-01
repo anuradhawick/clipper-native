@@ -2,14 +2,17 @@
 // content (text parts with their URL links, or the image), the footer (the
 // timestamp + the item's tag swatches) and the action buttons.
 //
-// The row's props are thunks: a List cell is recycled for another entry, so
-// every read of the entry goes through the thunk inside a binding.
+// The window's view state (`win`) is a prop: the row writes this window's
+// own expanded dialog, tag dialog and note route, so a row in one window
+// never pops a view in the other. The entry itself is a thunk — a List cell
+// is recycled for another entry, so every read of it goes through the thunk
+// inside a binding.
 import { computed, Text, Scroll, Image } from "nsh";
 import { imageSrc } from "../utils/images";
 import type { ClipboardEvent } from "clipper-native";
 import { Menu, MenuItem } from "nsh/base";
-import { currentWindow } from "nsh/desktop";
-import { app, actions, windowStateOf } from "../state";
+import { actions } from "../state";
+import type { WindowView } from "../state";
 import { TagSwatches } from "./tag-swatches";
 import { FabButton } from "./fab";
 import { MaterialIcon } from "./material-icon";
@@ -22,19 +25,15 @@ import { POPUP_CLASS, MENU_ITEM_CLASS } from "./classes";
 const ITEM_HEIGHT = 120; // the virtualized row height
 
 export interface ClipboardItemProps {
+  /** The window's view state (this row's own window). */
+  win: WindowView;
   /** The entry, as a thunk (the List row's item). */
   entry: () => ClipboardEvent;
 }
 
 export function ClipboardItem(props: ClipboardItemProps) {
+  const win = props.win;
   const entry = props.entry;
-
-  // The window this row draws in: the manager window's rows save their note
-  // to the manager's notes page, the widget's to its own (the shared state
-  // serves every window; only the page signal to switch differs). Captured
-  // while rendering — `currentWindow()` is only meaningful in a component's
-  // body, as the nsh docs say.
-  const win = currentWindow();
 
   // The text entry's parts (plain text + URL spans). Empty for images.
   const parts = computed(() => {
@@ -45,26 +44,19 @@ export function ClipboardItem(props: ClipboardItemProps) {
     return processBytes(current.entry);
   });
 
-  // The expanded view renders in this window only: the item and the window
-  // id that asked for it, as one value.
+  // The expanded view renders in this window only (the row's own window).
   const openExpandedView = (): void => {
-    app.widget.expandedEntry = { entry: entry(), source: win.id };
+    win.expandedEntry = entry();
   };
 
   const openTagDialog = (): void => {
-    windowStateOf(win.id).tagDialog = {
-      itemKind: "clipboard",
-      itemId: entry().id,
-    };
+    win.tagDialog = { itemKind: "clipboard", itemId: entry().id };
   };
 
+  // The save-as-note routes to this window's own notes-new page.
   const saveAsNote = (): void => {
-    app.widget.newNoteEntry = asPlainText(entry().entry);
-    if (win.id === "main") {
-      app.widget.page = "notes-new";
-    } else {
-      app.manager.managerPage = "notes-new";
-    }
+    win.newNoteEntry = asPlainText(entry().entry);
+    win.page = "notes-new";
   };
 
   return (

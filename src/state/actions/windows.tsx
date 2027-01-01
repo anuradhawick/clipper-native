@@ -3,7 +3,7 @@
 import { Window } from "nsh/desktop";
 import { ManagerShell } from "../../pages/manager/shell";
 import { QrView } from "../../pages/qrview/page";
-import { app } from "../signals";
+import { app } from "../app";
 
 export const windowActions = {
   /** Opens the manager window; the widget stays visible alongside it. */
@@ -19,11 +19,12 @@ export const windowActions = {
   },
 
   /** The QR viewer window: one window per id — re-opening focuses it, and
-   * the view reads `app.manager.qrUrl` reactively, so the QR follows the latest
-   * request. */
+   * the view reads the manager's `qrUrl` reactively (the window action
+   * resolves the manager's view state and passes it as the `win` prop), so
+   * the QR follows the latest request. */
   openQrViewer(url: string): void {
     app.manager.qrUrl = url;
-    Window.open(() => <QrView />, {
+    Window.open(() => <QrView win={app.manager} />, {
       id: "qrview",
       title: "Clipper QR Viewer",
       defaultSize: { width: 500, height: 500 },

@@ -3,6 +3,11 @@
 // routed page, and the app-wide overlays (the drag-drop hint, the toasts,
 // the dialogs).
 //
+// The shell is the widget window's root: it resolves the window's view state
+// (`app.widget`) once and hands it to the nav bar, the routed page and the
+// overlays as the `win` prop, so everything below reads and writes this
+// window's own state explicitly.
+//
 // The window is fixed at 800×400 (resizable false, min = max = 800×400),
 // so the panel keeps its fixed size too.
 import { View } from "nsh";
@@ -20,6 +25,8 @@ const MAIN_WINDOW_WIDTH = 800;
 const MAIN_WINDOW_HEIGHT = 400;
 
 export function Widget() {
+  const win = app.widget;
+
   return (
     <View
       class="text-foreground"
@@ -33,22 +40,15 @@ export function Widget() {
       }}
       // The OS file drag props:
       // the overlay shows while files are dragged over, the drop copies them.
-      onFileDragEnter={() => {
-        console.log("Enter");
-        app.widget.dragOverlay = true;
-      }}
-      onFileDragLeave={() => {
-        console.log("Leave");
-        app.widget.dragOverlay = false;
-      }}
+      onFileDragEnter={() => (win.dragOverlay = true)}
+      onFileDragLeave={() => (win.dragOverlay = false)}
       onFileDrop={(event) => {
-        console.log("Dropped", event);
-        app.widget.dragOverlay = false;
+        win.dragOverlay = false;
         void actions.handleFileDrop(event.uris);
       }}
     >
       {/* the nav bar */}
-      <NavBar />
+      <NavBar win={win} />
 
       {/* the routed page */}
       <View
@@ -61,27 +61,25 @@ export function Widget() {
           boxShadow: "inset 0 2px 4px 0 rgb(0 0 0 / 0.05)", // shadow-inner
         }}
       >
-        <If when={app.widget.page === "clipboard"}>
-          <ClipboardPage />
+        <If when={win.page === "clipboard"}>
+          <ClipboardPage win={win} />
         </If>
-        <If
-          when={app.widget.page === "notes" || app.widget.page === "notes-new"}
-        >
-          <NotesPage />
+        <If when={win.page === "notes" || win.page === "notes-new"}>
+          <NotesPage win={win} />
         </If>
-        <If when={app.widget.page === "files"}>
-          <FilesPage />
+        <If when={win.page === "files"}>
+          <FilesPage win={win} />
         </If>
-        <If when={app.widget.page === "settings"}>
-          <SettingsPage />
+        <If when={win.page === "settings"}>
+          <SettingsPage win={win} />
         </If>
       </View>
 
       {/* the app-wide overlays: the drag hint, then the window's overlay set
           (the toasts, the dialogs and the expanded-item views — all fixed
           over the window) */}
-      <DragDropOverlay />
-      <WindowOverlays />
+      <DragDropOverlay win={win} />
+      <WindowOverlays win={win} />
     </View>
   );
 }

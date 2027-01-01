@@ -1,19 +1,27 @@
 // The manager's tag management — the
 // new-tag form (the name + the color + the add button) and the tag cards
 // grid.
+//
+// The window's view state (`win`) is a prop: the page writes this window's
+// own tag-edit dialog and confirmation.
 import { signal } from "nsh";
 import type { TagItem } from "clipper-native";
-import { currentWindow } from "nsh/desktop";
 import { Text, View, Scroll } from "nsh";
 import { Input } from "nsh/base";
 import { app, actions, TAG_COLORS } from "../../../state";
+import type { WindowView } from "../../../state";
 import { FabButton } from "../../../components/fab";
 import { ColorSwatchPicker } from "../../../components/color-swatch-picker";
 import { TagItem as TagItemRow } from "./row";
 import { CARD_BASE } from "../../../components/classes";
 
-export function TagsPage() {
-  const win = currentWindow();
+export interface TagsPageProps {
+  /** The window's view state (this page's own window). */
+  win: WindowView;
+}
+
+export function TagsPage(props: TagsPageProps) {
+  const win = props.win;
   const newTag = signal("");
   const newKind = signal(TAG_COLORS[0].value);
 
@@ -24,15 +32,15 @@ export function TagsPage() {
   };
 
   const editTag = (tag: TagItem): void => {
-    app.manager.tagEdit = tag;
+    win.tagEdit = tag;
   };
 
   const deleteTag = (tag: TagItem): void => {
-    actions.confirm(win.id, {
+    win.confirm = {
       title: "Delete Tag",
       message: `Delete "${tag.tag}" and remove it from tagged items?`,
       onConfirm: () => actions.deleteTag(tag.id),
-    });
+    };
   };
 
   return (

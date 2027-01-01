@@ -1,11 +1,10 @@
-// The notes list (or the
-// new-note editor while the page is notes-new), with the search, the
-// new-note and the clear-all actions. The rows are the shared NoteItem and
-// the shared NewNote form.
-import { currentWindow } from "nsh/desktop";
+// The notes list with its
+// search and the new-note editor. The rows are the shared NoteItem and the
+// shared NewNote form, which write this window's own view state (`win`).
 import type { NoteItem } from "clipper-native";
 import { List, Text, View, Scroll } from "nsh";
 import { app, actions } from "../../../state";
+import type { WindowView } from "../../../state";
 import { matchesNote } from "../../../utils/search";
 import { NoteItem as NoteItemRow } from "../../../components/note-item";
 import { NewNote } from "../../../components/new-note";
@@ -15,21 +14,26 @@ import { useSearchableList } from "../components/use-searchable-list";
 
 const ITEM_HEIGHT = 120; // the virtualized row height
 
-export function NotesPage() {
-  const win = currentWindow();
+export interface NotesPageProps {
+  /** The window's view state (this page's own window). */
+  win: WindowView;
+}
+
+export function NotesPage(props: NotesPageProps) {
+  const win = props.win;
   const list = useSearchableList(() => app.shared.notes, matchesNote);
 
   const createNote = (): void => {
-    app.widget.newNoteEntry = "";
-    app.manager.managerPage = "notes-new";
+    win.newNoteEntry = "";
+    win.page = "notes-new";
   };
 
   const deleteNotes = (): void => {
-    actions.confirm(win.id, {
+    win.confirm = {
       title: "Clear Notes",
       message: "Are you sure you want to clear all notes?",
       onConfirm: () => actions.deleteAllNotes(),
-    });
+    };
   };
 
   return (
@@ -65,17 +69,18 @@ export function NotesPage() {
         }
       />
 
-      {/* the new-note editor replaces the list while the page is notes-new */}
-      <If when={app.manager.managerPage === "notes-new"}>
+      {/* the new-note editor replaces the list while the route is notes-new */}
+      <If when={win.page === "notes-new"}>
         <Scroll style={{ flex: 1, minWidth: 0, minHeight: 0 }}>
           <NewNote
-            active={() => app.manager.managerPage === "notes-new"}
-            onSaved={() => (app.manager.managerPage = "notes")}
-            subtitle="Write a note and keep it in your manager list."
+            win={win}
+            active={() => win.page === "notes-new"}
+            onSaved={() => (win.page = "notes")}
+            subtitle="Write a note and keep it in your notes list."
           />
         </Scroll>
       </If>
-      <If when={app.manager.managerPage !== "notes-new"}>
+      <If when={win.page !== "notes-new"}>
         <List
           style={{ flex: 1, minWidth: 0, minHeight: 0 }}
           each={list.filtered()}
@@ -87,7 +92,7 @@ export function NotesPage() {
             </View>
           }
         >
-          {(note) => <NoteItemRow note={note} />}
+          {(note) => <NoteItemRow win={win} note={note} />}
         </List>
       </If>
     </View>

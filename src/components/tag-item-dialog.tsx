@@ -1,11 +1,12 @@
 // The dialog that attaches tags to one item (a clipboard entry, a note).
-// It reads its window's own tagDialog state; opening it loads the item's
-// current tags and resets the draft.
+// It reads its window's own tagDialog state (a prop); opening it loads the
+// item's current tags (from the shared mirror, which the tag-items events
+// keep fresh) and resets the draft.
 import { computed, linkedSignal, Text, View, Scroll } from "nsh";
-import { currentWindow } from "nsh/desktop";
 import { Input } from "nsh/base";
 import { MaterialIcon } from "./material-icon";
-import { app, actions, windowStateOf, TAG_COLORS } from "../state";
+import { app, actions, TAG_COLORS } from "../state";
+import type { WindowView } from "../state";
 import { FabButton } from "./fab";
 import { TextButton } from "./text-button";
 import { CenteredOverlay } from "./centered-overlay";
@@ -13,15 +14,20 @@ import { TAG_SWATCH_RGB } from "./tag-swatches";
 import { CHIP_CLASS } from "./classes";
 import { ColorSwatchPicker } from "./color-swatch-picker";
 
-export function TagItemDialog() {
-  const win = currentWindow();
+export interface TagItemDialogProps {
+  /** The window's view state (this dialog's own window). */
+  win: WindowView;
+}
+
+export function TagItemDialog(props: TagItemDialogProps) {
+  const win = props.win;
   // Opening the dialog for an item seeds its tags (from the shared mirror,
   // which the tag-items events keep fresh) and resets the draft. The linked
-  // signals re-seat whenever windowStateOf(win.id).tagDialog changes — the
-  // sanctioned way to follow a value (a signal written in an effect makes
-  // the graph run again from inside a run).
+  // signals re-seat whenever the window's tagDialog changes — the sanctioned
+  // way to follow a value (a signal written in an effect makes the graph run
+  // again from inside a run).
   const selectedTagIds = linkedSignal(() => {
-    const data = windowStateOf(win.id).tagDialog;
+    const data = win.tagDialog;
     if (!data) {
       return [];
     }
@@ -33,11 +39,11 @@ export function TagItemDialog() {
       .map((item) => item.tag_id);
   });
   const newTag = linkedSignal(() => {
-    windowStateOf(win.id).tagDialog;
+    win.tagDialog;
     return "";
   });
   const newKind = linkedSignal(() => {
-    windowStateOf(win.id).tagDialog;
+    win.tagDialog;
     return TAG_COLORS[0].value;
   });
 
@@ -71,15 +77,15 @@ export function TagItemDialog() {
   };
 
   const save = () => {
-    const data = windowStateOf(win.id).tagDialog;
+    const data = win.tagDialog;
     if (!data) {
       return;
     }
     actions.setItemTags(data.itemKind, data.itemId, selectedTagIds());
-    windowStateOf(win.id).tagDialog = null;
+    win.tagDialog = null;
   };
 
-  const close = () => (windowStateOf(win.id).tagDialog = null);
+  const close = () => (win.tagDialog = null);
 
   const toggleTag = (tagId: string) => {
     selectedTagIds.update((ids) =>
@@ -93,7 +99,7 @@ export function TagItemDialog() {
     // when the engine happens to schedule it — it did not for this view, so
     // the dialog never opened at all. Inside the If, everything mounts fresh
     // on the flip and reads the current state.
-    <If when={windowStateOf(win.id).tagDialog !== null}>
+    <If when={win.tagDialog !== null}>
       <CenteredOverlay open onClose={close} width={380}>
         <View style={{ flexDirection: "column", gap: 12, minWidth: 320 }}>
           <Text style={{ fontSize: 20, fontWeight: "600" }}>Tags</Text>
@@ -185,7 +191,11 @@ export function TagItemDialog() {
                     Attached
                   </Text>
                   <View
-                    style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}
+                    style={{
+                      flexDirection: "row",
+                      flexWrap: "wrap",
+                      gap: 6,
+                    }}
                   >
                     <If when={attachedTags().length > 0}>
                       <Each of={attachedTags()}>
@@ -237,7 +247,11 @@ export function TagItemDialog() {
                     Available
                   </Text>
                   <View
-                    style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}
+                    style={{
+                      flexDirection: "row",
+                      flexWrap: "wrap",
+                      gap: 6,
+                    }}
                   >
                     <If when={availableTags().length > 0}>
                       <Each of={availableTags()}>

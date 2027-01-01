@@ -2,37 +2,44 @@
 // and the color swatches, Cancel / Save. The Save button stays disabled
 // while the name is blank.
 //
-// The dialog reads the shared `app.manager.tagEdit` signal; the manager shell mounts
-// it once.
+// The dialog reads the window's own `tagEdit` state (a prop); the manager
+// shell mounts it once.
 import { linkedSignal } from "nsh";
 import type { TagItem } from "clipper-native";
 import { Text, View } from "nsh";
 import { Dialog, Input } from "nsh/base";
-import { app, actions, TAG_COLORS } from "../../../state";
+import { actions, TAG_COLORS } from "../../../state";
+import type { WindowView } from "../../../state";
 import { TAG_SWATCH_RGB } from "../../../components/tag-swatches";
 import { TextButton } from "../../../components/text-button";
 import { Hint } from "../../../components/hint";
 
-export function TagEditDialog() {
+export interface TagEditDialogProps {
+  /** The window's view state (this dialog's own window). */
+  win: WindowView;
+}
+
+export function TagEditDialog(props: TagEditDialogProps) {
+  const win = props.win;
   // Opening the dialog for a tag seeds the draft. The linked signals re-seat
-  // whenever
-  // app.manager.tagEdit changes — the sanctioned way to follow a value (a signal
-  // written in an effect makes the graph run again from inside a run).
+  // whenever the window's tagEdit changes — the sanctioned way to follow a
+  // value (a signal written in an effect makes the graph run again from
+  // inside a run).
   const draftTag = linkedSignal(() => {
-    const tag = app.manager.tagEdit;
+    const tag = win.tagEdit;
     return tag ? tag.tag : "";
   });
   const draftKind = linkedSignal(() => {
-    const tag = app.manager.tagEdit;
+    const tag = win.tagEdit;
     return tag?.kind || TAG_COLORS[0].value;
   });
 
   const close = (): void => {
-    app.manager.tagEdit = null;
+    win.tagEdit = null;
   };
 
   const save = (): void => {
-    const tag = app.manager.tagEdit;
+    const tag = win.tagEdit;
     if (!tag || draftTag().trim().length === 0) {
       return;
     }
@@ -44,7 +51,7 @@ export function TagEditDialog() {
     // The visibility is an `<If when=...>` binding (the engine re-runs the
     // binding on every signal write; the component body's own re-runs are the
     // engine's to schedule), so the dialog mounts fresh on every open.
-    <If when={app.manager.tagEdit !== null}>
+    <If when={win.tagEdit !== null}>
       <Dialog
         open
         onClose={close}

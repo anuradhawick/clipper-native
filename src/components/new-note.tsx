@@ -3,16 +3,20 @@
 //
 // One copy serves both windows: the widget's and the manager's new-note
 // differed only in where Cancel/Save navigate and the subtitle string, so
-// both are props here.
+// both are props here. The window's view state (`win`) is a prop: the
+// prefill (`win.newNoteEntry`) is this window's own.
 //
 // The whole form is one card.
 import { linkedSignal, Text, View } from "nsh";
 import { Editor } from "nsh/base";
-import { app, actions } from "../state";
+import { actions } from "../state";
+import type { WindowView } from "../state";
 import { FabButton } from "./fab";
 import { CARD_BASE } from "./classes";
 
 export interface NewNoteProps {
+  /** The window's view state (this editor's own window). */
+  win: WindowView;
   /** Whether this window is showing the new-note editor. */
   active: () => boolean;
   /** Where Cancel and the Save go once the note is saved or dropped. */
@@ -23,15 +27,16 @@ export interface NewNoteProps {
 }
 
 export function NewNote(props: NewNoteProps) {
+  const win = props.win;
   // Every visit to the editor prefills it from the value the caller set:
-  // the clipboard item's save button puts the entry text in `app.widget.newNoteEntry`
+  // the clipboard item's save button puts the entry text in `win.newNoteEntry`
   // before switching the page. The linked signal re-seats whenever the editor
   // becomes active or the prefill changes — the sanctioned way to follow a
   // value (a signal written in an effect makes the graph run again from
   // inside a run).
   const draft = linkedSignal(() => {
     props.active();
-    return app.widget.newNoteEntry;
+    return win.newNoteEntry;
   });
 
   const save = async (): Promise<void> => {
@@ -47,7 +52,7 @@ export function NewNote(props: NewNoteProps) {
   return (
     <View
       class={`${CARD_BASE} m-1 mt-0 flex relative p-3 pb-4`}
-      style={{ flexDirection: "column", gap: 12, minHeight: "100%" }}
+      style={{ flexDirection: "column", gap: 12, minHeight: 0 }}
     >
       <View style={{ flexDirection: "column" }}>
         <Text style={{ fontSize: 18, fontWeight: "700" }}>New Note</Text>
@@ -61,6 +66,7 @@ export function NewNote(props: NewNoteProps) {
         style={{
           flex: 1,
           minHeight: 160, // min-h-40
+          flexDirection: "column",
           paddingHorizontal: 16,
           paddingBottom: 12,
           paddingTop: 16,
@@ -79,7 +85,11 @@ export function NewNote(props: NewNoteProps) {
       </View>
 
       <View
-        style={{ flexDirection: "row", justifyContent: "flex-end", gap: 8 }}
+        style={{
+          flexDirection: "row",
+          justifyContent: "flex-end",
+          gap: 8,
+        }}
       >
         <FabButton icon="close" tooltip="Cancel" onPress={props.onSaved} />
         <FabButton

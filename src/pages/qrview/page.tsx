@@ -2,22 +2,30 @@
 // the clipper-bg gradient, the clickable URL below it. The Rust `Qr` module
 // generates the code's PNG (base64 data URI).
 //
-// The content lives in the shared `app.manager.qrUrl` signal: `Window.open` focuses
-// the open window without re-rendering its closure, so the view reads the
-// signal reactively and follows every request.
+// The QR window is the manager's: its window action resolves the manager's
+// view state (`app.manager`) and passes it as the `win` prop, and the view
+// reads `win.qrUrl` reactively — `Window.open` focuses the open window
+// without re-rendering its closure, so the QR follows every request.
 import { computed, Image, openUrl } from "nsh";
 import { Text, View } from "nsh";
 import { Qr } from "clipper-native";
-import { app } from "../../state";
+import type { WindowView } from "../../state";
 import { clipperBgStyle } from "../../utils/themes";
 
-export function QrView() {
+export interface QrViewProps {
+  /** The window whose `qrUrl` this viewer shows (the manager's). */
+  win: WindowView;
+}
+
+export function QrView(props: QrViewProps) {
+  const win = props.win;
+
   // The QR's PNG payload, recomputed whenever the requested url changes.
   // The module call throws on an encoding failure (the URL is too long for a
   // QR); the toast channel reports it Rust-side, and the view keeps the
   // previous frame's content out of the way.
   const png = computed(() => {
-    const url = app.manager.qrUrl;
+    const url = win.qrUrl;
     if (!url) {
       return "";
     }
@@ -62,13 +70,13 @@ export function QrView() {
             textOverflow: "ellipsis",
           }}
           onPress={() => {
-            const url = app.manager.qrUrl;
+            const url = win.qrUrl;
             if (url) {
               void openUrl(url);
             }
           }}
         >
-          {app.manager.qrUrl}
+          {win.qrUrl}
         </Text>
       </View>
     </View>

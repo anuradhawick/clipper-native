@@ -1,6 +1,6 @@
 // The error toasts: mount on the backend_error event, dismiss on a timer.
 
-import { app } from "./signals";
+import { app } from "./app";
 
 const toastTimers = new Map<string, ReturnType<typeof setTimeout>>();
 

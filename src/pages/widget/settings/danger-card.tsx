@@ -2,13 +2,18 @@
 // behind the app-wide confirmation dialog (the one every destructive action
 // goes through).
 import { signal, Text, View } from "nsh";
-import { currentWindow } from "nsh/desktop";
 import { app, actions } from "../../../state";
+import type { WindowView } from "../../../state";
 import { FabButton } from "../../../components/fab";
 import { CARD_CLASS, SettingRow } from "./parts";
 
-export function DangerCard() {
-  const win = currentWindow();
+export interface DangerCardProps {
+  /** The window's view state (this card's own window). */
+  win: WindowView;
+}
+
+export function DangerCard(props: DangerCardProps) {
+  const win = props.win;
   // The paths are sync module calls, so they are read once per mount.
   const database = signal(actions.getDBPath());
 
@@ -27,7 +32,7 @@ export function DangerCard() {
           tooltip="Delete"
           accessibilityLabel="Delete database"
           onPress={() =>
-            actions.confirm(win.id, {
+            (win.confirm = {
               title: "Delete Database",
               message:
                 "Are you sure you want to delete the database file? The app will quit.",
@@ -44,7 +49,7 @@ export function DangerCard() {
           tooltip="Delete"
           accessibilityLabel="Delete clipper files"
           onPress={() =>
-            actions.confirm(win.id, {
+            (win.confirm = {
               title: "Delete Clipper Files",
               message: "Are you sure you want to delete all managed files?",
               onConfirm: () => actions.deleteAllFiles(),

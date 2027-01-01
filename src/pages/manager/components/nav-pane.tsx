@@ -6,9 +6,13 @@
 // the app — the primary token class, not an inline style, because token
 // classes restyle live with setTheme while an inline style on a
 // startup-mounted view keeps the theme it was created with.
+//
+// The window's view state (`win`) is a prop: the entries route this window's
+// pages.
 import { Text, View } from "nsh";
 import { Button } from "nsh/base";
 import { app, type ManagerPage } from "../../../state";
+import type { WindowView } from "../../../state";
 import { MaterialIcon } from "../../../components/material-icon";
 import { Badge } from "../../../components/badge";
 import { CARD_BASE } from "../../../components/classes";
@@ -39,7 +43,8 @@ const ENTRIES: NavEntry[] = [
 // One nav entry: the press belongs to the engine's Button, the look to the
 // class — the same hover/active opacity the app's other pressable surfaces
 // wear. The icon wears its badge at its corner, in a relative box.
-function NavEntryButton(props: { entry: NavEntry }) {
+function NavEntryButton(props: { win: WindowView; entry: NavEntry }) {
+  const win = props.win;
   const entry = props.entry;
   const badge = entry.badge?.();
 
@@ -48,7 +53,7 @@ function NavEntryButton(props: { entry: NavEntry }) {
       class="m-1 flex cursor-pointer items-center gap-2 rounded-lg p-2 bg-primary"
       hoverStyle={{ opacity: 0.8 }}
       activeStyle={{ opacity: 0.6 }}
-      onPress={() => (app.manager.managerPage = entry.page)}
+      onPress={() => (win.page = entry.page)}
     >
       <View style={{ position: "relative" }}>
         <MaterialIcon name={entry.icon} style={{ fontSize: 20 }} />
@@ -59,7 +64,13 @@ function NavEntryButton(props: { entry: NavEntry }) {
   );
 }
 
-export function NavPane() {
+export interface NavPaneProps {
+  /** The window's view state (this nav pane's own window). */
+  win: WindowView;
+}
+
+export function NavPane(props: NavPaneProps) {
+  const win = props.win;
   return (
     <View style={{ width: "20%", padding: 4, boxSizing: "border-box" }}>
       {/* the nav card */}
@@ -72,12 +83,12 @@ export function NavPane() {
         }}
       >
         <Each of={ENTRIES.filter((entry) => !entry.bottom)}>
-          {(entry) => <NavEntryButton entry={entry()} />}
+          {(entry) => <NavEntryButton win={win} entry={entry()} />}
         </Each>
         {/* the spacer that pins the Manage Tags entry to the bottom */}
         <View style={{ flex: 1 }} />
         <Each of={ENTRIES.filter((entry) => entry.bottom)}>
-          {(entry) => <NavEntryButton entry={entry()} />}
+          {(entry) => <NavEntryButton win={win} entry={entry()} />}
         </Each>
       </View>
     </View>

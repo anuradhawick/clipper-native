@@ -2,12 +2,14 @@
 // buttons (the first three carry their right-click menus), the title or the
 // search field, and the search / manager / hide actions.
 //
+// The window's view state (`win`) is a prop: the nav bar routes this window's
+// pages, filters this window's search and raises this window's confirmation.
 // The buttons carry their ContextMenu triggers, so the menus open at the
 // pointer.
 import { signal, Text, View } from "nsh";
-import { currentWindow } from "nsh/desktop";
 import { ContextMenu, MenuItem } from "nsh/base";
 import { app, actions } from "../../../state";
+import type { WindowView } from "../../../state";
 import { FabButton } from "../../../components/fab";
 import { MaterialIcon } from "../../../components/material-icon";
 import { SearchField } from "../../../components/search-field";
@@ -17,14 +19,19 @@ import {
   MENU_ITEM_CLASS_ACCENT,
 } from "../../../components/classes";
 
-export function NavBar() {
-  const win = currentWindow();
+export interface NavBarProps {
+  /** The window's view state (this nav bar's own window). */
+  win: WindowView;
+}
+
+export function NavBar(props: NavBarProps) {
+  const win = props.win;
   const showSearch = signal(false);
 
   // The raw route segment the title and the placeholder show: notes-new
   // routes to the notes title.
   const segment = (): string => {
-    const page = app.widget.page;
+    const page = win.page;
     return page === "notes-new" ? "notes" : page;
   };
   const searchable = (): boolean => ["clipboard", "notes"].includes(segment());
@@ -33,32 +40,32 @@ export function NavBar() {
     const shouldShow = !showSearch();
     showSearch.set(shouldShow);
     if (!shouldShow) {
-      app.widget.search = "";
+      win.search = "";
     }
   };
 
   const clearClipboard = (): void => {
-    actions.confirm(win.id, {
+    win.confirm = {
       title: "Clear Clipboard",
       message: "Are you sure you want to clear all?",
       onConfirm: () => actions.clear(),
-    });
+    };
   };
 
   const deleteAllNotes = (): void => {
-    actions.confirm(win.id, {
+    win.confirm = {
       title: "Delete All Notes",
       message: "Are you sure you want to delete all notes?",
       onConfirm: () => actions.deleteAllNotes(),
-    });
+    };
   };
 
   const deleteAllFiles = (): void => {
-    actions.confirm(win.id, {
+    win.confirm = {
       title: "Delete All Files",
       message: "Are you sure you want to delete all files?",
       onConfirm: () => actions.deleteAllFiles(),
-    });
+    };
   };
 
   return (
@@ -76,7 +83,7 @@ export function NavBar() {
               icon="attach_file"
               tooltip="Clipboard history"
               badge={app.shared.running ? undefined : "-"}
-              onPress={() => (app.widget.page = "clipboard")}
+              onPress={() => (win.page = "clipboard")}
             />
           }
         >
@@ -114,15 +121,15 @@ export function NavBar() {
             <FabButton
               icon="notes"
               tooltip="Notes"
-              onPress={() => (app.widget.page = "notes")}
+              onPress={() => (win.page = "notes")}
             />
           }
         >
           <MenuItem
             class={MENU_ITEM_CLASS_ACCENT}
             onSelect={() => {
-              app.widget.newNoteEntry = "";
-              app.widget.page = "notes-new";
+              win.newNoteEntry = "";
+              win.page = "notes-new";
             }}
           >
             <MaterialIcon name="edit_note" />
@@ -140,7 +147,7 @@ export function NavBar() {
             <FabButton
               icon="folder_copy"
               tooltip="Files"
-              onPress={() => (app.widget.page = "files")}
+              onPress={() => (win.page = "files")}
             />
           }
         >
@@ -153,7 +160,7 @@ export function NavBar() {
         <FabButton
           icon="settings"
           tooltip="Settings"
-          onPress={() => (app.widget.page = "settings")}
+          onPress={() => (win.page = "settings")}
         />
       </View>
 
@@ -164,8 +171,8 @@ export function NavBar() {
           else={<Text>{titleCase(segment())}</Text>}
         >
           <SearchField
-            value={app.widget.search}
-            onValue={(value) => (app.widget.search = value)}
+            value={win.search}
+            onValue={(value) => (win.search = value)}
             placeholder={`Search ${segment()}`}
             width={300}
           />

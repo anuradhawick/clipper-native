@@ -2,13 +2,15 @@
 // text's parts with their URL links, or the editor while editing), the footer
 // (the created/updated times + the note's tag swatches) and the actions.
 //
-// The row's props are thunks: a List cell is recycled for another note, so
-// every read goes through the thunk inside a binding.
+// The window's view state (`win`) is a prop: the row writes this window's
+// own expanded dialog and tag dialog. The note itself is a thunk — a List
+// cell is recycled for another note, so every read goes through the thunk
+// inside a binding.
 import { computed, linkedSignal, Text, View, Scroll } from "nsh";
 import type { NoteItem } from "clipper-native";
 import { Editor, Menu, MenuItem } from "nsh/base";
-import { currentWindow } from "nsh/desktop";
-import { app, actions, windowStateOf } from "../state";
+import { actions } from "../state";
+import type { WindowView } from "../state";
 import { TagSwatches } from "./tag-swatches";
 import { FabButton } from "./fab";
 import { MaterialIcon } from "./material-icon";
@@ -21,18 +23,15 @@ import { POPUP_CLASS, MENU_ITEM_CLASS } from "./classes";
 const ITEM_HEIGHT = 120; // the virtualized row height
 
 export interface NoteItemProps {
+  /** The window's view state (this row's own window). */
+  win: WindowView;
   /** The note, as a thunk (the List row's item). */
   note: () => NoteItem;
 }
 
 export function NoteItem(props: NoteItemProps) {
+  const win = props.win;
   const note = props.note;
-
-  // The window this row draws in: the expanded view renders only in the
-  // window whose row asked for it. Captured while rendering —
-  // `currentWindow()` is only meaningful in a component's body, as the nsh
-  // docs say.
-  const win = currentWindow();
 
   // A recycled cell shows another note: leave edit mode, so the old note's
   // draft cannot be saved onto the new one. The linked signals re-seat to
@@ -63,14 +62,13 @@ export function NoteItem(props: NoteItemProps) {
     actions.updateNote(note().id, draft());
   };
 
-  // The expanded view renders in this window only: the item and the window
-  // id that asked for it, as one value.
+  // The expanded view renders in this window only (the row's own window).
   const openExpandedView = (): void => {
-    app.widget.expandedNote = { note: note(), source: win.id };
+    win.expandedNote = note();
   };
 
   const openTagDialog = (): void => {
-    windowStateOf(win.id).tagDialog = { itemKind: "note", itemId: note().id };
+    win.tagDialog = { itemKind: "note", itemId: note().id };
   };
 
   return (
@@ -164,8 +162,8 @@ export function NoteItem(props: NoteItemProps) {
           class="rounded-lg border border-dashed border-slate-400/70 bg-white/35"
           style={{
             flex: 1,
-            minWidth: 0,
             minHeight: 0,
+            flexDirection: "column",
             paddingHorizontal: 16,
             paddingTop: 16,
             paddingBottom: 12,

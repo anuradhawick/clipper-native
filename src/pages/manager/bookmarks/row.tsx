@@ -3,13 +3,15 @@
 // swatches) and the action buttons (refresh, QR, expand, more). The row
 // lives under the manager only (the widget window has no bookmarks page).
 //
-// The row's props are thunks: a List cell is recycled for another entry, so
-// every read of the entry goes through the thunk inside a binding.
+// The window's view state (`win`) is a prop: the row writes this window's
+// own expanded dialog and tag dialog. The row's props are thunks: a List
+// cell is recycled for another entry, so every read of the entry goes
+// through the thunk inside a binding.
 import { Text, View, Scroll, Image, openUrl } from "nsh";
 import type { BookmarkItem } from "clipper-native";
-import { currentWindow } from "nsh/desktop";
 import { ContextMenu, Menu, MenuItem } from "nsh/base";
-import { app, actions, windowStateOf } from "../../../state";
+import { actions } from "../../../state";
+import type { WindowView } from "../../../state";
 import { TagSwatches } from "../../../components/tag-swatches";
 import { FabButton } from "../../../components/fab";
 import { MaterialIcon } from "../../../components/material-icon";
@@ -21,23 +23,23 @@ import { POPUP_CLASS, MENU_ITEM_CLASS } from "../../../components/classes";
 const ITEM_HEIGHT = 140; // the virtualized row height
 
 export interface BookmarkItemProps {
+  /** The window's view state (this row's own window). */
+  win: WindowView;
   /** The bookmark, as a thunk (the List row's item). */
   entry: () => BookmarkItem;
 }
 
 export function BookmarkItem(props: BookmarkItemProps) {
-  const win = currentWindow();
+  const win = props.win;
   const entry = props.entry;
 
+  // The expanded view renders in this window only (the row's own window).
   const openExpandedView = (): void => {
-    app.manager.expandedBookmark = entry();
+    win.expandedBookmark = entry();
   };
 
   const openTagDialog = (): void => {
-    windowStateOf(win.id).tagDialog = {
-      itemKind: "bookmark",
-      itemId: entry().id,
-    };
+    win.tagDialog = { itemKind: "bookmark", itemId: entry().id };
   };
 
   return (

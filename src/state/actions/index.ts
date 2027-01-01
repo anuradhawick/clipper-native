@@ -1,26 +1,18 @@
 // The actions facade: the app's one invoke surface, assembled from the domain
-// modules. Components call `actions.*`; each domain lives in its own file.
+// modules. Components call `actions.*`; the data domains (the clipboard, the
+// notes, the bookmarks, the tags, the files, the filters) live in `data.ts`,
+// the settings in `settings.ts`, the auxiliary windows in `windows.tsx`.
 
 import { hideWidget } from "../desktop";
-import { clipboardActions } from "./clipboard";
-import { noteActions } from "./notes";
-import { bookmarkActions } from "./bookmarks";
-import { tagActions } from "./tags";
-import { fileActions } from "./files";
-import { filterActions } from "./filters";
+import { dismissToast } from "../toasts";
+import { dataActions } from "./data";
 import { settingsActions } from "./settings";
 import { windowActions } from "./windows";
-import { uiActions } from "./ui";
 
 export const actions = {
-  ...clipboardActions,
-  ...noteActions,
-  ...bookmarkActions,
-  ...tagActions,
-  ...fileActions,
-  ...filterActions,
+  ...dataActions,
   ...settingsActions,
   ...windowActions,
-  ...uiActions,
+  dismissToast,
   hideWindow: hideWidget,
 };

@@ -9,7 +9,7 @@
 // failing to launch.
 
 import { Clipper } from "clipper-native";
-import { app } from "./signals";
+import { app } from "./app";
 import { actions } from "./actions";
 import { settleStartupErrors, wireEvents } from "./events";
 import { readAutolaunchFromSystem, setupTray } from "./desktop";

@@ -6,9 +6,15 @@
 // widget under the pointer, and the native path answers that with a leave
 // on the destination — the oscillation a drag showed.
 import { Text, View } from "nsh";
-import { app } from "../../../state";
+import type { WindowView } from "../../../state";
 
-export function DragDropOverlay() {
+export interface DragDropOverlayProps {
+  /** The window's view state (this overlay's own window). */
+  win: WindowView;
+}
+
+export function DragDropOverlay(props: DragDropOverlayProps) {
+  const win = props.win;
   return (
     <View
       style={{
@@ -18,7 +24,7 @@ export function DragDropOverlay() {
         right: 0,
         bottom: 0,
         zIndex: 50,
-        opacity: app.widget.dragOverlay ? 1 : 0,
+        opacity: win.dragOverlay ? 1 : 0,
         pointerEvents: "none",
         alignItems: "center",
         justifyContent: "center",

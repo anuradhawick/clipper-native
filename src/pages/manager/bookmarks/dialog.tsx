@@ -1,28 +1,33 @@
 // The expanded bookmark — a
 // fixed fullscreen overlay over the window; the close button is the way
-// out, as in the note/clipboard expanded views.
+// out, as in the note/clipboard expanded views. The window's view state
+// (`win`) is a prop: the dialog reads this window's own expanded bookmark.
 import { Text, View, Image, openUrl } from "nsh";
-import { app } from "../../../state";
+import type { WindowView } from "../../../state";
 import { TagSwatches } from "../../../components/tag-swatches";
 import { ExpandedView } from "../../../components/expanded-view";
 import { formatDate } from "../../../utils/format";
 import { imageSrc } from "../../../utils/images";
 
-export function BookmarkItemDialog() {
+export interface BookmarkItemDialogProps {
+  /** The window's view state (this dialog's own window). */
+  win: WindowView;
+}
+
+export function BookmarkItemDialog(props: BookmarkItemDialogProps) {
+  const win = props.win;
   return (
-    <If when={app.manager.expandedBookmark !== null}>
+    <If when={win.expandedBookmark !== null}>
       <ExpandedView
         title="Bookmark"
         accessibilityLabel="Close expanded bookmark"
-        onClose={() => (app.manager.expandedBookmark = null)}
+        onClose={() => (win.expandedBookmark = null)}
         meta={
           <>
-            <Text>
-              Added: {formatDate(app.manager.expandedBookmark?.timestamp)}
-            </Text>
+            <Text>Added: {formatDate(win.expandedBookmark?.timestamp)}</Text>
             <TagSwatches
               itemKind="bookmark"
-              itemId={() => app.manager.expandedBookmark?.id ?? ""}
+              itemId={() => win.expandedBookmark?.id ?? ""}
             />
           </>
         }
@@ -31,19 +36,19 @@ export function BookmarkItemDialog() {
           <Text
             class="font-mono cursor-pointer italic underline"
             onPress={() => {
-              const url = app.manager.expandedBookmark?.url;
+              const url = win.expandedBookmark?.url;
               if (url) {
                 void openUrl(url);
               }
             }}
           >
-            {app.manager.expandedBookmark?.url}
+            {win.expandedBookmark?.url}
           </Text>
 
-          <If when={(app.manager.expandedBookmark?.image?.length ?? 0) > 0}>
+          <If when={(win.expandedBookmark?.image?.length ?? 0) > 0}>
             <View style={{ alignItems: "center" }}>
               <Image
-                src={imageSrc(app.manager.expandedBookmark?.image ?? null)}
+                src={imageSrc(win.expandedBookmark?.image ?? null)}
                 style={{ maxWidth: "100%", objectFit: "contain" }}
                 accessibilityLabel="Expanded bookmark preview"
               />
@@ -51,7 +56,7 @@ export function BookmarkItemDialog() {
           </If>
 
           <Text class="text-sm text-slate-800" style={{ lineHeight: 24 }}>
-            {app.manager.expandedBookmark?.text}
+            {win.expandedBookmark?.text}
           </Text>
         </View>
       </ExpandedView>

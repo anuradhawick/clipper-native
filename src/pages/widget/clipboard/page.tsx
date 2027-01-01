@@ -1,20 +1,29 @@
 // The clipboard history
-// list. The search query filters the text entries; the list virtualizes at
-// 120px rows.
+// list. The nav bar's search query filters the text entries; the list
+// virtualizes at 120px rows. The rows are the shared ClipboardItem, which
+// write this window's own view state (`win`).
 import { computed } from "nsh";
 import type { ClipboardEvent } from "clipper-native";
 import { List } from "nsh";
 import { app } from "../../../state";
+import type { WindowView } from "../../../state";
 import { matchesClipperEntry } from "../../../utils/search";
 import { ClipboardItem } from "../../../components/clipboard-item";
 import { Text, View } from "nsh";
 
 const ITEM_HEIGHT = 120; // the virtualized row height
 
-export function ClipboardPage() {
+export interface ClipboardPageProps {
+  /** The window's view state (this page's own window). */
+  win: WindowView;
+}
+
+export function ClipboardPage(props: ClipboardPageProps) {
+  const win = props.win;
+
   // The nav bar's single search signal, filtered here.
   const filtered = computed(() => {
-    const query = app.widget.search;
+    const query = win.search;
     return query
       ? app.shared.entries.filter((entry: ClipboardEvent) =>
           matchesClipperEntry(entry, query),
@@ -35,7 +44,7 @@ export function ClipboardPage() {
           </View>
         }
       >
-        {(entry) => <ClipboardItem entry={entry} />}
+        {(entry) => <ClipboardItem win={win} entry={entry} />}
       </List>
     </View>
   );

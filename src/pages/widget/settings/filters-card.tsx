@@ -3,16 +3,21 @@
 // are ignored when they match one of these regular expressions.
 import { signal, Text, View } from "nsh";
 import type { FilterItem } from "clipper-native";
-import { currentWindow } from "nsh/desktop";
 import { Input } from "nsh/base";
 import { app, actions } from "../../../state";
+import type { WindowView } from "../../../state";
 import { FabButton } from "../../../components/fab";
 import { MaterialIcon } from "../../../components/material-icon";
 import { Hint } from "../../../components/hint";
 import { CARD_CLASS } from "./parts";
 
-export function FiltersCard() {
-  const win = currentWindow();
+export interface FiltersCardProps {
+  /** The window's view state (this card's own window). */
+  win: WindowView;
+}
+
+export function FiltersCard(props: FiltersCardProps) {
+  const win = props.win;
   const filterDraft = signal("");
   const filterError = signal("");
 
@@ -51,7 +56,7 @@ export function FiltersCard() {
               tooltip="Clear all filters"
               accessibilityLabel="Clear all clipboard filters"
               onPress={() =>
-                actions.confirm(win.id, {
+                (win.confirm = {
                   title: "Clear Clipboard Filters",
                   message:
                     "Are you sure you want to clear all clipboard filters?",

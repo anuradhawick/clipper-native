@@ -1,10 +1,11 @@
 // The bookmark list with its
 // search and the clear-all action. The rows are the manager's BookmarkItem
-// (the widget window has no bookmarks page).
-import { currentWindow } from "nsh/desktop";
+// (the widget window has no bookmarks page), which write this window's own
+// view state (`win`).
 import type { BookmarkItem } from "clipper-native";
 import { List, Text, View } from "nsh";
 import { app, actions } from "../../../state";
+import type { WindowView } from "../../../state";
 import { matchesBookmark } from "../../../utils/search";
 import { BookmarkItem as BookmarkItemRow } from "./row";
 import { FabButton } from "../../../components/fab";
@@ -13,16 +14,21 @@ import { useSearchableList } from "../components/use-searchable-list";
 
 const ITEM_HEIGHT = 140; // the virtualized row height
 
-export function BookmarksPage() {
-  const win = currentWindow();
+export interface BookmarksPageProps {
+  /** The window's view state (this page's own window). */
+  win: WindowView;
+}
+
+export function BookmarksPage(props: BookmarksPageProps) {
+  const win = props.win;
   const list = useSearchableList(() => app.shared.bookmarks, matchesBookmark);
 
   const clearBookmarks = (): void => {
-    actions.confirm(win.id, {
+    win.confirm = {
       title: "Clear Bookmarks",
       message: "Are you sure you want to clear all bookmarks?",
       onConfirm: () => actions.clearBookmarks(),
-    });
+    };
   };
 
   return (
@@ -62,7 +68,7 @@ export function BookmarksPage() {
           </View>
         }
       >
-        {(entry) => <BookmarkItemRow entry={entry} />}
+        {(entry) => <BookmarkItemRow win={win} entry={entry} />}
       </List>
     </View>
   );

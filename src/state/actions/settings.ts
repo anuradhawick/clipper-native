@@ -8,7 +8,7 @@
 
 import { Db, Settings as SettingsModule } from "clipper-native";
 import type { SettingsEntry } from "clipper-native";
-import { app } from "../signals";
+import { app } from "../app";
 import {
   autolaunchEnabled,
   normalizeShortcut,
@@ -21,8 +21,7 @@ import {
   type ColorPreference,
   type LightingPreference,
 } from "../../utils/themes";
-import { bookmarkActions } from "./bookmarks";
-import { clipboardActions } from "./clipboard";
+import { dataActions } from "./data";
 
 /** The row's value with the system-owned fields filled in. */
 export const normalizeSettings = (settings: SettingsEntry): SettingsEntry => ({
@@ -40,8 +39,8 @@ export const applySettings = (settings: SettingsEntry): void => {
   syncGlobalShortcut(settings.globalShortcut ?? null);
   app.shared.settings = settings;
   // The history sizes bound the lists' reads: refetch at the new sizes.
-  clipboardActions.refetchEntries();
-  bookmarkActions.readBookmarks();
+  dataActions.refetchEntries();
+  dataActions.readBookmarks();
 };
 
 export const settingsActions = {

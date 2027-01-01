@@ -4,7 +4,7 @@
 // life.
 
 import { Clipper, Events } from "clipper-native";
-import { app } from "./signals";
+import { app } from "./app";
 import { actions } from "./actions";
 import { showError } from "./toasts";
 import { applySettings, normalizeSettings } from "./actions/settings";
