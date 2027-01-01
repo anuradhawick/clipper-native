@@ -14,7 +14,16 @@ import { actions } from "../../../state";
 import type { WindowView } from "../../../state";
 import { TagSwatches } from "../../../components/tag-swatches";
 import { FabButton } from "../../../components/fab";
-import { MaterialIcon } from "../../../components/material-icon";
+import { Icon } from "nsh-icon";
+import {
+  EllipsisVertical,
+  Expand,
+  ExternalLink,
+  QrCode,
+  RefreshCw,
+  Tag,
+  Trash,
+} from "nsh-icon-lucide";
 import { RowCard } from "../../../components/row-card";
 import { formatDate } from "../../../utils/format";
 import { imageSrc } from "../../../utils/images";
@@ -56,13 +65,13 @@ export function BookmarkItem(props: BookmarkItemProps) {
       leading={
         <>
           <FabButton
-            icon="refresh"
+            icon={RefreshCw}
             tooltip="Refresh metadata"
             onPress={() => void actions.updateBookmark(entry().id)}
             accessibilityLabel="Refresh bookmark metadata"
           />
           <FabButton
-            icon="qr_code_2"
+            icon={QrCode}
             tooltip="Show QR code"
             onPress={() => actions.openQrViewer(entry().url)}
             accessibilityLabel="Show bookmark QR code"
@@ -72,7 +81,7 @@ export function BookmarkItem(props: BookmarkItemProps) {
       trailing={
         <>
           <FabButton
-            icon="zoom_out_map"
+            icon={Expand}
             tooltip="Expand"
             onPress={openExpandedView}
             accessibilityLabel="Expand bookmark preview"
@@ -82,14 +91,14 @@ export function BookmarkItem(props: BookmarkItemProps) {
             popupStartingClass="opacity-0"
             trigger={
               <FabButton
-                icon="more_vert"
+                icon={EllipsisVertical}
                 tooltip="More actions"
                 accessibilityLabel="More bookmark actions"
               />
             }
           >
             <MenuItem class={MENU_ITEM_CLASS} onSelect={openTagDialog}>
-              <MaterialIcon name="label" />
+              <Icon icon={Tag} size={24} />
               <Text>Tags</Text>
             </MenuItem>
             {/* Delete went straight through (no confirmation) */}
@@ -97,7 +106,7 @@ export function BookmarkItem(props: BookmarkItemProps) {
               class={MENU_ITEM_CLASS}
               onSelect={() => actions.deleteBookmark(entry().id)}
             >
-              <MaterialIcon name="delete" />
+              <Icon icon={Trash} size={24} />
               <Text>Delete</Text>
             </MenuItem>
           </Menu>
@@ -125,14 +134,14 @@ export function BookmarkItem(props: BookmarkItemProps) {
               class={MENU_ITEM_CLASS}
               onSelect={() => void openUrl(entry().url)}
             >
-              <MaterialIcon name="open_in_new" />
+              <Icon icon={ExternalLink} size={24} />
               <Text>Open in browser</Text>
             </MenuItem>
             <MenuItem
               class={MENU_ITEM_CLASS}
               onSelect={() => actions.openQrViewer(entry().url)}
             >
-              <MaterialIcon name="qr_code" />
+              <Icon icon={QrCode} size={24} />
               <Text>Show QR code</Text>
             </MenuItem>
           </ContextMenu>

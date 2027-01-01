@@ -4,7 +4,8 @@
 // keep fresh) and resets the draft.
 import { computed, linkedSignal, Text, View, Scroll } from "nsh";
 import { Input } from "nsh/base";
-import { MaterialIcon } from "./material-icon";
+import { Icon } from "nsh-icon";
+import { Plus, X } from "nsh-icon-lucide";
 import { app, actions, TAG_COLORS } from "../state";
 import type { WindowView } from "../state";
 import { FabButton } from "./fab";
@@ -132,7 +133,7 @@ export function TagItemDialog(props: TagItemDialogProps) {
               />
             </View>
             <FabButton
-              icon="add"
+              icon={Plus}
               onPress={createTag}
               disabled={newTag().trim().length === 0}
               tooltip="Create tag"
@@ -222,10 +223,7 @@ export function TagItemDialog(props: TagItemDialogProps) {
                               }}
                             />
                             <Text style={{ fontSize: 14 }}>{tag().tag}</Text>
-                            <MaterialIcon
-                              name="close"
-                              style={{ fontSize: 14 }}
-                            />
+                            <Icon icon={X} size={14} />
                           </View>
                         )}
                       </Each>

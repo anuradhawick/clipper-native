@@ -13,7 +13,16 @@ import { actions } from "../state";
 import type { WindowView } from "../state";
 import { TagSwatches } from "./tag-swatches";
 import { FabButton } from "./fab";
-import { MaterialIcon } from "./material-icon";
+import { Icon } from "nsh-icon";
+import {
+  Copy,
+  EllipsisVertical,
+  Expand,
+  Save,
+  SquarePen,
+  Tag,
+  Trash,
+} from "nsh-icon-lucide";
 import { RowCard } from "./row-card";
 import { UrlParts } from "./url-parts";
 import { processText } from "../utils/text";
@@ -90,7 +99,7 @@ export function NoteItem(props: NoteItemProps) {
       leading={
         <>
           <FabButton
-            icon="zoom_out_map"
+            icon={Expand}
             tooltip="Expand"
             onPress={openExpandedView}
             accessibilityLabel="Expand note"
@@ -99,20 +108,20 @@ export function NoteItem(props: NoteItemProps) {
             when={editable()}
             else={
               <FabButton
-                icon="edit"
+                icon={SquarePen}
                 tooltip="Edit note"
                 onPress={startEditing}
               />
             }
           >
-            <FabButton icon="save" tooltip="Save note" onPress={saveNote} />
+            <FabButton icon={Save} tooltip="Save note" onPress={saveNote} />
           </If>
         </>
       }
       trailing={
         <>
           <FabButton
-            icon="content_copy"
+            icon={Copy}
             tooltip="Copy"
             disabled={editable()}
             onPress={() => actions.copyNote(note().id)}
@@ -122,7 +131,7 @@ export function NoteItem(props: NoteItemProps) {
             popupStartingClass="opacity-0"
             trigger={
               <FabButton
-                icon="more_vert"
+                icon={EllipsisVertical}
                 tooltip="More actions"
                 accessibilityLabel="More note actions"
               />
@@ -133,14 +142,14 @@ export function NoteItem(props: NoteItemProps) {
               disabled={editable()}
               onSelect={openTagDialog}
             >
-              <MaterialIcon name="label" />
+              <Icon icon={Tag} size={24} />
               <Text>Tags</Text>
             </MenuItem>
             <MenuItem
               class={MENU_ITEM_CLASS}
               onSelect={() => actions.deleteNote(note().id)}
             >
-              <MaterialIcon name="delete" />
+              <Icon icon={Trash} size={24} />
               <Text>Delete</Text>
             </MenuItem>
           </Menu>

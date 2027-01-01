@@ -1,5 +1,5 @@
 // One dropped file's grid cell — the
-// format icon (80px ligature glyph), the file name, a double-click opening
+// format icon (80px drawn vector), the file name, a double-click opening
 // the file and a right-click menu (the ContextMenu: a press outside closes
 // it, as every other menu in the app's).
 import { Text, View } from "nsh";
@@ -10,7 +10,15 @@ import { openPath } from "nsh/desktop";
 import { app, actions } from "../../../state";
 import type { WindowView } from "../../../state";
 import { Hint } from "../../../components/hint";
-import { MaterialIcon } from "../../../components/material-icon";
+import { Icon } from "nsh-icon";
+import {
+  File,
+  Folder,
+  FolderArchive,
+  FolderOpen,
+  Image,
+  Trash,
+} from "nsh-icon-lucide";
 import { POPUP_CLASS, MENU_ITEM_CLASS } from "../../../components/classes";
 
 type FileFormat =
@@ -91,18 +99,20 @@ export function FileIcon(props: FileIconProps) {
         >
           <View class="flex h-[80px] items-center justify-center">
             {item().fileType === "File" ? (
-              <MaterialIcon
-                name={
+              // Lucide has no FolderZip or FileOpen; FolderArchive and File
+              // stand in for the zip and the plain document
+              <Icon
+                icon={
                   format === "Zip"
-                    ? "folder_zip"
+                    ? FolderArchive
                     : format === "Image"
-                      ? "image"
-                      : "insert_drive_file"
+                      ? Image
+                      : File
                 }
-                style={{ fontSize: 80 }}
+                size={80}
               />
             ) : (
-              <MaterialIcon name="folder" style={{ fontSize: 80 }} />
+              <Icon icon={Folder} size={80} />
             )}
           </View>
           <View style={{ width: "90%" }}>
@@ -115,17 +125,15 @@ export function FileIcon(props: FileIconProps) {
         class={MENU_ITEM_CLASS}
         onSelect={() => void openPath(item().clipperPath)}
       >
-        <MaterialIcon
-          name={item().fileType === "File" ? "file_open" : "folder_open"}
-        />
+        <Icon icon={item().fileType === "File" ? File : FolderOpen} size={24} />
         <Text>{item().fileType === "File" ? "Open file" : "Open folder"}</Text>
       </MenuItem>
       <MenuItem class={MENU_ITEM_CLASS} onSelect={openContainingFolder}>
-        <MaterialIcon name="folder_open" />
+        <Icon icon={FolderOpen} size={24} />
         <Text>Open directory</Text>
       </MenuItem>
       <MenuItem class={MENU_ITEM_CLASS} onSelect={deleteFile}>
-        <MaterialIcon name="delete" />
+        <Icon icon={Trash} size={24} />
         <Text>Delete</Text>
       </MenuItem>
     </ContextMenu>

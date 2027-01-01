@@ -7,7 +7,8 @@ import { Input } from "nsh/base";
 import { app, actions } from "../../../state";
 import type { WindowView } from "../../../state";
 import { FabButton } from "../../../components/fab";
-import { MaterialIcon } from "../../../components/material-icon";
+import { Icon } from "nsh-icon";
+import { BroomSparkles, Plus, X } from "nsh-icon-lucide";
 import { Hint } from "../../../components/hint";
 import { CARD_CLASS } from "./parts";
 
@@ -52,7 +53,7 @@ export function FiltersCard(props: FiltersCardProps) {
         <If when={app.shared.filters.length > 0}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
             <FabButton
-              icon="delete_sweep"
+              icon={BroomSparkles}
               tooltip="Clear all filters"
               accessibilityLabel="Clear all clipboard filters"
               onPress={() =>
@@ -100,7 +101,7 @@ export function FiltersCard(props: FiltersCardProps) {
           />
         </View>
         <FabButton
-          icon="add"
+          icon={Plus}
           tooltip="Add clipboard filter"
           accessibilityLabel="Add clipboard filter"
           onPress={addClipboardFilter}
@@ -147,7 +148,7 @@ export function FiltersCard(props: FiltersCardProps) {
                       tooltip={<Hint text="Remove filter" />}
                       onPress={() => actions.deleteClipboardFilter(filter().id)}
                     >
-                      <MaterialIcon name="close" />
+                      <Icon icon={X} size={24} />
                     </View>
                   </View>
                 )}

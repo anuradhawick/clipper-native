@@ -15,7 +15,16 @@ import { actions } from "../state";
 import type { WindowView } from "../state";
 import { TagSwatches } from "./tag-swatches";
 import { FabButton } from "./fab";
-import { MaterialIcon } from "./material-icon";
+import { Icon } from "nsh-icon";
+import {
+  Copy,
+  EllipsisVertical,
+  Expand,
+  ExternalLink,
+  Save,
+  Tag,
+  Trash,
+} from "nsh-icon-lucide";
 import { RowCard } from "./row-card";
 import { UrlParts } from "./url-parts";
 import { processBytes, asPlainText } from "../utils/text";
@@ -73,7 +82,7 @@ export function ClipboardItem(props: ClipboardItemProps) {
       leading={
         <>
           <FabButton
-            icon="zoom_out_map"
+            icon={Expand}
             tooltip="Expand"
             onPress={openExpandedView}
             accessibilityLabel="Expand clipboard item"
@@ -82,14 +91,14 @@ export function ClipboardItem(props: ClipboardItemProps) {
             when={entry().kind === "text"}
             else={
               <FabButton
-                icon="open_in_new"
+                icon={ExternalLink}
                 tooltip="Open image"
                 onPress={() => actions.open(entry().id)}
               />
             }
           >
             <FabButton
-              icon="save"
+              icon={Save}
               tooltip="Save as note"
               onPress={saveAsNote}
             />
@@ -99,7 +108,7 @@ export function ClipboardItem(props: ClipboardItemProps) {
       trailing={
         <>
           <FabButton
-            icon="content_copy"
+            icon={Copy}
             tooltip="Copy"
             onPress={() => actions.copy(entry().id)}
           />
@@ -108,21 +117,21 @@ export function ClipboardItem(props: ClipboardItemProps) {
             popupStartingClass="opacity-0"
             trigger={
               <FabButton
-                icon="more_vert"
+                icon={EllipsisVertical}
                 tooltip="More actions"
                 accessibilityLabel="More clipboard actions"
               />
             }
           >
             <MenuItem class={MENU_ITEM_CLASS} onSelect={openTagDialog}>
-              <MaterialIcon name="label" />
+              <Icon icon={Tag} size={24} />
               <Text>Tags</Text>
             </MenuItem>
             <MenuItem
               class={MENU_ITEM_CLASS}
               onSelect={() => actions.delete(entry().id)}
             >
-              <MaterialIcon name="delete" />
+              <Icon icon={Trash} size={24} />
               <Text>Delete</Text>
             </MenuItem>
           </Menu>

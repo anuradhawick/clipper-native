@@ -3,7 +3,8 @@
 import { Text, View } from "nsh";
 import { app, actions } from "../state";
 import { Hint } from "./hint";
-import { MaterialIcon } from "./material-icon";
+import { Icon } from "nsh-icon";
+import { X } from "nsh-icon-lucide";
 
 export function Toasts() {
   return (
@@ -50,10 +51,7 @@ export function Toasts() {
               tooltip={<Hint text="Dismiss" />}
               onPress={() => actions.dismissToast(toast().id)}
             >
-              <MaterialIcon
-                name="close"
-                style={{ fontSize: 14, color: "#ffffff" }}
-              />
+              <Icon icon={X} size={14} />
             </View>
           </View>
         )}

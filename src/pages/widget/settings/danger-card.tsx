@@ -5,6 +5,7 @@ import { signal, Text, View } from "nsh";
 import { app, actions } from "../../../state";
 import type { WindowView } from "../../../state";
 import { FabButton } from "../../../components/fab";
+import { Trash } from "nsh-icon-lucide";
 import { CARD_CLASS, SettingRow } from "./parts";
 
 export interface DangerCardProps {
@@ -28,7 +29,7 @@ export function DangerCard(props: DangerCardProps) {
       <Text style={{ marginBottom: 4 }}>Danger Zone</Text>
       <SettingRow label={`Database path: ${database()}`}>
         <FabButton
-          icon="delete"
+          icon={Trash}
           tooltip="Delete"
           accessibilityLabel="Delete database"
           onPress={() =>
@@ -45,7 +46,7 @@ export function DangerCard(props: DangerCardProps) {
         label={`Clipper files path: ${app.shared.filesPath ?? "loading..."}`}
       >
         <FabButton
-          icon="delete"
+          icon={Trash}
           tooltip="Delete"
           accessibilityLabel="Delete clipper files"
           onPress={() =>

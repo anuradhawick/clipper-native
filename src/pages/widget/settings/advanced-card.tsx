@@ -11,7 +11,8 @@ import { Text, View } from "nsh";
 import { MouseEvent, PressEvent, ViewRef } from "nsh";
 import { Select, Checkbox, ShortcutInput } from "nsh/base";
 import { app } from "../../../state";
-import { MaterialIcon } from "../../../components/material-icon";
+import { Icon } from "nsh-icon";
+import { BroomSparkles, Check, ChevronDown, Plus, X } from "nsh-icon-lucide";
 import { Hint } from "../../../components/hint";
 import {
   POPUP_CLASS_ACCENT,
@@ -96,7 +97,7 @@ export function AdvancedCard() {
             trigger={
               <View class="h-10 w-[220px] flex-row items-center justify-between rounded-lg border border-solid px-2 cursor-pointer">
                 <Text>{String(option.value)}</Text>
-                <MaterialIcon name="expand_more" style={{ fontSize: 20 }} />
+                <Icon icon={ChevronDown} size={20} />
               </View>
             }
           />
@@ -110,10 +111,10 @@ export function AdvancedCard() {
           class="cursor-pointer"
           indicatorClass="group h-5 w-5 flex-row items-center justify-center rounded border-2 border-solid checked:border-primary checked:bg-primary"
           indicator={
-            <MaterialIcon
-              name="check"
+            <Icon
+              icon={Check}
+              size={16}
               class="hidden text-primary-foreground group-checked:flex"
-              style={{ fontSize: 16 }}
             />
           }
         />
@@ -166,7 +167,7 @@ export function AdvancedCard() {
               accessibilityLabel="Clear"
               onPress={() => patchSettings({ globalShortcut: null })}
             >
-              <MaterialIcon name="close" />
+              <Icon icon={X} size={24} />
             </View>
           </If>
         </View>

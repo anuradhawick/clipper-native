@@ -13,9 +13,16 @@ import { Text, View } from "nsh";
 import { Button } from "nsh/base";
 import { app, type ManagerPage } from "../../../state";
 import type { WindowView } from "../../../state";
-import { MaterialIcon } from "../../../components/material-icon";
 import { Badge } from "../../../components/badge";
 import { CARD_BASE } from "../../../components/classes";
+import { Icon } from "nsh-icon";
+import {
+  Bookmark,
+  Paperclip,
+  Settings,
+  StickyNote,
+  Tag,
+} from "nsh-icon-lucide";
 
 interface NavEntry {
   icon: string;
@@ -29,15 +36,15 @@ interface NavEntry {
 
 const ENTRIES: NavEntry[] = [
   {
-    icon: "attach_file",
+    icon: Paperclip,
     label: "Clipboard",
     page: "clipboard",
     badge: () => (app.shared.running ? undefined : "-"),
   },
-  { icon: "notes", label: "Notes", page: "notes" },
-  { icon: "bookmark", label: "Bookmarks", page: "bookmarks" },
-  { icon: "sell", label: "Tagged Items", page: "tagged-items" },
-  { icon: "settings", label: "Manage Tags", page: "tags", bottom: true },
+  { icon: StickyNote, label: "Notes", page: "notes" },
+  { icon: Bookmark, label: "Bookmarks", page: "bookmarks" },
+  { icon: Tag, label: "Tagged Items", page: "tagged-items" },
+  { icon: Settings, label: "Manage Tags", page: "tags", bottom: true },
 ];
 
 // One nav entry: the press belongs to the engine's Button, the look to the
@@ -56,7 +63,7 @@ function NavEntryButton(props: { win: WindowView; entry: NavEntry }) {
       onPress={() => (win.page = entry.page)}
     >
       <View style={{ position: "relative" }}>
-        <MaterialIcon name={entry.icon} style={{ fontSize: 20 }} />
+        <Icon icon={entry.icon} size={20} />
         {badge !== undefined ? <Badge text={badge} /> : null}
       </View>
       <Text style={{ fontSize: 16 }}>{entry.label}</Text>

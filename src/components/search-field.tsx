@@ -4,9 +4,10 @@
 import { effect, View } from "nsh";
 import { InputRef } from "nsh";
 import { Input } from "nsh/base";
-import { MaterialIcon } from "./material-icon";
 import { Hint } from "./hint";
 import { HOVER_CLASS } from "./classes";
+import { Icon } from "nsh-icon";
+import { X } from "nsh-icon-lucide";
 
 export interface SearchFieldProps {
   /** The query. */
@@ -53,7 +54,7 @@ export function SearchField(props: SearchFieldProps) {
         tooltip={<Hint text="Clear search" />}
         onPress={() => props.onValue("")}
       >
-        <MaterialIcon name="close" />
+        <Icon icon={X} size={24} />
       </View>
     </View>
   );

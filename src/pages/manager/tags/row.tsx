@@ -6,6 +6,7 @@ import type { TagItem } from "clipper-native";
 import { app, TAG_COLORS } from "../../../state";
 import { TAG_SWATCH_RGB } from "../../../components/tag-swatches";
 import { FabButton } from "../../../components/fab";
+import { SquarePen, Trash } from "nsh-icon-lucide";
 import { Hint } from "../../../components/hint";
 
 export interface TagItemProps {
@@ -87,13 +88,13 @@ export function TagItem(props: TagItemProps) {
         }}
       >
         <FabButton
-          icon="edit"
+          icon={SquarePen}
           onPress={() => props.onEdit(props.tag())}
           tooltip="Edit tag"
           accessibilityLabel="Edit tag"
         />
         <FabButton
-          icon="delete"
+          icon={Trash}
           onPress={() => props.onDelete(props.tag())}
           tooltip="Delete tag"
           accessibilityLabel="Delete tag"

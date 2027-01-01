@@ -149,18 +149,22 @@ curl -fsSL https://huacnlee.github.io/cargo/install.sh | sh     # Windows: irm h
   input is not a Tab stop — a real mouse click focuses it (the keyboard Tab
   chain walks the window behind the dialog). Dialog open/close and the row tag
   swatches are live via the `If` binding / `Each` bindings.
-- **Icons are drawn, never typed:** the icon font is gone. `MaterialIcon`
-  types the icon's name in the `material-icons` font and leans on the text
-  shaper's ligature substitution — Linux/HarfBuzz applies those ligatures,
-  but macOS's text stack renders that font family's glyphs **blank** (the
-  substitution never applies at the app level; a raw CoreText test proves the
-  font itself is fine, the engine path is not), which also left
-  blank-but-measured runs overflowing buttons and stealing hit-testing. So
-  icons are drawn vectors instead: `nsh-icon`'s `<Icon>` renders the SVGs
-  from `nsh-icon-lucide` through the image pipeline, identically on every
-  platform. The Material name → Lucide icon mapping lives in one table in
-  `src/components/material-icon.tsx`; an unmapped name draws a question mark
-  on purpose, so a missing mapping is visible rather than plausible.
+- **Icons are drawn, never typed:** the icon font is gone. Typed ligature
+  icons (the icon's name typed in the `material-icons` font, leaning on the
+  text shaper's ligature substitution) work on Linux/HarfBuzz, but macOS's
+  text stack renders that font family's glyphs **blank** (the substitution
+  never applies at the app level; a raw CoreText test proves the font itself
+  is fine, the engine path is not), which also left blank-but-measured runs
+  overflowing buttons and stealing hit-testing. So icons are drawn vectors
+  instead: `nsh-icon`'s `<Icon>` renders the SVGs from `nsh-icon-lucide`
+  through the image pipeline, identically on every platform. Each call site
+  imports the Lucide constant it draws and hands it to `<Icon>` — no name
+  strings, no lookup table, so a wrong or missing icon is a compile error
+  rather than a runtime question mark. Where the Material name had no Lucide
+  twin the call site says so in a comment: `Trash` over the deprecated
+  `Trash2`, `Broom` for clear-all, `Folder` for the Files nav button (not a
+  copy glyph), `File` and `FolderArchive` for the absent `FileOpen` and
+  `FolderZip`.
 - **Stubs (logged only):** none left of the Tauri plugins — see below. The
   manager window and QR viewer are real now (nsh `Window.open`). System-theme
   watching is deferred (user decision): the `system` lighting resolves to light.

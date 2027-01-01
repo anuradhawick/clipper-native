@@ -7,6 +7,7 @@
 import { JSX } from "nsh";
 import { Text, View } from "nsh";
 import { FabButton } from "../../../components/fab";
+import { Search, SearchX } from "nsh-icon-lucide";
 import { SearchField } from "../../../components/search-field";
 import { CARD_BASE } from "../../../components/classes";
 
@@ -34,7 +35,7 @@ export function PageHeader(props: PageHeaderProps) {
       class={`${CARD_BASE} m-1 grid grid-cols-[auto_1fr_auto] items-center gap-2 p-1`}
     >
       <FabButton
-        icon={props.showSearch() ? "search_off" : "search"}
+        icon={props.showSearch() ? SearchX : Search}
         tooltip="Toggle search bar"
         onPress={props.onToggleSearch}
       />

@@ -4,7 +4,8 @@
 import { Text, openUrl } from "nsh";
 import { ContextMenu, MenuItem } from "nsh/base";
 import { actions } from "../state";
-import { MaterialIcon } from "./material-icon";
+import { Icon } from "nsh-icon";
+import { ExternalLink, QrCode } from "nsh-icon-lucide";
 import { MENU_ITEM_CLASS, POPUP_CLASS } from "./classes";
 import { TextPart } from "../utils/text";
 
@@ -35,14 +36,14 @@ export function UrlParts(props: UrlPartsProps) {
               class={MENU_ITEM_CLASS}
               onSelect={() => void openUrl(part().content)}
             >
-              <MaterialIcon name="open_in_new" />
+              <Icon icon={ExternalLink} size={24} />
               <Text>Open in browser</Text>
             </MenuItem>
             <MenuItem
               class={MENU_ITEM_CLASS}
               onSelect={() => actions.openQrViewer(part().content)}
             >
-              <MaterialIcon name="qr_code" />
+              <Icon icon={QrCode} size={24} />
               <Text>Show QR code</Text>
             </MenuItem>
           </ContextMenu>

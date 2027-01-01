@@ -12,6 +12,7 @@ import { Editor } from "nsh/base";
 import { actions } from "../state";
 import type { WindowView } from "../state";
 import { FabButton } from "./fab";
+import { Save, X } from "nsh-icon-lucide";
 import { CARD_BASE } from "./classes";
 
 export interface NewNoteProps {
@@ -91,9 +92,9 @@ export function NewNote(props: NewNoteProps) {
           gap: 8,
         }}
       >
-        <FabButton icon="close" tooltip="Cancel" onPress={props.onSaved} />
+        <FabButton icon={X} tooltip="Cancel" onPress={props.onSaved} />
         <FabButton
-          icon="save"
+          icon={Save}
           tooltip="Save note"
           disabled={draft().trim().length === 0}
           onPress={() => void save()}

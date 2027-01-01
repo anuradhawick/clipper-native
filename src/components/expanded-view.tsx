@@ -4,6 +4,7 @@
 import { Text, View, Scroll } from "nsh";
 import { JSX } from "nsh";
 import { FabButton } from "./fab";
+import { X } from "nsh-icon-lucide";
 
 export interface ExpandedViewProps {
   /** The header's title. */
@@ -63,7 +64,7 @@ export function ExpandedView(props: ExpandedViewProps) {
           </View>
         </View>
         <FabButton
-          icon="close"
+          icon={X}
           tooltip="Close"
           onPress={props.onClose}
           accessibilityLabel={props.accessibilityLabel}

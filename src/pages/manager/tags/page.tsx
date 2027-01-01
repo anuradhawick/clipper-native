@@ -11,6 +11,7 @@ import { Input } from "nsh/base";
 import { app, actions, TAG_COLORS } from "../../../state";
 import type { WindowView } from "../../../state";
 import { FabButton } from "../../../components/fab";
+import { Plus } from "nsh-icon-lucide";
 import { ColorSwatchPicker } from "../../../components/color-swatch-picker";
 import { TagItem as TagItemRow } from "./row";
 import { CARD_BASE } from "../../../components/classes";
@@ -128,7 +129,7 @@ export function TagsPage(props: TagsPageProps) {
 
             <View style={{ flex: 1, minWidth: 0 }} />
             <FabButton
-              icon="add"
+              icon={Plus}
               onPress={() => void createTag()}
               disabled={newTag().trim().length === 0}
               tooltip="Create tag"

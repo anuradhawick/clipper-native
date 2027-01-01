@@ -9,6 +9,7 @@ import type { WindowView } from "../../../state";
 import { matchesBookmark } from "../../../utils/search";
 import { BookmarkItem as BookmarkItemRow } from "./row";
 import { FabButton } from "../../../components/fab";
+import { BroomSparkles } from "nsh-icon-lucide";
 import { PageHeader } from "../components/page-header";
 import { useSearchableList } from "../components/use-searchable-list";
 
@@ -50,7 +51,7 @@ export function BookmarksPage(props: BookmarksPageProps) {
         onToggleSearch={list.toggleSearch}
         actions={
           <FabButton
-            icon="delete_sweep"
+            icon={BroomSparkles}
             tooltip="Clear all bookmarks"
             onPress={clearBookmarks}
           />

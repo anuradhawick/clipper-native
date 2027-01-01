@@ -3,7 +3,8 @@
 import { Text, View } from "nsh";
 import { app } from "../../../state";
 import { clipperBgStyle } from "../../../utils/themes";
-import { MaterialIcon } from "../../../components/material-icon";
+import { Icon } from "nsh-icon";
+import { Monitor, Moon, Sun } from "nsh-icon-lucide";
 import { Hint } from "../../../components/hint";
 import { CARD_CLASS, patchSettings } from "./parts";
 
@@ -21,13 +22,13 @@ export function LightingCard() {
       >
         {(
           [
-            { value: "light", tooltip: "Light theme", icon: "light_mode" },
+            { value: "light", tooltip: "Light theme", icon: Sun },
             {
               value: "system",
               tooltip: "System default",
-              icon: "computer",
+              icon: Monitor,
             },
-            { value: "dark", tooltip: "Dark theme", icon: "dark_mode" },
+            { value: "dark", tooltip: "Dark theme", icon: Moon },
           ] as const
         ).map((option) => (
           <View
@@ -44,8 +45,9 @@ export function LightingCard() {
             onPress={() => patchSettings({ lighting: option.value })}
           >
             <View class="w-full h-full flex items-center">
-              <MaterialIcon
-                name={option.icon}
+              <Icon
+                icon={option.icon}
+                size={24}
                 class="block mx-auto scale-150"
               />
             </View>

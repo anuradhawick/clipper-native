@@ -11,8 +11,23 @@ import { ContextMenu, MenuItem } from "nsh/base";
 import { app, actions } from "../../../state";
 import type { WindowView } from "../../../state";
 import { FabButton } from "../../../components/fab";
-import { MaterialIcon } from "../../../components/material-icon";
 import { SearchField } from "../../../components/search-field";
+import { Icon } from "nsh-icon";
+import {
+  Broom,
+  BroomSparkles,
+  EllipsisVertical,
+  EyeOff,
+  Folder,
+  NotebookPen,
+  Paperclip,
+  Pause,
+  Play,
+  Search,
+  SearchX,
+  Settings,
+  StickyNote,
+} from "nsh-icon-lucide";
 import { titleCase } from "../../../utils/format";
 import {
   POPUP_CLASS_ACCENT,
@@ -80,7 +95,7 @@ export function NavBar(props: NavBarProps) {
           popupClass={POPUP_CLASS_ACCENT}
           trigger={
             <FabButton
-              icon="attach_file"
+              icon={Paperclip}
               tooltip="Clipboard history"
               badge={app.shared.running ? undefined : "-"}
               onPress={() => (win.page = "clipboard")}
@@ -92,11 +107,12 @@ export function NavBar(props: NavBarProps) {
               class={MENU_ITEM_CLASS_ACCENT}
               onSelect={() => actions.pause()}
             >
-              <MaterialIcon name="pause" />
+              <Icon icon={Pause} size={24} />
               <Text>Pause watcher</Text>
             </MenuItem>
             <MenuItem class={MENU_ITEM_CLASS_ACCENT} onSelect={clearClipboard}>
-              <MaterialIcon name="delete_sweep" />
+              {/* sweeps the whole history; the row menus' Trash deletes one */}
+              <Icon icon={BroomSparkles} size={24} />
               <Text>Clear clipboard history</Text>
             </MenuItem>
           </If>
@@ -105,11 +121,11 @@ export function NavBar(props: NavBarProps) {
               class={MENU_ITEM_CLASS_ACCENT}
               onSelect={() => actions.resume()}
             >
-              <MaterialIcon name="play_arrow" />
+              <Icon icon={Play} size={24} />
               <Text>Resume watcher</Text>
             </MenuItem>
             <MenuItem class={MENU_ITEM_CLASS_ACCENT} onSelect={clearClipboard}>
-              <MaterialIcon name="delete_sweep" />
+              <Icon icon={BroomSparkles} size={24} />
               <Text>Clear clipboard history</Text>
             </MenuItem>
           </If>
@@ -119,7 +135,7 @@ export function NavBar(props: NavBarProps) {
           popupClass={POPUP_CLASS_ACCENT}
           trigger={
             <FabButton
-              icon="notes"
+              icon={StickyNote}
               tooltip="Notes"
               onPress={() => (win.page = "notes")}
             />
@@ -132,11 +148,11 @@ export function NavBar(props: NavBarProps) {
               win.page = "notes-new";
             }}
           >
-            <MaterialIcon name="edit_note" />
+            <Icon icon={NotebookPen} size={24} />
             <Text>New note</Text>
           </MenuItem>
           <MenuItem class={MENU_ITEM_CLASS_ACCENT} onSelect={deleteAllNotes}>
-            <MaterialIcon name="delete_sweep" />
+            <Icon icon={BroomSparkles} size={24} />
             <Text>Delete all notes</Text>
           </MenuItem>
         </ContextMenu>
@@ -145,20 +161,22 @@ export function NavBar(props: NavBarProps) {
           popupClass={POPUP_CLASS_ACCENT}
           trigger={
             <FabButton
-              icon="folder_copy"
+              // not a copy glyph — a copy icon made the nav button read as a copy action
+              icon={Folder}
               tooltip="Files"
               onPress={() => (win.page = "files")}
             />
           }
         >
           <MenuItem class={MENU_ITEM_CLASS_ACCENT} onSelect={deleteAllFiles}>
-            <MaterialIcon name="clear_all" />
+            {/* Material's clear-all is a broom; Eraser looks wrong */}
+            <Icon icon={Broom} size={24} />
             <Text>Delete all files</Text>
           </MenuItem>
         </ContextMenu>
 
         <FabButton
-          icon="settings"
+          icon={Settings}
           tooltip="Settings"
           onPress={() => (win.page = "settings")}
         />
@@ -183,18 +201,18 @@ export function NavBar(props: NavBarProps) {
       <View class="flex flex-row items-center justify-end gap-1">
         <If when={searchable()}>
           <FabButton
-            icon={showSearch() ? "search_off" : "search"}
+            icon={showSearch() ? SearchX : Search}
             tooltip="Toggle search bar"
             onPress={toggleSearch}
           />
         </If>
         <FabButton
-          icon="more_vert"
+          icon={EllipsisVertical}
           tooltip="Open manager"
           onPress={() => actions.openManagerWindow()}
         />
         <FabButton
-          icon="visibility_off"
+          icon={EyeOff}
           tooltip="Hide widget"
           onPress={() => actions.hideWindow()}
         />

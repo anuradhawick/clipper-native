@@ -5,13 +5,13 @@
 // layer (setTheme) — no dependence on when a component body re-runs; the
 // hover/active opacity is the state feedback a plain view lacked.
 import { Button } from "nsh/base";
+import { Icon } from "nsh-icon";
 import { JSX, ViewStyle } from "nsh";
-import { MaterialIcon } from "./material-icon";
 import { Hint } from "./hint";
 import { Badge } from "./badge";
 
 export interface FabButtonProps {
-  /** The Material icon's name (the ligature); when set, it is the button's content. */
+  /** The icon: a Lucide constant (an SVG data-URI string from nsh-icon-lucide); when set, it is the button's content. */
   icon?: string;
   /** The icon's size in points. */
   iconSize?: number;
@@ -51,10 +51,7 @@ export function FabButton(props: FabButtonProps) {
       accessibilityLabel={props.accessibilityLabel}
     >
       {props.icon !== undefined ? (
-        <MaterialIcon
-          name={props.icon}
-          style={{ fontSize: props.iconSize ?? 24 }}
-        />
+        <Icon icon={props.icon} size={props.iconSize ?? 24} />
       ) : (
         props.children
       )}

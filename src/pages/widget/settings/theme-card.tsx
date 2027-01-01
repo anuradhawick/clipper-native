@@ -3,9 +3,10 @@
 // mode's icon in the ink that reads on it.
 import { Text, View } from "nsh";
 import { app } from "../../../state";
-import { colors, inkOn, swatchStyle } from "../../../utils/themes";
+import { colors, swatchStyle } from "../../../utils/themes";
 import { titleCase } from "../../../utils/format";
-import { MaterialIcon } from "../../../components/material-icon";
+import { Icon } from "nsh-icon";
+import { Moon, Sun } from "nsh-icon-lucide";
 import { Hint } from "../../../components/hint";
 import { CARD_CLASS, patchSettings } from "./parts";
 
@@ -36,21 +37,13 @@ export function ThemeCard() {
                 class="w-1/2 h-full flex items-center"
                 style={swatchStyle(color().name, "light")}
               >
-                <MaterialIcon
-                  name="light_mode"
-                  class="block mx-auto scale-150"
-                  style={{ color: inkOn(color().name, "light") }}
-                />
+                <Icon icon={Sun} size={24} class="block mx-auto scale-150" />
               </View>
               <View
                 class="w-1/2 h-full flex items-center"
                 style={swatchStyle(color().name, "dark")}
               >
-                <MaterialIcon
-                  name="dark_mode"
-                  class="block mx-auto scale-150"
-                  style={{ color: inkOn(color().name, "dark") }}
-                />
+                <Icon icon={Moon} size={24} class="block mx-auto scale-150" />
               </View>
             </View>
           )}

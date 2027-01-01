@@ -9,6 +9,7 @@ import { matchesNote } from "../../../utils/search";
 import { NoteItem as NoteItemRow } from "../../../components/note-item";
 import { NewNote } from "../../../components/new-note";
 import { FabButton } from "../../../components/fab";
+import { BroomSparkles, NotebookPen } from "nsh-icon-lucide";
 import { PageHeader } from "../components/page-header";
 import { useSearchableList } from "../components/use-searchable-list";
 
@@ -56,12 +57,12 @@ export function NotesPage(props: NotesPageProps) {
         actions={
           <>
             <FabButton
-              icon="edit_note"
+              icon={NotebookPen}
               tooltip="Create a new note"
               onPress={createNote}
             />
             <FabButton
-              icon="delete_sweep"
+              icon={BroomSparkles}
               tooltip="Clear all notes"
               onPress={deleteNotes}
             />
