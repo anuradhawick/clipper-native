@@ -123,8 +123,9 @@ impl Clipboard {
         guard(watcher::add_entry(id))
     }
 
-    /// Writes an image entry to a temp file and returns its path ("" for
-    /// text entries, which do nothing); the TSX side opens the path with
+    /// Writes an image entry to a file under the app's cache dir (a root
+    /// the manifest's `fs.read` grants) and returns its path ("" for text
+    /// entries, which do nothing); the TSX side opens the path with
     /// `openPath` — the ambient `open_path` needs the reactive runtime a
     /// module call does not enter.
     pub fn open_entry(id: String) -> Result<String, AppError> {

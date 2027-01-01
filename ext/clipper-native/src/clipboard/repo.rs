@@ -4,6 +4,7 @@
 use std::env::temp_dir;
 use std::io::Write;
 
+use nsh_core::{cache_dir, data_dir};
 use rusqlite::params;
 
 use super::{ClipboardEvent, ClipboardEventKind};
@@ -127,13 +128,30 @@ pub fn delete_all() -> Result<(), AppError> {
     Ok(())
 }
 
-/// Writes an image entry to a temp file and returns its path, for the TSX
-/// side to open with `openPath`. Text entries return "".
+/// Writes an image entry to a file under a root the manifest's `fs.read`
+/// grants — the app's cache dir, in an `open` subdirectory of its own (the
+/// engine's disk cache shares the cache root) — and returns its path for the
+/// TSX side to open with `openPath`. The system temp dir is no granted root:
+/// the host denies opening what sits outside one. Text entries return "".
 pub fn open_entry(id: String) -> Result<String, AppError> {
     let (entry_bytes, kind) = fetch_entry(&id)?;
     if kind == ClipboardEventKind::Image {
-        let mut temp_file_path = temp_dir();
-        temp_file_path.push(format!("{}.png", id));
+        // The cache dir is the granted home for regenerated files; the data
+        // dir stands in when the engine keeps no cache, and the system temp
+        // dir only as the last resort.
+        let mut dir = cache_dir().or_else(data_dir).unwrap_or_else(temp_dir);
+        dir.push("open");
+        std::fs::create_dir_all(&dir)?;
+        let temp_file_path = dir.join(format!("{id}.png"));
+        // The newest opened image is the only one kept: a viewer holding an
+        // unlinked file keeps its loaded copy, and reopening the entry
+        // rewrites its file.
+        for old in std::fs::read_dir(&dir)? {
+            let old = old?;
+            if old.path() != temp_file_path {
+                std::fs::remove_file(old.path())?;
+            }
+        }
         let mut temp_file = std::fs::File::create(&temp_file_path)?;
         temp_file.write_all(&entry_bytes)?;
         temp_file.flush()?;

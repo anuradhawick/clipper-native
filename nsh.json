@@ -11,7 +11,7 @@
     "windows": true,
     "openUrl": true,
     "fs": {
-      "read": ["${dataDir}"]
+      "read": ["${dataDir}", "${cacheDir}"]
     }
   },
   "dependencies": {
