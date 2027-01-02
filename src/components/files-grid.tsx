@@ -1,8 +1,8 @@
 // The managed files grid, shared by the widget's and the manager's files
 // pages: 6 columns of FileIcon cells, wrapped in a Scroll, so files past
 // the window's height stay reachable. The grid is the shared primitive;
-// each window's page wears its own chrome (the widget's empty note, the
-// manager's search header).
+// each window's page wears its own chrome (the empty note, the manager's
+// search header).
 import { Scroll, View } from "nsh";
 import type { FileEntry } from "clipper-native";
 import type { WindowView } from "../state";
