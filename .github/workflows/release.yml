@@ -126,14 +126,14 @@ jobs:
         run: nsh package --target macos --sign -
 
       - name: Zip the app bundle
-        run: ditto -c -k --keepParent .nsh/out/clipper.app clipper-macos-arm64.zip
+        run: ditto -c -k --keepParent .nsh/out/Clipper.app Clipper-macos-arm64.zip
 
       - uses: actions/upload-artifact@v4
         with:
           name: macos-arm64-${{ needs.validate.outputs.tag }}
           path: |
-            clipper-macos-arm64.zip
-            .nsh/out/clipper-macos.map
+            Clipper-macos-arm64.zip
+            .nsh/out/Clipper-macos.map
           if-no-files-found: error
 
   release:

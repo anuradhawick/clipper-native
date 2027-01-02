@@ -38,11 +38,11 @@ sudo apt install ./clipper_1.0.0_amd64.deb
 
 ### AppImage
 
-Download `clipper-x86_64.AppImage`, make it executable and run it:
+Download `Clipper-x86_64.AppImage`, make it executable and run it:
 
 ```sh
-chmod +x clipper-x86_64.AppImage
-./clipper-x86_64.AppImage
+chmod +x Clipper-x86_64.AppImage
+./Clipper-x86_64.AppImage
 ```
 
 The AppImage carries the app and its runtime, but not GTK 4 — the system's own
@@ -50,7 +50,7 @@ provides it.
 
 ### macOS (Apple silicon)
 
-Download `clipper-macos-arm64.zip`, unzip it and move `clipper.app` to
+Download `Clipper-macos-arm64.zip`, unzip it and move `Clipper.app` to
 `/Applications`. The bundle is ad-hoc signed, so Gatekeeper blocks the first
 launch: right-click (or control-click) the app, choose **Open**, and confirm in
 the dialog. A Developer ID-signed, notarized bundle would open like any other
@@ -71,8 +71,8 @@ your `PATH`.
 ```sh
 git clone <this repository> && cd clipper-nsh
 nsh package --target linux --format deb       # .nsh/out/clipper_<version>_amd64.deb
-nsh package --target linux --format appimage  # .nsh/out/clipper-x86_64.AppImage
-nsh package --target macos --sign -            # .nsh/out/clipper.app + clipper-macos.map
+nsh package --target linux --format appimage  # .nsh/out/Clipper-x86_64.AppImage
+nsh package --target macos --sign -            # .nsh/out/Clipper.app + Clipper-macos.map
 ```
 
 `nsh package --target linux` without a `--format` writes the same app as a

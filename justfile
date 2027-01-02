@@ -16,7 +16,7 @@ fmt-ts:
 	npx --no-install prettier --write "src/**/*.ts" "src/**/*.tsx" App.tsx
 
 # The install pair. install builds the deb from the current tree and installs
-# it with apt — the desktop entry, the icon and the /usr/bin/clipper launcher
+# it with apt — the desktop entry, the icon and the /usr/bin/Clipper launcher
 # come with the package, and apt resolves its Depends (libgtk-4-1). The deb
 # path is `./`-prefixed: apt reads an argument as a local file only when it
 # starts with `/`, `./` or `../`; a bare relative path is parsed as a package
