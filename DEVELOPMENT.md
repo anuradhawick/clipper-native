@@ -103,7 +103,9 @@ curl -fsSL https://huacnlee.github.io/cargo/install.sh | sh     # Windows: irm h
   (a probe: the press fires, the mapped window does not move), and synthetic
   drags that never hold a button never begin a move-drag either, so automated
   input alone will not move the window. `level`/`workspaces` remain silently
-  ignored by the backend.
+  ignored by the backend. The widget opens with `defaultPosition: "center"`:
+  macOS and X11 honor it; on Wayland the compositor's placement wins (usually
+  centered), as it does for every client there.
 - **Hide/show and position (Wayland):** the engine's `hide()` unmaps the
   window and `show()` re-maps it at the desktop's placement, so a moved
   position does not survive hide/show — the compositor owns the frame, and

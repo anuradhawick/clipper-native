@@ -4,7 +4,9 @@
 //
 // The main window: frameless, floating above
 // the other windows on every workspace, out of the taskbar, transparent,
-// fixed at 800×400.
+// fixed at 800×400, opening centered on the display — the platform that
+// places windows for the app (macOS, X11) honors it; Wayland's compositor
+// places the frame itself (usually centered, per the probes in DEVELOPMENT).
 import { mount } from "nsh";
 import { Window } from "nsh/desktop";
 import { initApp } from "./src/state";
@@ -32,6 +34,7 @@ function App() {
       minSize={{ width: 800, height: 400 }}
       maxSize={{ width: 800, height: 400 }}
       defaultSize={{ width: 800, height: 400 }}
+      defaultPosition="center"
     >
       <Widget />
     </Window>
