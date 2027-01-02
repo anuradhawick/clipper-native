@@ -12,12 +12,14 @@ export interface FilesGridProps {
   /** The window's view state (this grid's own window). */
   win: WindowView;
   /** The files to show, as a thunk: the page's source or its filtered
-   * list (the read inside the thunk is what tracks). */
+   * list. The thunk must be called inside a JSX expression (`of={...}`),
+   * not a body statement: nsh tracks a signal read made in a JSX expression
+   * (it compiles to a fine-grained binding) but a body-statement read is a
+   * one-time snapshot, so the grid would not re-render on a drop. */
   files: () => FileEntry[];
 }
 
 export function FilesGrid(props: FilesGridProps) {
-  const files = props.files();
   return (
     <Scroll style={{ flex: 1, minWidth: 0, minHeight: 0 }}>
       <View
@@ -28,7 +30,7 @@ export function FilesGrid(props: FilesGridProps) {
           paddingHorizontal: 4, // px-1
         }}
       >
-        <Each of={files}>
+        <Each of={props.files()}>
           {(file) => <FileIcon win={props.win} item={file} />}
         </Each>
       </View>
