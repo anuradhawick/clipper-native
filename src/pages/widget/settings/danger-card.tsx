@@ -27,7 +27,7 @@ export function DangerCard(props: DangerCardProps) {
   return (
     <View class={CARD_CLASS} style={{ flexDirection: "column", gap: 8 }}>
       <Text style={{ marginBottom: 4 }}>Danger Zone</Text>
-      <SettingRow label={`Database path: ${database()}`}>
+      <SettingRow label={`Database path: ${database()}`} tooltip={database()}>
         <FabButton
           icon={Trash}
           tooltip="Delete"
@@ -44,6 +44,7 @@ export function DangerCard(props: DangerCardProps) {
       </SettingRow>
       <SettingRow
         label={`Clipper files path: ${app.shared.filesPath ?? "loading..."}`}
+        tooltip={app.shared.filesPath ?? undefined}
       >
         <FabButton
           icon={Trash}
