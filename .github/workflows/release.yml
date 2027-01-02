@@ -100,7 +100,12 @@ jobs:
 
   macos-arm64:
     needs: validate
-    runs-on: macos-14
+    # GitHub retired the macos-14 image on 2026-11-02 (jobs on it are
+    # cancelled before any step runs, annotated "The configuration
+    # 'macos-14-arm64-us-default' is not supported"). macos-latest tracks
+    # the current arm64 image (macOS 26 now); macos-15 still works but is
+    # itself due for retirement on 2027-11-29.
+    runs-on: macos-latest
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
