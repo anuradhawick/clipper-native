@@ -18,7 +18,7 @@ import { ClipboardPage } from "./clipboard/page";
 import { NotesPage } from "./notes/page";
 import { FilesPage } from "./files/page";
 import { SettingsPage } from "./settings/page";
-import { DragDropOverlay } from "./components/drag-drop-overlay";
+import { DragDropOverlay } from "../../components/drag-drop-overlay";
 import { WindowOverlays } from "../../components/window-overlays";
 
 const MAIN_WINDOW_WIDTH = 800;

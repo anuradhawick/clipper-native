@@ -1,9 +1,8 @@
-// The dropped files grid (6 columns,
-// wrapped in a Scroll, so files past the window's height stay reachable).
-import { Text, View, Scroll } from "nsh";
+// The widget's files page: the empty note over the shared files grid.
+import { Text, View } from "nsh";
 import { app } from "../../../state";
 import type { WindowView } from "../../../state";
-import { FileIcon } from "./icon";
+import { FilesGrid } from "../../../components/files-grid";
 
 export interface FilesPageProps {
   /** The window's view state (this page's own window). */
@@ -26,20 +25,7 @@ export function FilesPage(props: FilesPageProps) {
           <Text>Your files will appear here! 📁</Text>
         </View>
       </If>
-      <Scroll style={{ flex: 1, minWidth: 0, minHeight: 0 }}>
-        <View
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(6, 1fr)",
-            gap: 4, // gap-1
-            paddingHorizontal: 4, // px-1
-          }}
-        >
-          <Each of={app.shared.files}>
-            {(file) => <FileIcon win={win} item={file} />}
-          </Each>
-        </View>
-      </Scroll>
+      <FilesGrid win={win} files={() => app.shared.files} />
     </View>
   );
 }

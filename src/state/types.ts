@@ -7,7 +7,13 @@ import type { SettingsEntry } from "clipper-native";
 
 /** The manager window's page. */
 export type ManagerPage =
-  "clipboard" | "notes" | "notes-new" | "bookmarks" | "tagged-items" | "tags";
+  | "clipboard"
+  | "notes"
+  | "notes-new"
+  | "files"
+  | "bookmarks"
+  | "tagged-items"
+  | "tags";
 
 /** The widget window's page. */
 export type Page = "clipboard" | "notes" | "notes-new" | "files" | "settings";

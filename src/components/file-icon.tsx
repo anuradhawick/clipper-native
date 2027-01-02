@@ -1,15 +1,15 @@
-// One dropped file's grid cell — the
-// format icon (80px drawn vector), the file name, a double-click opening
-// the file and a right-click menu (the ContextMenu: a press outside closes
-// it, as every other menu in the app's).
+// One dropped file's grid cell, shared by the widget's and the
+// manager's files pages — the format icon (80px drawn vector), the file
+// name, a double-click opening the file and a right-click menu (the
+// ContextMenu: a press outside closes it, as every other menu in the app's).
 import { Text, View } from "nsh";
 import type { FileEntry } from "clipper-native";
 import { PressEvent } from "nsh";
 import { ContextMenu, MenuItem } from "nsh/base";
 import { openPath } from "nsh/desktop";
-import { app, actions } from "../../../state";
-import type { WindowView } from "../../../state";
-import { Hint } from "../../../components/hint";
+import { app, actions } from "../state";
+import type { WindowView } from "../state";
+import { Hint } from "./hint";
 import { Icon } from "nsh-icon";
 import {
   File,
@@ -19,7 +19,7 @@ import {
   Image,
   Trash,
 } from "nsh-icon-lucide";
-import { POPUP_CLASS, MENU_ITEM_CLASS } from "../../../components/classes";
+import { POPUP_CLASS, MENU_ITEM_CLASS } from "./classes";
 
 type FileFormat =
   "Zip" | "Image" | "Video" | "Audio" | "Text" | "Pdf" | "Unknown";

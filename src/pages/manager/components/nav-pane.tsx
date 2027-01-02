@@ -1,11 +1,11 @@
-// The manager window's nav — five
-// entries (clipboard, notes, bookmarks, tagged items, and Manage Tags pinned
-// to the bottom). The clipboard entry carries a "-" badge while the watcher
-// is paused. The entries are the engine's Button: it owns the press, the
-// keyboard activation and the role for screen readers, and leaves the look to
-// the app — the primary token class, not an inline style, because token
-// classes restyle live with setTheme while an inline style on a
-// startup-mounted view keeps the theme it was created with.
+// The manager window's nav — six
+// entries (clipboard, notes, files, bookmarks, tagged items, and Manage
+// Tags pinned to the bottom). The clipboard entry carries a "-" badge while
+// the watcher is paused. The entries are the engine's Button: it owns the
+// press, the keyboard activation and the role for screen readers, and leaves
+// the look to the app — the primary token class, not an inline style,
+// because token classes restyle live with setTheme while an inline style on
+// a startup-mounted view keeps the theme it was created with.
 //
 // The window's view state (`win`) is a prop: the entries route this window's
 // pages.
@@ -18,6 +18,7 @@ import { CARD_BASE } from "../../../components/classes";
 import { Icon } from "nsh-icon";
 import {
   Bookmark,
+  Folder,
   Paperclip,
   Settings,
   StickyNote,
@@ -42,6 +43,7 @@ const ENTRIES: NavEntry[] = [
     badge: () => (app.shared.running ? undefined : "-"),
   },
   { icon: StickyNote, label: "Notes", page: "notes" },
+  { icon: Folder, label: "Files", page: "files" },
   { icon: Bookmark, label: "Bookmarks", page: "bookmarks" },
   { icon: Tag, label: "Tagged Items", page: "tagged-items" },
   { icon: Settings, label: "Manage Tags", page: "tags", bottom: true },
