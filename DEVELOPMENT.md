@@ -169,7 +169,10 @@ curl -fsSL https://huacnlee.github.io/cargo/install.sh | sh     # Windows: irm h
   `FolderZip`.
 - **Stubs (logged only):** none left of the Tauri plugins — see below. The
   manager window and QR viewer are real now (nsh `Window.open`). System-theme
-  watching is deferred (user decision): the `system` lighting resolves to light.
+  watching works too: the `system` lighting goes to the framework as-is and
+  follows the OS appearance (`setColorScheme("system")`, the reactive
+  `colorScheme` accessor) — the nsh counterpart of the old app's
+  `matchMedia("(prefers-color-scheme: dark)")` watch.
 - **Autolaunch + global shortcut (real):** the Tauri app's autostart and
   global-shortcut plugins are wired through nsh's
   `Application.setLaunchAtLogin` / `launchAtLogin` and

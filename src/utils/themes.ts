@@ -226,9 +226,11 @@ export const applyColorPreference = (color: ColorPreference): void => {
 };
 
 /**
- * Applies the lighting preference. The system theme is not watched (a user
- * decision), so `system` resolves to light for now.
+ * Applies the lighting preference. `"system"` goes to the framework as-is:
+ * `setColorScheme` then shows the app in the system's appearance and keeps
+ * following it, so the theme's light/dark cssVars resolve per the OS — the
+ * app's surfaces follow the system theme with no app-side watching.
  */
 export const applyLighting = (lighting: LightingPreference): void => {
-  setColorScheme(lighting === "system" ? "light" : lighting);
+  setColorScheme(lighting);
 };

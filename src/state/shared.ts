@@ -47,7 +47,9 @@ export class SharedState {
     return this.#settings().color as ColorPreference;
   }
 
-  /** The theme's lighting preference, `system` resolved to light. */
+  /** The theme's lighting preference, `system` resolved to light: the
+   * app's own tables are keyed light/dark only, while the framework's
+   * reactive `colorScheme()` carries the system's real one. */
   get selectedLighting(): LightingPreference {
     return this.#settings().lighting === "system"
       ? "light"
