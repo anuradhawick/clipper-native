@@ -209,6 +209,7 @@ export function NavBar(props: NavBarProps) {
         <FabButton
           icon={EllipsisVertical}
           tooltip="Open manager"
+          accessibilityLabel="Open manager"
           onPress={() => actions.openManagerWindow()}
         />
         <FabButton
